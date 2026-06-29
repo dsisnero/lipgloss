@@ -2,7 +2,8 @@ require "./style"
 
 module Lipgloss
   module StyleTable
-    HEADER_ROW = -1
+    HEADER_ROW      = -1
+    MAX_TABLE_WIDTH = 10_000
 
     alias StyleFunc = Proc(Int32, Int32, Style)
 
@@ -651,7 +652,7 @@ module Lipgloss
       end
 
       def width(w : Int32) : self
-        @width = w
+        @width = Math.min(w, MAX_TABLE_WIDTH)
         self
       end
 

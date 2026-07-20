@@ -17,14 +17,14 @@ dependencies:
     github: dsisnero/ultraviolet
   colorprofile:
     github: dsisnero/colorprofile
-  golden:
-    github: dsisnero/golden
   colorful:
     github: dsisnero/colorful
   similar:
     github: dsisnero/similar.cr
 
 development_dependencies:
+  golden:
+    github: dsisnero/golden
   ameba:
     github: crystal-ameba/ameba
 

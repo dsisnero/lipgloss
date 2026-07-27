@@ -1,6 +1,6 @@
 ---
 upstream_repo: "https://github.com/charmbracelet/lipgloss.git"
-pinned_revision: "v2.0.0"
+pinned_revision: "v2.0.5"
 import_mode: "submodule"
 upstream_submodule_path: "vendor/lipgloss"
 ---
@@ -10,7 +10,7 @@ upstream_submodule_path: "vendor/lipgloss"
 ## Upstream Source of Truth
 
 - **Repository**: `https://github.com/charmbracelet/lipgloss.git`
-- **Pinned revision**: `v2.0.0`
+- **Pinned revision**: `v2.0.5`
 - **Import mode**: `submodule`
 - **Upstream path**: `vendor/lipgloss`
 
@@ -51,9 +51,18 @@ upstream_submodule_path: "vendor/lipgloss"
 | `range_test.go` | `spec/range_spec.cr` | Ported | Range tests |
 | `writer_test.go` | `spec/writer_spec.cr` | Ported | Writer tests |
 
-## Known Deviations
+## v2.0.5 Changes Ported
 
-<!-- TODO: List intentional deviations and why they are unavoidable. -->
+| Go Change | Crystal Target | Status |
+|-----------|----------------|--------|
+| `get.go`: underlineColorKey in getAsColor | `src/style.cr` — added underline_color ANSI codes, `get_underline_color` test | Ported |
+| `query.go`: terminal check in BackgroundColor | `src/query.cr` — added tty? guard | Ported |
+| `wrap.go`: nil parser guard in Write after Close | `src/wrap.cr` — early return when parser is nil | Ported |
+| `table/resizing.go`: 3-return visibleRowIndexes, in-place row heights | `src/style_table.cr` — algorithm rewritten | Ported |
+| `table/table.go`: overflowHeight, constructRow(isOverflow) | `src/style_table.cr` — overflow row rendering | Ported |
+| `terminal.go`: ANSI partial-sequence accumulation | No-op — Crystal reads byte-by-byte (inherently safe) | No change needed |
+
+## Known Deviations
 
 ## Verification Commands
 

@@ -47,6 +47,7 @@ module Lipgloss
 
     # Write writes to the buffer.
     def write(p : Bytes) : Int32
+      return p.size if @parser.nil?
       parser = @parser
       p.each do |b|
         parser.advance(b) if parser

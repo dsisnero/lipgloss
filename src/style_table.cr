@@ -2,7 +2,7 @@ require "./style"
 
 module Lipgloss
   module StyleTable
-    HEADER_ROW      = -1
+    HEADER_ROW      =     -1
     MAX_TABLE_WIDTH = 10_000
 
     alias StyleFunc = Proc(Int32, Int32, Style)
@@ -162,14 +162,15 @@ module Lipgloss
       end
 
       def optimized_widths : {Array(Int32), Array(Int32)}
-        if max_total <= @table_width || @table_width <= 0
-          expand_table_width
-        else
-          shrink_table_width
-        end
+        col_widths = if max_total <= @table_width || @table_width <= 0
+                       expand_table_width
+                     else
+                       shrink_table_width
+                     end
+        {col_widths, @row_heights}
       end
 
-      private def expand_table_width : {Array(Int32), Array(Int32)}
+      private def expand_table_width : Array(Int32)
         col_widths = max_column_widths
         loop do
           total = StyleTable.sum(col_widths) + total_horizontal_border
@@ -186,10 +187,12 @@ module Lipgloss
           end
           col_widths[shorter_idx] += 1
         end
-        {col_widths, expand_row_heights(col_widths)}
+
+        expand_row_heights(col_widths)
+        col_widths
       end
 
-      private def shrink_table_width : {Array(Int32), Array(Int32)}
+      private def shrink_table_width : Array(Int32)
         col_widths = max_column_widths
 
         shrink_big_columns = ->(very_big_only : Bool) do
@@ -238,23 +241,26 @@ module Lipgloss
         shrink_to_median.call
         shrink_big_columns.call(false)
 
-        {col_widths, expand_row_heights(col_widths)}
+        expand_row_heights(col_widths)
+        col_widths
       end
 
-      def expand_row_heights(col_widths : Array(Int32)) : Array(Int32)
-        row_heights = default_row_heights
-        return row_heights unless @wrap
+      def expand_row_heights(col_widths : Array(Int32)) : Nil
+        @row_heights = default_row_heights
+        return unless @wrap
 
         has_headers = !@headers.empty?
         @all_rows.each_with_index do |row, row_index|
           row.each_with_index do |cell, column_index|
-            next if has_headers && row_index == 0
+            if has_headers && row_index == 0
+              @row_heights[row_index] = 1 + x_padding_for_cell(row_index, column_index)
+              next
+            end
             available = col_widths[column_index] - x_padding_for_col(column_index)
             height = detect_content_height(cell, available) + x_padding_for_cell(row_index, column_index)
-            row_heights[row_index] = Math.max(row_heights[row_index], height)
+            @row_heights[row_index] = Math.max(@row_heights[row_index], height)
           end
         end
-        row_heights
       end
 
       private def detect_content_height(content : String, width : Int32) : Int32
@@ -293,15 +299,7 @@ module Lipgloss
       end
 
       private def total_horizontal_border : Int32
-        (column_count * border_per_cell) + extra_border
-      end
-
-      private def border_per_cell : Int32
-        @border_column ? 1 : 0
-      end
-
-      private def extra_border : Int32
-        @border_column ? 1 : 0
+        StyleTable.btoi(@border_left) + StyleTable.btoi(@border_right) + (column_count - 1) * StyleTable.btoi(@border_column)
       end
 
       private def column_count : Int32
@@ -339,56 +337,58 @@ module Lipgloss
         @columns.map(&.max)
       end
 
-      def visible_row_indexes : {Int32, Int32}
+      def visible_row_indexes : {Int32, Int32, Int32}
         unless @use_manual_height
-          return {0, -2}
+          return {0, -2, 0}
         end
 
         has_headers = !@headers.empty?
+        last_index = @all_rows.size - 1 - StyleTable.btoi(has_headers)
 
-        # XXX(@andreynering): There are known edge cases where this won't work
-        # 100% correctly, in particular for cells with padding and/or wrapped
-        # content. This will cover the most common scenarios, though.
+        # Account for fixed elements (top/bottom borders, headers with their border).
+        available = @table_height -
+                    StyleTable.btoi(@border_top) -
+                    StyleTable.btoi(@border_bottom) -
+                    StyleTable.bton(has_headers, @row_heights[0]) -
+                    StyleTable.btoi(has_headers && @border_header)
+
+        # The first row we add does not need a row border.
+        available += StyleTable.btoi(@border_row)
+
+        # Start from the offset with no visible rows.
         first_visible_row_index = @y_offset
-        borders_height = (StyleTable.btoi(@border_top) +
-                          StyleTable.btoi(@border_bottom) +
-                          StyleTable.btoi(has_headers && @border_header) +
-                          StyleTable.bton(has_headers, x_padding_for_cell(0, 0)) +
-                          (StyleTable.btoi(@border_row) * (@all_rows.size - StyleTable.btoi(has_headers) - 1)))
-        if first_visible_row_index > 0 && @all_rows.size + borders_height - first_visible_row_index < @table_height
-          first_visible_row_index = @all_rows.size - @table_height + borders_height
+        last_visible_row_index = first_visible_row_index - 1
+
+        # First add rows at the bottom until we reach the available height, or the last row.
+        while available > 0 && last_visible_row_index < last_index
+          row = @row_heights[last_visible_row_index + 1 + StyleTable.btoi(has_headers)] + StyleTable.btoi(@border_row)
+          overflow = StyleTable.bton(last_visible_row_index + 1 < last_index, 1 + StyleTable.btoi(@border_row) + x_padding_for_cell(last_visible_row_index + 2, 0))
+
+          break if available - row - overflow < 0
+
+          last_visible_row_index += 1
+          available -= row
         end
 
-        printed_rows = StyleTable.btoi(@border_top) + 1 + StyleTable.btoi(has_headers && @border_header) + StyleTable.bton(has_headers, x_padding_for_cell(0, 0))
+        if last_visible_row_index == last_index
+          # Then add rows at the top until we reach the available height, or the first row.
+          while available > 0 && first_visible_row_index > 0
+            row = @row_heights[first_visible_row_index - 1 + StyleTable.btoi(has_headers)] + StyleTable.btoi(@border_row)
 
-        @all_rows.each_with_index do |_, i|
-          # Skip non-visible rows if yOffset is set.
-          if i <= first_visible_row_index
-            next
+            break if available - row < 0
+
+            first_visible_row_index -= 1
+            available -= row
           end
-
-          is_header = has_headers && i == 0
-          is_last_row = i == @all_rows.size - 1
-
-          row_height = @row_heights[i] + x_padding_for_cell(i, 0)
-          next_row_padding = x_padding_for_cell(i + 1, 0)
-
-          sum = (printed_rows +
-                 row_height +
-                 StyleTable.btoi(is_header && @border_header) +
-                 StyleTable.btoi(@border_bottom) +
-                 StyleTable.btoi(!is_header && !is_last_row) +
-                 StyleTable.btoi(!is_last_row && @border_row) +
-                 next_row_padding)
-
-          if sum > @table_height
-            return {first_visible_row_index, i - StyleTable.btoi(has_headers)}
-          end
-
-          printed_rows += row_height + StyleTable.btoi(is_header && @border_header) + StyleTable.btoi(!is_header && @border_row)
         end
 
-        {first_visible_row_index, -2}
+        if last_visible_row_index >= last_index
+          return {first_visible_row_index, -2, 0}
+        end
+
+        overflow = 1 + x_padding_for_cell(last_visible_row_index + 1, 0)
+
+        {first_visible_row_index, last_visible_row_index, overflow}
       end
 
       def x_padding_for_col(idx : Int32) : Int32
@@ -569,6 +569,7 @@ module Lipgloss
       getter heights : Array(Int32) = [] of Int32
       getter first_visible_row_index : Int32 = 0
       getter last_visible_row_index : Int32 = -2
+      getter overflow_height : Int32 = 0
 
       def initialize
       end
@@ -700,10 +701,13 @@ module Lipgloss
 
         if @data.rows > 0
           if @use_manual_height
-            top_height = prefix.empty? ? 0 : (Lipgloss::Text.height(prefix) - 1)
-            available = @height - (top_height + Lipgloss::Text.height(bottom))
-            available = Math.min(available, @data.rows)
-            io << construct_rows(available)
+            (@first_visible_row_index...@data.rows).each do |row_index|
+              break if @last_visible_row_index != -2 && row_index > @last_visible_row_index
+              io << construct_row(row_index, false)
+            end
+            if @last_visible_row_index != -2
+              io << construct_row(@last_visible_row_index + 1, true)
+            end
           else
             (@offset...@data.rows).each do |row_index|
               io << construct_row(row_index, false)
@@ -713,8 +717,10 @@ module Lipgloss
 
         io << bottom
 
+        max_h = @use_manual_height ? Math.min(@height, compute_height) : compute_height
+
         @base_style
-          .max_height(compute_height)
+          .max_height(max_h)
           .max_width(@width)
           .render(io.to_s)
       end
@@ -783,7 +789,7 @@ module Lipgloss
 
         resizer.table_width = @width <= 0 ? resizer.detect_table_width : @width
         @widths, @heights = resizer.optimized_widths
-        @first_visible_row_index, @last_visible_row_index = resizer.visible_row_indexes
+        @first_visible_row_index, @last_visible_row_index, @overflow_height = resizer.visible_row_indexes
       end
 
       private def construct_top_border : String
@@ -822,31 +828,41 @@ module Lipgloss
 
       private def construct_headers : String
         height = @heights[HEADER_ROW + 1]
-        s = String::Builder.new
+        cells = [] of String
+
+        left = (@border_style.render(@border.left) + "\n") * height
         if @border_left
-          s << @border_style.render(@border.left)
+          cells << left
         end
 
         @headers.each_with_index do |header, column_index|
           cell_style = style(HEADER_ROW, column_index)
-          header_content = @wrap ? header : truncate_cell(header, HEADER_ROW, column_index)
+          header_content = truncate_cell(header, HEADER_ROW, column_index)
 
           horiz = @widths[column_index] - cell_style.horizontal_margins
           vert = height - cell_style.vertical_margins
-          s << cell_style
+          cells << cell_style
             .height(vert)
             .max_height(height)
             .width(horiz)
             .max_width(@widths[column_index])
-            .render(truncate_cell(header_content, HEADER_ROW, column_index))
+            .render(header_content)
 
           if column_index < @headers.size - 1 && @border_column
-            s << @border_style.render(@border.left)
+            cells << ((@border_style.render(@border.left) + "\n") * height)
           end
         end
 
+        if @border_right
+          right = (@border_style.render(@border.right) + "\n") * height
+          cells << right
+        end
+
+        cells.map!(&.rstrip('\n'))
+        s = String::Builder.new
+        s << Lipgloss.join_horizontal(Lipgloss::Position::Top, cells)
+
         if @border_header
-          s << @border_style.render(@border.right) if @border_right
           s << "\n"
           if @border_left
             s << @border_style.render(@border.middle_left)
@@ -860,8 +876,6 @@ module Lipgloss
           if @border_right
             s << @border_style.render(@border.middle_right)
           end
-        elsif @border_right
-          s << @border_style.render(@border.right)
         end
 
         s.to_s
@@ -888,9 +902,13 @@ module Lipgloss
       private def construct_row(index : Int32, is_overflow : Bool) : String
         sb = String::Builder.new
         has_headers = !@headers.empty?
-        height_idx = index + StyleTable.btoi(has_headers)
-        height = @heights[height_idx]
-        height = 1 if is_overflow
+
+        height = if is_overflow
+                   @overflow_height
+                 else
+                   height_idx = index + StyleTable.btoi(has_headers)
+                   @heights[height_idx]
+                 end
 
         cells = [] of String
         if @border_left

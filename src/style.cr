@@ -289,6 +289,26 @@ module Lipgloss
       end
     end
 
+    # Get underline color escape codes (58 = underline color, same format as foreground/background)
+    def underline_color_codes : Array(Int32)
+      case @type
+      when Type::Named
+        val = @value.as(Int32)
+        if val < 8
+          [58, 5, val]
+        else
+          [58, 5, val]
+        end
+      when Type::Indexed
+        [58, 5, @value.as(Int32)]
+      when Type::RGB
+        r, g, b = @value.as(Tuple(Int32, Int32, Int32))
+        [58, 2, r, g, b]
+      else
+        [] of Int32
+      end
+    end
+
     # For equality comparison
     def ==(other : Color) : Bool
       @type == other.type && @value == other.value
@@ -2749,6 +2769,7 @@ module Lipgloss
 
       fg = resolve_color(@fg_color)
       bg = resolve_color(@bg_color)
+      ul = resolve_color(@underline_color)
 
       width_val = set?(Props::Width) ? @width : 0
       height_val = set?(Props::Height) ? @height : 0
@@ -2812,6 +2833,9 @@ module Lipgloss
       end
       base_code_strings = base_codes.map(&.to_s)
 
+      underline_color_strings = ul.try(&.underline_color_codes) || [] of Int32
+      ul_codes_strings = underline_color_strings.map(&.to_s)
+
       # Lip Gloss applies underline/strikethrough on a per-rune basis when
       # space styling is enabled, which also affects escape sequences.
       use_space_styler =
@@ -2828,11 +2852,13 @@ module Lipgloss
               codes = base_code_strings.dup
 
               if char.whitespace?
+                codes.concat(ul_codes_strings) if ul
                 codes << "4" if underline_spaces
                 codes << "9" if strikethrough_spaces
               else
                 if underline_val
                   codes << "4"
+                  codes.concat(ul_codes_strings) if ul
                   codes << (underline_style_code || "4")
                 end
                 codes << "9" if strikethrough_val
@@ -2850,6 +2876,7 @@ module Lipgloss
         codes = base_code_strings.dup
         if underline_val
           codes << "4"
+          codes.concat(ul_codes_strings) if ul
           codes << (underline_style_code || "4")
         end
         codes << "9" if strikethrough_val
@@ -2873,6 +2900,9 @@ module Lipgloss
       end
       if color_whitespace && bg
         whitespace_codes.concat(bg.background_codes.map(&.to_s))
+      end
+      if style_whitespace && ul
+        whitespace_codes.concat(ul_codes_strings)
       end
       whitespace_open = whitespace_codes.empty? ? "" : "\e[#{whitespace_codes.join(';')}m"
       whitespace_close = whitespace_codes.empty? ? "" : "\e[m"

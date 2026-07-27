@@ -11,6 +11,7 @@ describe "Lipgloss parity: style rendering" do
       {style: -> { Lipgloss::Style.new.renderer(renderer).underline(true).underline_spaces(false) }, expected: "\e[4;4ma\e[m\e[4;4mb\e[m \e[4;4mc\e[m"},
       {style: -> { Lipgloss::Style.new.renderer(renderer).underline_spaces(true) }, expected: "ab\e[4m \e[mc"},
       {style: -> { Lipgloss::Style.new.renderer(renderer).underline(true).underline_style(Lipgloss::UnderlineStyle::Curly) }, expected: "\e[4;4:3ma\e[m\e[4;4:3mb\e[m\e[4m \e[m\e[4;4:3mc\e[m"},
+      {style: -> { Lipgloss::Style.new.renderer(renderer).underline(true).underline_style(Lipgloss::UnderlineStyle::Curly).underline_color("#FF0000") }, expected: "\e[4;58;2;255;0;0;4:3ma\e[m\e[4;58;2;255;0;0;4:3mb\e[m\e[58;2;255;0;0;4m \e[m\e[4;58;2;255;0;0;4:3mc\e[m"},
     ]
 
     cases.each_with_index do |test_case, index|

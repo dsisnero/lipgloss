@@ -24,4 +24,12 @@ describe "Lipgloss parity: wrap APIs" do
     rendered.includes?("\n\e[38;2;205;0;0m").should be_true
     Lipgloss::Text.strip_ansi(rendered).should eq("hello\nworld")
   end
+
+  it "does not panic when writing to a closed WrapWriter" do
+    io = IO::Memory.new
+    writer = Lipgloss::WrapWriter.new(io)
+    writer.close
+    n = writer.write("after close")
+    n.should eq("after close".bytesize)
+  end
 end

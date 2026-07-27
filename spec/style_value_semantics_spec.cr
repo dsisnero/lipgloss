@@ -55,10 +55,10 @@ describe Lipgloss::Style do
       s2 = s1.foreground(Lipgloss::Color.hex("#ff0000"))
 
       # s1 should remain unchanged
-      s1.foreground.should be_nil
+      s1.foreground_color.should be_nil
 
       # s2 should have foreground color
-      s2.foreground.should eq(Lipgloss::Color.hex("#ff0000"))
+      s2.foreground_color.should eq(Lipgloss::Color.hex("#ff0000"))
     end
 
     it "background returns a new Style" do
@@ -66,10 +66,10 @@ describe Lipgloss::Style do
       s2 = s1.background(Lipgloss::Color.hex("#00ff00"))
 
       # s1 should remain unchanged
-      s1.background.should be_nil
+      s1.background_color.should be_nil
 
       # s2 should have background color
-      s2.background.should eq(Lipgloss::Color.hex("#00ff00"))
+      s2.background_color.should eq(Lipgloss::Color.hex("#00ff00"))
     end
   end
 end

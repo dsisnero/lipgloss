@@ -74,4 +74,10 @@ describe "Lipgloss parity: get accessors" do
     border.should eq(Lipgloss::Border.normal)
     {top, right, bottom, left}.should eq({true, true, false, true})
   end
+
+  it "returns underline color when set" do
+    red = Lipgloss::Color.from_hex("#FF0000")
+    s = Lipgloss::Style.new.underline(true).underline_color(red)
+    s.get_underline_color.should eq(red)
+  end
 end

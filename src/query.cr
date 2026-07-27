@@ -19,6 +19,13 @@ module Lipgloss
   end
 
   private def self.query_background_response(input : IO, output : IO) : String?
+    # On Unix, one of the given files must be a tty.
+    if input.is_a?(IO::FileDescriptor) && output.is_a?(IO::FileDescriptor)
+      if !input.tty? || !output.tty?
+        return nil
+      end
+    end
+
     output << OSC_BG_QUERY
     output.flush
 

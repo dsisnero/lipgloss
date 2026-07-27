@@ -23,6 +23,7 @@
 - **Constants**: `SCREAMING_SNAKE_CASE` for constants
 
 **Porting-specific rules**:
+
 - Preserve Go method names when porting public API
 - Use Crystal naming conventions for internal implementation
 - Map Go `CamelCase` to Crystal `snake_case` for method arguments
@@ -32,6 +33,6 @@
 - **Public API**: Document all public methods with Crystal doc comments (`#`)
 - **Porting notes**: Add `# Ported from Go: <original-file>:<line>` comments for traceability
 - **Examples**: Include usage examples in doc comments when helpful
-- **TODOs**: Use `# TODO: ` comments for incomplete porting work
+- **TODOs**: Use `# TODO:` comments for incomplete porting work
 
 <!-- TODO: Add examples from the codebase -->

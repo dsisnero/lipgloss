@@ -10,17 +10,20 @@
 ## Setup
 
 1. Clone the repository with submodules:
+
    ```bash
    git clone --recurse-submodules https://github.com/dsisnero/lipgloss.git
    cd lipgloss
    ```
 
 2. Install Crystal dependencies:
+
    ```bash
    make install
    ```
 
 3. Verify upstream Go source is available:
+
    ```bash
    ls vendor/lipgloss/
    ```
@@ -28,6 +31,7 @@
 ## Daily Workflow
 
 1. **Start work session**:
+
    ```bash
    bd ready              # Find available work
    bd show <id>          # View issue details
@@ -35,6 +39,7 @@
    ```
 
 2. **Development loop**:
+
    ```bash
    # Make changes to Crystal source
    make format           # Format code
@@ -42,12 +47,14 @@
    ```
 
 3. **Verify parity with upstream**:
+
    ```bash
    # Compare with Go source logic
    cd vendor/lipgloss && go test ./...
    ```
 
 4. **End work session** (mandatory):
+
    ```bash
    make format           # Final formatting
    ameba src spec        # Lint check

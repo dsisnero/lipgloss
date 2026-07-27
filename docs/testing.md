@@ -24,6 +24,7 @@ crystal spec            # Alternative: run all Crystal specs
 4. **Add Crystal-specific tests**: Only for Crystal-specific functionality not in upstream
 
 **Example test pattern**:
+
 ```crystal
 describe Lipgloss::Style do
   describe "#foreground" do

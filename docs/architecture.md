@@ -4,7 +4,7 @@ Lipgloss is a Crystal port of the Go lipgloss terminal styling library that prov
 
 ## Project Structure
 
-```
+```text
 src/
 ├── lipgloss.cr              # Main entry point and module definition
 ├── style.cr                 # Core Style class with fluent API

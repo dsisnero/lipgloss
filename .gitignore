@@ -11,3 +11,6 @@
 /shard.lock
 .crystal-cache
 .claude/
+node_modules/
+package.json
+package-lock.json

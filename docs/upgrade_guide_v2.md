@@ -107,7 +107,7 @@ require "lipgloss/list"
 
 **Search-and-replace pattern:**
 
-```
+```text
 github.com/charmbracelet/lipgloss → lipgloss
 ```
 

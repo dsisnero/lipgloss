@@ -5,6 +5,7 @@
 Format: `<type>(<scope>): <description>`
 
 **Types**:
+
 - `feat`: New feature
 - `fix`: Bug fix
 - `docs`: Documentation changes
@@ -17,7 +18,7 @@ Format: `<type>(<scope>): <description>`
 
 ### Examples
 
-```
+```text
 feat(style): add border styling support
 fix(renderer): correct padding calculation for unicode characters
 test(color): add tests for hex color parsing
@@ -31,7 +32,7 @@ Format: `<type>/<issue-number>-<short-kebab-description>`
 
 ### Examples
 
-```
+```text
 feat/42-add-rounded-borders
 fix/87-padding-calculation-fix
 test/15-color-parsing-tests

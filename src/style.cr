@@ -2942,7 +2942,7 @@ module Lipgloss
       end
 
       # Apply width/alignment
-      if content_width_val > 0 || str.includes?('\n')
+      if content_width_val > 0 || (str.includes?('\n') && !str.ends_with?('\n'))
         str = align_text_horizontal(str, @align_horizontal, content_width_val)
       end
 

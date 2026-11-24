@@ -348,3 +348,32 @@ describe "Lipgloss parity: border foreground blend" do
     )
   end
 end
+
+describe "Lipgloss parity: style helper behaviour" do
+  renderer = Lipgloss::StyleRenderer.new
+  renderer.color_profile = Lipgloss::ColorProfile::TrueColor
+  renderer.has_dark_background = true
+
+  # Expected values captured from the Go implementation (vendor/lipgloss @ v2.0.5).
+  it "enables every side when only a border style is set" do
+    Lipgloss::Style.new.renderer(renderer)
+      .border_style(Lipgloss::Border.rounded)
+      .render("Hi")
+      .should eq("╭──╮\n│Hi│\n╰──╯")
+  end
+
+  it "uses the margin character for horizontal margins" do
+    Lipgloss::Style.new.renderer(renderer)
+      .margin(1, 2)
+      .margin_char('*')
+      .render("Hi")
+      .should eq("      \n**Hi**\n      ")
+  end
+
+  it "keeps 16-bit channels for color RGBA values" do
+    Lipgloss::RGBColor.new(0x12_u8, 0x34_u8, 0x56_u8).rgba.should eq(
+      {0x12_u32 << 8, 0x34_u32 << 8, 0x56_u32 << 8, 0xFFFF_u32}
+    )
+    Lipgloss::NoColor.new.rgba.should eq({0_u32, 0_u32, 0_u32, 0_u32})
+  end
+end

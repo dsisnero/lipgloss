@@ -24,8 +24,8 @@ upstream_submodule_path: "vendor/lipgloss"
 | `plans/inventory/go_test_parity.tsv` | Generated test manifest (refresh on a pin bump) |
 
 The ledger is the authority for parity status; this document only summarizes
-module-level mapping. Ledger statuses: 587 `ported`, 0 `partial`, 0 `missing`,
-26 `intentional_divergence`, 115 `skipped` (upstream `examples/`).
+module-level mapping. Ledger statuses: 602 `ported`, 0 `partial`, 0 `missing`,
+11 `intentional_divergence`, 115 `skipped` (upstream `examples/`).
 
 ## Parity Scope
 
@@ -33,7 +33,7 @@ module-level mapping. Ledger statuses: 587 `ported`, 0 `partial`, 0 `missing`,
 |----------------------|----------------|--------|-------|
 | `style.go`, `set.go`, `get.go`, `unset.go` | `src/style.cr` | Ported | `Style` with `Props` bitmask, fluent setters, typed getters |
 | `borders.go` | `src/style.cr`, `src/lipgloss.cr` | Ported | Border rendering incl. per-edge foreground blend gradients |
-| `color.go`, `compat/color.go` | `src/style.cr`, `src/lipgloss.cr`, `src/compat/` | Ported | Color types and blending helpers; no `image/color` RGBA |
+| `color.go`, `compat/color.go` | `src/style.cr`, `src/lipgloss.cr`, `src/compat/` | Ported | Color types, `rgba` (16-bit channels), blending helpers |
 | `align.go`, `size.go`, `position.go`, `whitespace.go` | `src/style.cr`, `src/lipgloss.cr` | Ported | Alignment, sizing, placement, whitespace |
 | `renderer.go` | `src/renderer.cr` | Ported | Terminal rendering and output |
 | `canvas.go` | `src/canvas.cr` | Ported | Terminal canvas for drawing |
@@ -88,13 +88,17 @@ module-level mapping. Ledger statuses: 587 `ported`, 0 `partial`, 0 `missing`,
 
 ## Known Deviations
 
-- Prop plumbing uses the `Props` bitmask instead of Go's `propKey` dispatcher
-  (`set`, `getAs*`, `setFrom`, `whichSidesBool/Int`, `colorOrNil`).
-- Colors are plain structs without `image/color` `RGBA()`; conversion goes
-  through `to_rgba`/`to_rgba_color`.
-- Layout helpers (`pad`, `padLeft`, `padRight`, `joinString`, `abs`, `getLines`)
-  are inlined rather than kept as functions.
-- Go `String()` methods are Crystal `#to_s`; `tree.Style` is `RenderStyle`.
+Only language-level differences remain; everything expressible both ways is ported.
+
+- Prop plumbing uses `@[Flags] enum Props` instead of Go's `props` type with
+  `set`/`unset`/`has`.
+- Go's `any`-typed plumbing (`Style.set`, `setFrom`, `getAs*`, `colorOrNil`) is
+  replaced by typed setters/getters, unions, and `with_attrs(**named)` from the
+  `InitializeWith` macro.
+- Crystal naming: `String()` is `#to_s`; `tree.Style` is `RenderStyle`;
+  `isBorderStyleSetWithoutSides` is `border_style_set_without_sides?`.
+- `pad`/`padLeft`/`padRight` take the pre-styled padding run instead of an
+  `ansi.Style` pointer.
 
 ## Verification Commands
 

@@ -42,11 +42,19 @@ module Lipgloss
 
   # RGB color struct (no alpha)
   struct RGBColor
+    # Go parity: color.go shift const used by RGBColor.RGBA.
+    SHIFT = 8
+
     getter r : UInt8
     getter g : UInt8
     getter b : UInt8
 
     def initialize(@r : UInt8, @g : UInt8, @b : UInt8)
+    end
+
+    # Go parity: color.go RGBColor.RGBA (16-bit channels).
+    def rgba : {UInt32, UInt32, UInt32, UInt32}
+      {@r.to_u32 << SHIFT, @g.to_u32 << SHIFT, @b.to_u32 << SHIFT, 0xFFFF_u32}
     end
   end
 

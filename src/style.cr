@@ -12,6 +12,46 @@ module Lipgloss
   # Global setting for adaptive colors
   class_property? has_dark_background : Bool = true
 
+  # Go parity: style.go abs.
+  def self.abs(value : Int32) : Int32
+    value < 0 ? -value : value
+  end
+
+  # Go parity: style.go joinString (space-separated join).
+  def self.join_string(*strs : String) : String
+    strs.join(' ')
+  end
+
+  # Go parity: get.go getLines: splits on newlines and reports the widest line.
+  def self.get_lines(str : String) : {Array(String), Int32}
+    lines = str.split('\n')
+    widest = 0
+    lines.each do |line|
+      width = Text.width(line)
+      widest = width if width > widest
+    end
+    {lines, widest}
+  end
+
+  # Go parity: style.go pad/padLeft/padRight. `padding` is the run of padding
+  # characters for one side, already styled by the caller (Go passes an
+  # *ansi.Style; Crystal wraps the run with SGR sequences before calling).
+  def self.pad(str : String, n : Int32, padding : String) : String
+    return str if n == 0
+
+    lines = str.split('\n')
+    padded = lines.map { |line| n > 0 ? "#{line}#{padding}" : "#{padding}#{line}" }
+    padded.join('\n')
+  end
+
+  def self.pad_left(str : String, n : Int32, padding : String) : String
+    pad(str, -n, padding)
+  end
+
+  def self.pad_right(str : String, n : Int32, padding : String) : String
+    pad(str, n, padding)
+  end
+
   # Tab width default
   TAB_WIDTH_DEFAULT = 4
 
@@ -345,6 +385,12 @@ module Lipgloss
       {255, 255, 255}, # 15 bright white
     ]
 
+    # Go parity: color.go RGBA (16-bit channels, image/color convention).
+    def rgba : {UInt32, UInt32, UInt32, UInt32}
+      r, g, b = to_rgb
+      {r.to_u32 << 8, g.to_u32 << 8, b.to_u32 << 8, 0xFFFF_u32}
+    end
+
     def to_rgb : Tuple(Int32, Int32, Int32)
       case @type
       when Type::RGB
@@ -654,6 +700,11 @@ module Lipgloss
     def resolve : Color
       Lipgloss.has_dark_background? ? @dark : @light
     end
+
+    # Go parity: compat/color.go AdaptiveColor.RGBA.
+    def rgba : {UInt32, UInt32, UInt32, UInt32}
+      resolve.rgba
+    end
   end
 
   # CompleteColor provides ANSI16, ANSI256, and TrueColor options
@@ -670,6 +721,13 @@ module Lipgloss
       # For now, prefer true color > ansi256 > ansi
       @true_color || @ansi256 || @ansi
     end
+
+    # Go parity: compat/color.go CompleteColor.RGBA (zero when unset).
+    def rgba : {UInt32, UInt32, UInt32, UInt32}
+      color = resolve
+      return {0_u32, 0_u32, 0_u32, 0_u32} unless color
+      color.rgba
+    end
   end
 
   # CompleteAdaptiveColor provides CompleteColor options for light/dark backgrounds.
@@ -683,10 +741,19 @@ module Lipgloss
     def resolve : CompleteColor
       Lipgloss.has_dark_background? ? @dark : @light
     end
+
+    # Go parity: compat/color.go CompleteAdaptiveColor.RGBA.
+    def rgba : {UInt32, UInt32, UInt32, UInt32}
+      resolve.rgba
+    end
   end
 
   # NoColor represents the explicit absence of color styling.
   struct NoColor
+    # Go parity: color.go NoColor.RGBA (fully transparent black).
+    def rgba : {UInt32, UInt32, UInt32, UInt32}
+      {0_u32, 0_u32, 0_u32, 0_u32}
+    end
   end
 
   # Underline style type (alias to Ansi::Style::Underline)
@@ -1038,20 +1105,11 @@ module Lipgloss
       with_attrs(align_vertical: p, props: @props | Props::AlignVertical)
     end
 
-    # Padding - CSS shorthand style
-    def padding(all : Int32) : Style
-      padding(all, all, all, all)
-    end
+    # Padding - CSS shorthand style (Go parity: Padding(i ...int)).
+    def padding(*values : Int32) : Style
+      top, right, bottom, left, ok = which_sides_int(values.to_a)
+      return self unless ok
 
-    def padding(vertical : Int32, horizontal : Int32) : Style
-      padding(vertical, horizontal, vertical, horizontal)
-    end
-
-    def padding(top : Int32, horizontal : Int32, bottom : Int32) : Style
-      padding(top, horizontal, bottom, horizontal)
-    end
-
-    def padding(top : Int32, right : Int32, bottom : Int32, left : Int32) : Style
       with_attrs(
         padding_top: Math.max(0, top),
         padding_right: Math.max(0, right),
@@ -1077,20 +1135,11 @@ module Lipgloss
       with_attrs(padding_left: Math.max(0, i), props: @props | Props::PaddingLeft)
     end
 
-    # Margin - CSS shorthand style
-    def margin(all : Int32) : Style
-      margin(all, all, all, all)
-    end
+    # Margin - CSS shorthand style (Go parity: Margin(i ...int)).
+    def margin(*values : Int32) : Style
+      top, right, bottom, left, ok = which_sides_int(values.to_a)
+      return self unless ok
 
-    def margin(vertical : Int32, horizontal : Int32) : Style
-      margin(vertical, horizontal, vertical, horizontal)
-    end
-
-    def margin(top : Int32, horizontal : Int32, bottom : Int32) : Style
-      margin(top, horizontal, bottom, horizontal)
-    end
-
-    def margin(top : Int32, right : Int32, bottom : Int32, left : Int32) : Style
       with_attrs(
         margin_top: Math.max(0, top),
         margin_right: Math.max(0, right),
@@ -1148,7 +1197,7 @@ module Lipgloss
       )
 
       # Parse sides argument similar to CSS
-      top, right, bottom, left = parse_sides_bool(sides.to_a)
+      top, right, bottom, left = which_sides_bool(sides.to_a)
 
       # Apply border sides to the copy
       result = result.border_top(top)
@@ -2922,7 +2971,6 @@ module Lipgloss
       # Apply padding
       if !inline_val
         if left_padding > 0 || right_padding > 0
-          lines = str.split('\n')
           pad_char = @padding_char.to_s
           left_str = pad_char * left_padding
           right_str = pad_char * right_padding
@@ -2930,7 +2978,8 @@ module Lipgloss
             left_str = "#{whitespace_open}#{left_str}#{whitespace_close}" if left_padding > 0
             right_str = "#{whitespace_open}#{right_str}#{whitespace_close}" if right_padding > 0
           end
-          str = lines.map { |line| "#{left_str}#{line}#{right_str}" }.join('\n')
+          str = Lipgloss.pad_left(str, left_padding, left_str)
+          str = Lipgloss.pad_right(str, right_padding, right_str)
         end
 
         if top_padding > 0
@@ -3234,7 +3283,31 @@ module Lipgloss
       end
     end
 
-    private def parse_sides_bool(sides : Array(Bool)) : Tuple(Bool, Bool, Bool, Bool)
+    # Go parity: get.go isBorderStyleSetWithoutSides.
+    private def border_style_set_without_sides? : Bool
+      border = @border_style
+      return false if border.top.empty? && border.bottom.empty? && border.left.empty? && border.right.empty?
+
+      !(set?(Props::BorderTop) || set?(Props::BorderRight) || set?(Props::BorderBottom) || set?(Props::BorderLeft))
+    end
+
+    # Go parity: set.go whichSidesInt.
+    private def which_sides_int(values : Array(Int32)) : Tuple(Int32, Int32, Int32, Int32, Bool)
+      case values.size
+      when 1
+        {values[0], values[0], values[0], values[0], true}
+      when 2
+        {values[0], values[1], values[0], values[1], true}
+      when 3
+        {values[0], values[1], values[2], values[1], true}
+      when 4
+        {values[0], values[1], values[2], values[3], true}
+      else
+        {0, 0, 0, 0, false}
+      end
+    end
+
+    private def which_sides_bool(sides : Array(Bool)) : Tuple(Bool, Bool, Bool, Bool)
       case sides.size
       when 0
         {true, true, true, true}
@@ -3338,10 +3411,17 @@ module Lipgloss
       has_bottom = border_bottom?
       has_left = border_left?
 
+      # Go parity: a border style set without explicit sides shows all sides.
+      if border_style_set_without_sides?
+        has_top = true
+        has_right = true
+        has_bottom = true
+        has_left = true
+      end
+
       return str if !has_top && !has_right && !has_bottom && !has_left
 
-      lines = str.split('\n')
-      content_width = lines.max_of? { |line| Text.width(line) } || 0
+      lines, content_width = Lipgloss.get_lines(str)
 
       border = @border_style
 
@@ -3544,9 +3624,11 @@ module Lipgloss
 
       # Apply horizontal margins
       if @margin_left > 0 || @margin_right > 0
-        left_margin = style_margin_spaces(" " * @margin_left)
-        right_margin = style_margin_spaces(" " * @margin_right)
-        lines = lines.map { |line| "#{left_margin}#{line}#{right_margin}" }
+        margin_char = @margin_char.to_s
+        left_margin = style_margin_spaces(margin_char * @margin_left)
+        right_margin = style_margin_spaces(margin_char * @margin_right)
+        lines = Lipgloss.pad_left(lines.join('\n'), @margin_left, left_margin).split('\n')
+        lines = Lipgloss.pad_right(lines.join('\n'), @margin_right, right_margin).split('\n')
       end
 
       # Apply vertical margins

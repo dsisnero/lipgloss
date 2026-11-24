@@ -14,12 +14,10 @@ in `AGENTS.md`.
      analog for any of them (today: seven `getAs*` dispatchers, `Style.set`,
      `setFrom`, `colorOrNil`, `props.set` — all `any`/prop-plumbing replaced by
      static types, unions, the `InitializeWith` macro, or the `@[Flags]` enum).
-  2. Decide whether to assert mixed colon/semicolon SGR forms
-     (`38;2::10:20:30`): Go misparses them, Crystal preserves the colour, so the
-     case is deliberately unasserted in `spec/wrap_parity_spec.cr`.
-  3. Port the upstream `examples/` tree if a Crystal examples tree is ever
+     Re-audited after Phase 15: still language-level, no Crystal analog exists.
+  2. Port the upstream `examples/` tree if a Crystal examples tree is ever
      wanted (115 ledger rows are `skipped` for that reason).
-  4. On an upstream pin bump, follow the vendor-refresh flow in `AGENTS.md`
+  3. On an upstream pin bump, follow the vendor-refresh flow in `AGENTS.md`
      ("Parity tooling") and re-run every corpus below.
 - **Status by area** (728 curated symbols against `vendor/lipgloss` @ `v2.0.5`):
   - Style core (`style.go`, `set.go`, `get.go`, `unset.go`, `borders.go`,
@@ -32,7 +30,8 @@ in `AGENTS.md`.
   - Query: ported — OSC 11 + DA1 loop with a 2 s deadline.
   - Upstream `examples/`: 115 symbols recorded `skipped`.
 - **Verification suite (all green):** `spec/render_parity_spec.cr` (16),
-  `spec/wrap_parity_spec.cr` (27 + 10), `spec/profile_parity_spec.cr` (116),
+  `spec/wrap_parity_spec.cr` (27 + 11, plus 4 locked mixed-SGR divergence
+  cases), `spec/profile_parity_spec.cr` (116),
   `spec/layout_parity_spec.cr` (45 + 4), `spec/canvas_layer_parity_spec.cr` (12),
   plus `spec/table_spec.cr` / `table_content_wrapping_spec.cr` /
   `list_spec.cr` / `tree_spec.cr` against Go's fixtures. Every expectation in
@@ -58,7 +57,7 @@ in `AGENTS.md`.
 - **Last commit:** `chore(deps): ultraviolet 1.1.7, drop the manual SGR pen`
   (`git log -1 -- plans/` resolves the hash).
 - **Gates (all clean):** `crystal tool format --check src spec`;
-  `ameba src spec` (53 files); `crystal spec` (198 examples, 0 failures);
+  `ameba src spec` (53 files); `crystal spec` (199 examples, 0 failures);
   `make inventory` (728 items, symbol-validated refs);
   `crystal build --no-codegen src/lipgloss.cr`; upstream `go test ./...` green
   for root/table/list/tree at the pin.
@@ -163,8 +162,10 @@ Go's remaining table goldens are now asserted directly from
 - [x] `spec/wrap_parity_spec.cr`: a 27-case corpus (English, unbreakable words,
       CJK, Korean, Arabic, ZWJ emoji, multi-line, ANSI, trailing spaces) and 10
       style-pen cases, all captured from Go.
-- Mixed colon/semicolon SGR forms (e.g. `38;2::10:20:30`) are not asserted: Go
-  misparses them into a different style, and Crystal preserves the color.
+- Mixed colon/semicolon SGR forms (e.g. `38;2::10:20:30`) are a documented
+  divergence, not a parity case: Go's ansiparser and the upstream `ansi` shard
+  both misread them, in different ways. Crystal's readings are locked in a
+  "malformed mixed-separator sgr" spec with Go's output in comments (Phase 15).
 
 ## Phase 10 — Render corpus — done
 
@@ -236,6 +237,32 @@ Go's remaining table goldens are now asserted directly from
       (27 + 10), profiles (116), layout/place (45 + 4), canvas/layers (12), and
       every table/list/tree golden.
 
+## Phase 15 — Malformed mixed-separator SGR — decided
+
+The corpus left one hole open: SGR sequences that mix `;` and `:` separators.
+Both sides misparse them, so exact parity is not achievable without reproducing
+Go's specific parser bug in the `ansi` shard.
+
+- [x] Probed both implementations at v2.0.5 (Go `lipgloss.Wrap` vs
+      `Lipgloss.wrap`, width 40):
+
+      | input                       | Go pen        | Crystal pen    |
+      |-----------------------------|---------------|----------------|
+      | `38;2::10:20:30`            | `30`          | `2`            |
+      | `38;2;10:20:30`             | `2;30`        | `2`            |
+      | `1;31:4`                    | `1;4;31`      | `1;31`         |
+      | `38;5::196`                 | (pen dropped) | `5`            |
+      | `38:2:10:20:30` (ITU-T)     | `38;2;10;20;30` | `38;2;10;20;30` |
+
+- [x] Decision: the pure colon form is valid ITU-T T.416 and already matches, so
+      it joined the parity corpus. The malformed mixed forms stay a deliberate
+      divergence — no `ansi` shard patch, since the fix would be to copy a bug.
+- [x] `spec/wrap_parity_spec.cr` now locks Crystal's reading of all four
+      malformed forms with Go's output in comments, so a shard bump that changes
+      the parser surfaces immediately instead of silently drifting.
+- [ ] Standing note: revisit if `ansi` ever adopts Go's tokenisation (watch its
+      SGR parser on pin bumps).
+
 ## Phase 3 — Shard patches (never edit `lib/` without this workflow)
 
 - [x] Ultraviolet StyledString fixes: landed upstream as
@@ -287,3 +314,7 @@ Only language-level differences remain; anything expressible either way is porte
   `RenderStyle`; `isBorderStyleSetWithoutSides` ->
   `border_style_set_without_sides?`; `whichSidesBool` ->
   `which_sides_bool`; `LayerHit` accessors are struct getters.
+- Parser input, not API: malformed SGR that mixes `;` and `:` separators is
+  misread differently by Go's ansiparser and the `ansi` shard. Crystal's reading
+  is locked in `spec/wrap_parity_spec.cr` (Phase 15); reproducing Go's bug would
+  mean patching `ansi` to discard valid colour parameters.

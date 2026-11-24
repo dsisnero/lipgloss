@@ -50,6 +50,9 @@ describe "Lipgloss parity: word wrapping" do
     {"\e[31;4;1mX\nY", "\e[31;4;1mX\e[m\n\e[1;4;31mY"},
     {"\e[38;5;196mX\nY", "\e[38;5;196mX\e[m\n\e[38;5;196mY"},
     {"\e[38;2;10;20;30;1mX\nY", "\e[38;2;10;20;30;1mX\e[m\n\e[1;38;2;10;20;30mY"},
+    # ITU-T T.416 colon form: both implementations read it as a truecolor SGR
+    # and re-emit the pen with semicolons on the continuation line.
+    {"\e[38:2:10:20:30mX\nY", "\e[38:2:10:20:30mX\e[m\n\e[38;2;10;20;30mY"},
     {"\e[1mX\e[22m\nY", "\e[1mX\e[22m\nY"},
     {"\e[31mX\e[39m\nY", "\e[31mX\e[39m\nY"},
     {"\e[4mX\e[24m\nY", "\e[4mX\e[24m\nY"},
@@ -58,6 +61,28 @@ describe "Lipgloss parity: word wrapping" do
 
   it "re-emits the pen like go across wrapped lines" do
     style_cases.each do |(text, expected)|
+      Lipgloss.wrap(text, 40).should eq(expected), "input #{text.inspect}"
+    end
+  end
+
+  # Malformed SGR with mixed separators (`;` opening a colon list, or a colon
+  # inside a semicolon list). Go's ansiparser and the upstream `ansi` shard both
+  # misread these, in different ways, so they are deliberate divergences rather
+  # than parity cases. Crystal's expectations below are locked so a shard bump
+  # that changes them shows up here; Go's output is in the comments.
+  mixed_sgr_cases = [
+    # Go:   "\e[38;2::10:20:30mX\e[m\n\e[30mY"    (black foreground)
+    {"\e[38;2::10:20:30mX\nY", "\e[38;2::10:20:30mX\e[m\n\e[2mY"},
+    # Go:   "\e[38;2;10:20:30mX\e[m\n\e[2;30mY"   (faint + black)
+    {"\e[38;2;10:20:30mX\nY", "\e[38;2;10:20:30mX\e[m\n\e[2mY"},
+    # Go:   "\e[1;31:4mX\e[m\n\e[1;4;31mY"        (keeps the underline)
+    {"\e[1;31:4mX\nY", "\e[1;31:4mX\e[m\n\e[1;31mY"},
+    # Go:   "\e[38;5::196mX\nY"                   (drops the pen entirely)
+    {"\e[38;5::196mX\nY", "\e[38;5::196mX\e[m\n\e[5mY"},
+  ]
+
+  it "locks crystal's reading of malformed mixed-separator sgr" do
+    mixed_sgr_cases.each do |(text, expected)|
       Lipgloss.wrap(text, 40).should eq(expected), "input #{text.inspect}"
     end
   end

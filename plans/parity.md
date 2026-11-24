@@ -7,54 +7,61 @@ in `AGENTS.md`.
 
 ## Where we are
 
-- **Current focus:** no known drift. Ledger has no `missing` or `partial` rows;
-  all table/list/tree goldens and the wrap corpus match Go.
-- **Next up:**
-  1. Re-check the 11 language-mechanism divergences if Crystal gains a closer
-     analog (e.g. a flag-enum helper for `props`).
-  2. Keep the adversarial signoff (Go suite + Crystal suite + `make inventory`)
-     in the loop for every change.
+- **Current focus:** none — parity is green and idle. Ledger has no `missing` or
+  `partial` rows; every differential corpus and golden matches Go.
+- **Next up (pick one):**
+  1. Re-audit the 11 `intentional_divergence` rows if Crystal gains a closer
+     analog for any of them (today: seven `getAs*` dispatchers, `Style.set`,
+     `setFrom`, `colorOrNil`, `props.set` — all `any`/prop-plumbing replaced by
+     static types, unions, the `InitializeWith` macro, or the `@[Flags]` enum).
+  2. Decide whether to assert mixed colon/semicolon SGR forms
+     (`38;2::10:20:30`): Go misparses them, Crystal preserves the colour, so the
+     case is deliberately unasserted in `spec/wrap_parity_spec.cr`.
+  3. Port the upstream `examples/` tree if a Crystal examples tree is ever
+     wanted (115 ledger rows are `skipped` for that reason).
+  4. On an upstream pin bump, follow the vendor-refresh flow in `AGENTS.md`
+     ("Parity tooling") and re-run every corpus below.
 - **Status by area** (728 curated symbols against `vendor/lipgloss` @ `v2.0.5`):
   - Style core (`style.go`, `set.go`, `get.go`, `unset.go`, `borders.go`,
     `color.go`): 602 ported, 11 intentional divergences (all language-level).
-  - Canvas / layer / ranges / runes / whitespace / wrap / writer: ported.
-  - List / tree: ported (enumerators, children, renderer, `to_s` for `String()`).
-  - Table: ported, including the v2.0.5 in-place resizer and overflow row.
-  - Query: ported — OSC 11 + DA1 query loop with 2 s deadline.
-  - Upstream `examples/`: 115 symbols recorded `skipped` — demo programs, not
-    ported, and no Crystal examples tree exists.
+  - Canvas / layer / ranges / runes / whitespace / wrap / writer / join / place:
+    ported (Go-captured specs).
+  - List / tree: ported; specs read Go's goldens from `vendor/lipgloss` directly.
+  - Table: ported, including the v2.0.5 in-place resizer, overflow row, and the
+    full golden families (39 goldens asserted).
+  - Query: ported — OSC 11 + DA1 loop with a 2 s deadline.
+  - Upstream `examples/`: 115 symbols recorded `skipped`.
+- **Verification suite (all green):** `spec/render_parity_spec.cr` (16),
+  `spec/wrap_parity_spec.cr` (27 + 10), `spec/profile_parity_spec.cr` (116),
+  `spec/layout_parity_spec.cr` (45 + 4), `spec/canvas_layer_parity_spec.cr` (12),
+  plus `spec/table_spec.cr` / `table_content_wrapping_spec.cr` /
+  `list_spec.cr` / `tree_spec.cr` against Go's fixtures. Every expectation in
+  the parity specs was captured from the Go implementation.
 - **Scoping notes / gotchas:**
-  - Upstream pin: `vendor/lipgloss` submodule @ `v2.0.5` (`5bd778d`).
-  - The ledger is keyed on the tree-sitter backend (Chiasmus v0.3.4). Do not
+  - Upstream pin: `vendor/lipgloss` submodule @ `v2.0.5` (`5bd778d`); Go module
+    path is `charm.land/lipgloss/v2`.
+  - Ledger is keyed on the tree-sitter backend (Chiasmus v0.3.4). Do not
     regenerate `go_port_inventory.tsv`; refresh only the generated manifests and
     re-base on an upstream bump.
   - `examples/**` scope exclusion is not honored by discovery on this tree, so
     those rows stay in the ledger as `skipped` instead of being filtered.
-  - No file under `lib/` is tracked any more. Two hand-edited shard copies were
-    committed in the past; both were removed after checking them against
-    upstream:
-    - `lib/ultraviolet/.../styled.cr` — the StyledString fixes (grapheme
-      clustering, zero-width folding, DCS/APC/PM/SOS passthrough, OSC-8 URI
-      splitting) landed upstream in `dsisnero/ultraviolet` `bcdf389`, released in
-      v1.1.2+; the installed v1.1.6 tree is byte-identical to upstream `main`.
-    - `lib/colorprofile/.../writer.cr` — a `read_style_color` workaround
-      (`ac61b2b`) for an ansi method that exists again. A 19-case SGR probe
-      corpus (attributes, semicolon/colon/256/truecolor/CMYK/RGBA fg+bg+underline,
-      links) across ASCII/ANSI/ANSI256/TrueColor produces byte-identical output
-      with and without it, so it was dropped and upstream v0.1.1 is used.
-  - Any future shard fix must go through the shard-patch workflow (disposable
-    clone in `temp/`, failing spec first, fork branch, PR) — never a hand edit
-    under `lib/`, which is ignored by git.
-  - Go `*Key` prop constants are realized as the `Style::Props` bitmask enum, so
+  - No file under `lib/` is tracked. Installed shards today: ultraviolet
+    `v1.1.7` (`0266370`, byte-identical to upstream `main`, keeps colour kinds)
+    and colorprofile `v0.1.1`. Any future shard fix must go through the
+    shard-patch workflow (disposable clone in `temp/`, failing spec first, fork
+    branch, PR) — never a hand edit under `lib/`, which is git-ignored.
+  - Go `*Key` prop constants are realized as the `Style::Props` flag enum, so
     those rows carry file refs rather than symbol refs.
   - The generated test manifest lists each Go test twice
     (`file::function::TestX` from tree-sitter, `file::test::TestX` from the regex
     pass). It is a generated snapshot: regenerate, do not hand-edit.
 - **Last commit:** `chore(deps): ultraviolet 1.1.7, drop the manual SGR pen`
   (`git log -1 -- plans/` resolves the hash).
-- **Gates:** `crystal tool format --check src spec` clean; `crystal spec` 198
-  examples / 0 failures; `ameba src spec` 53 files / 0 failures;
-  `make inventory` clean (728 items tracked, symbol-validated refs).
+- **Gates (all clean):** `crystal tool format --check src spec`;
+  `ameba src spec` (53 files); `crystal spec` (198 examples, 0 failures);
+  `make inventory` (728 items, symbol-validated refs);
+  `crystal build --no-codegen src/lipgloss.cr`; upstream `go test ./...` green
+  for root/table/list/tree at the pin.
 
 ## Phase 1 — Border foreground blend rendering (v2.0.5 gap) — done
 

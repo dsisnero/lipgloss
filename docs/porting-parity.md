@@ -24,8 +24,8 @@ upstream_submodule_path: "vendor/lipgloss"
 | `plans/inventory/go_test_parity.tsv` | Generated test manifest (refresh on a pin bump) |
 
 The ledger is the authority for parity status; this document only summarizes
-module-level mapping. Ledger statuses: 583 `ported`, 1 `partial`, 2 `missing`,
-27 `intentional_divergence`, 115 `skipped` (upstream `examples/`).
+module-level mapping. Ledger statuses: 587 `ported`, 0 `partial`, 0 `missing`,
+26 `intentional_divergence`, 115 `skipped` (upstream `examples/`).
 
 ## Parity Scope
 
@@ -39,8 +39,7 @@ module-level mapping. Ledger statuses: 583 `ported`, 1 `partial`, 2 `missing`,
 | `canvas.go` | `src/canvas.cr` | Ported | Terminal canvas for drawing |
 | `layer.go` | `src/layer.cr` | Ported | Compositor, layers, hit testing |
 | `join.go` | `src/join.cr` | Ported | Joining styled strings |
-| `query.go` | `src/query.cr`, `src/color_profile.cr` | Ported | Background color and dark detection |
-| `terminal.go` | `src/query.cr` | Partial | OSC 11 query only; generic query loop missing |
+| `query.go`, `terminal.go` | `src/query.cr`, `src/color_profile.cr` | Ported | Background color query loop (OSC 11 + DA1) and dark detection |
 | `ranges.go`, `runes.go` | `src/range.cr` | Ported | Text ranges and rune styling |
 | `writer.go` | `src/writer.cr` | Ported | Output writing utilities |
 | `wrap.go` | `src/wrap.cr` | Ported | Word wrapping and `WrapWriter` |
@@ -85,7 +84,7 @@ module-level mapping. Ledger statuses: 583 `ported`, 1 `partial`, 2 `missing`,
 | `table/table.go`: overflowHeight, constructRow(isOverflow) | `src/style_table.cr` — overflow row rendering | Ported |
 | `terminal.go`: ANSI partial-sequence accumulation | No-op — Crystal reads byte-by-byte (inherently safe) | No change needed |
 | `borders.go`: `borderBlend`, `styleBorderBlend`, `renderHorizontalEdge` | `src/style.cr` — `BorderBlend`, `Style#border_blend`, `Style#style_border_blend`, `Style#render_horizontal_edge` | Ported |
-| `terminal.go`: `queryTerminal`, `queryTerminalFilter` | — | **Missing** — only the OSC 11 query is ported (Phase 2) |
+| `terminal.go`: `queryTerminal`, `queryTerminalFilter`, `defaultQueryTimeout` | `src/query.cr` — `query_terminal`, `QueryTerminalFilter`, `DEFAULT_QUERY_TIMEOUT` | Ported |
 
 ## Known Deviations
 
@@ -96,7 +95,6 @@ module-level mapping. Ledger statuses: 583 `ported`, 1 `partial`, 2 `missing`,
 - Layout helpers (`pad`, `padLeft`, `padRight`, `joinString`, `abs`, `getLines`)
   are inlined rather than kept as functions.
 - Go `String()` methods are Crystal `#to_s`; `tree.Style` is `RenderStyle`.
-- Query uses a 120 ms per-read timeout instead of Go's 2 s deadline.
 
 ## Verification Commands
 

@@ -7,24 +7,24 @@ in `AGENTS.md`.
 
 ## Where we are
 
-- **Current focus:** the terminal query loop (`terminal.go`: `queryTerminal`,
-  `queryTerminalFilter`) — the last real gap in the ledger.
+- **Current focus:** remove the remaining `intentional_divergence` rows that are
+  not language-driven — Go's helper/plumbing symbols (`getLines`, `getAs*`,
+  `Style.set`, `setFrom`, `props.set`, `colorOrNil`, `whichSidesBool/Int`,
+  `isBorderStyleSetWithoutSides`, `pad*`, `joinString`, `abs`, `shift`,
+  `*Color.RGBA`) should be ported, not diverged.
 - **Next up:**
-  1. Port `queryTerminal`/`queryTerminalFilter`, or record an
-     `intentional_divergence` if the OSC-11-only query is the deliberate surface.
-  2. Revisit `defaultQueryTimeout` (fixed 120 ms per-read timeout vs Go's 2 s
-     deadline) and add a spec for a fragmented OSC 11 response.
-  3. Add a spec for `queryBackgroundColor`'s DA1 terminator (row is `partial`
-     until the parser-based loop exists).
+  1. Port those helper symbols so only genuine language-level differences stay
+     divergent (rule: divergence requires either Crystal cannot express it or
+     Crystal has a strictly better language mechanism).
+  2. Re-run the Go oracle probes for any ported helper whose behavior is
+     currently inlined.
 - **Status by area** (728 curated symbols against `vendor/lipgloss` @ `v2.0.5`):
   - Style core (`style.go`, `set.go`, `get.go`, `unset.go`, `borders.go`,
-    `color.go`): 583 ported, 27 intentional divergences (including border
-    foreground blend rendering, ported in Phase 1).
+    `color.go`): 587 ported, 26 intentional divergences (under audit).
   - Canvas / layer / ranges / runes / whitespace / wrap / writer: ported.
   - List / tree: ported (enumerators, children, renderer, `to_s` for `String()`).
   - Table: ported, including the v2.0.5 in-place resizer and overflow row.
-  - Query: `background_color`/`has_dark_background` ported; the generic terminal
-    query loop is the only remaining gap (1 partial + 2 missing rows).
+  - Query: ported — OSC 11 + DA1 query loop with 2 s deadline.
   - Upstream `examples/`: 115 symbols recorded `skipped` — demo programs, not
     ported, and no Crystal examples tree exists.
 - **Scoping notes / gotchas:**
@@ -54,9 +54,9 @@ in `AGENTS.md`.
   - The generated test manifest lists each Go test twice
     (`file::function::TestX` from tree-sitter, `file::test::TestX` from the regex
     pass). It is a generated snapshot: regenerate, do not hand-edit.
-- **Last commit:** `feat(style): port border foreground blend rendering`
+- **Last commit:** `feat(query): port the terminal query loop with a 2s deadline`
   (`git log -1 -- plans/` resolves the hash).
-- **Gates:** `crystal tool format --check src spec` clean; `crystal spec` 166
+- **Gates:** `crystal tool format --check src spec` clean; `crystal spec` 171
   examples / 0 failures; `ameba src spec` 47 files / 0 failures; `make inventory`
   clean (728 items tracked, refs validated with `PORT_CRYSTAL_SOURCE=src`).
 
@@ -84,14 +84,21 @@ blend had no rendering effect.
       wrap-around, two stops, hidden borders, and the single-stop override path.
 - [x] Flip the ten `BorderForegroundBlend*` ledger rows to `ported`.
 
-## Phase 2 — Terminal query loop parity
+## Phase 2 — Terminal query loop parity — done
 
-- [ ] Port `queryTerminal` (cancel-reader loop with per-sequence filtering on
-      `ansi.NormalState`) or record a documented divergence.
-- [ ] Port `queryTerminalFilter` if the loop lands.
-- [ ] Revisit `defaultQueryTimeout`: Crystal currently uses a fixed 120 ms
-      per-read timeout instead of a 2 s deadline.
-- [ ] Add a spec covering a DA1 terminator and a fragmented OSC 11 response.
+- [x] Port `queryTerminal` (`Lipgloss.query_terminal`): chunked read loop, one
+      filter call per complete sequence; remaining budget applied as the
+      per-read timeout so the 2 s deadline is total; caller's `read_timeout` is
+      restored.
+- [x] Port `queryTerminalFilter` as `QueryTerminalFilter`
+      (`Proc(String, Ansi::Parser, Bool)`).
+- [x] Port `defaultQueryTimeout` as `DEFAULT_QUERY_TIMEOUT` (2 seconds).
+- [x] Rebuild `queryBackgroundColor` on the loop: OSC 11 filter parses the
+      reported color, DA1 (`CSI ? c`) stops it, query string is
+      `RequestBackgroundColor + RequestPrimaryDeviceAttributes`.
+- [x] Specs: query string, split response reassembly, DA1-only fallback, DA1
+      after a color reply, timeout fallback.
+- [x] Flip the four `terminal.go` ledger rows to `ported` (0 missing, 0 partial).
 
 ## Phase 3 — Shard patches (never edit `lib/` without this workflow)
 

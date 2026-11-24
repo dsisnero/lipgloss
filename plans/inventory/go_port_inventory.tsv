@@ -591,10 +591,10 @@ table/util.go::function::btoi	function	ported	src/style_table.cr::method::StyleT
 table/util.go::function::bton	function	ported	src/style_table.cr::method::StyleTable.bton	name match
 table/util.go::function::median	function	ported	src/style_table.cr::method::StyleTable.median	name match
 table/util.go::function::sum	function	ported	src/style_table.cr::method::StyleTable.sum	name match
-terminal.go::const::defaultQueryTimeout	const	intentional_divergence	src/query.cr	no 2s blocking timer: each read uses a 120ms timeout and the query returns early
-terminal.go::function::queryBackgroundColor	function	partial	src/query.cr::method::Lipgloss.query_background_response	OSC 11 parsed by regex; no ansi.Parser/DA1 terminator handling
-terminal.go::function::queryTerminal	function	missing	-	generic sequence-filtering terminal query loop is not ported; only the OSC 11 query exists
-terminal.go::type::queryTerminalFilter	type	missing	-	filter callback type exists only with queryTerminal
+terminal.go::const::defaultQueryTimeout	const	ported	src/query.cr::const::DEFAULT_QUERY_TIMEOUT	2 seconds, applied as a total deadline
+terminal.go::function::queryBackgroundColor	function	ported	src/query.cr::method::Lipgloss.query_background_color	OSC 11 filter over the query loop; DA1 stops it
+terminal.go::function::queryTerminal	function	ported	src/query.cr::method::Lipgloss.query_terminal	chunked read loop; remaining budget applied as per-read timeout; split sequences re-decoded
+terminal.go::type::queryTerminalFilter	type	ported	src/query.cr::type::QueryTerminalFilter	Proc(String, Ansi::Parser, Bool)
 tree/children.go::class::Filter	class	ported	src/lipgloss/children.cr::class::Filter	name match
 tree/children.go::function::NewFilter	function	ported	src/lipgloss/children.cr::method::Lipgloss::Tree.new_filter	name match
 tree/children.go::function::NewStringData	function	ported	src/lipgloss/children.cr::method::Lipgloss::Tree.new_string_data	name match

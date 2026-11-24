@@ -66,7 +66,7 @@ module-level mapping. Ledger statuses: 602 `ported`, 0 `partial`, 0 `missing`,
 | `canvas_test.go`, `layer_test.go` | `spec/canvas_spec.cr`, `spec/layer_spec.cr` | Ported | Canvas and compositor |
 | `align_test.go`, `size_test.go`, `position_test.go` | `spec/align_spec.cr`, `spec/size_spec.cr`, `spec/place_spec.cr` | Ported | Layout helpers |
 | `join_test.go` | `spec/join_spec.cr` | Ported | Join tests |
-| `query_test.go`, `wrap_test.go`, `writer_test.go` | `spec/writer_query_spec.cr`, `spec/wrap_spec.cr` | Ported | Query, wrap, writer |
+| `query_test.go`, `wrap_test.go`, `writer_test.go` | `spec/writer_query_spec.cr`, `spec/wrap_spec.cr`, `spec/wrap_parity_spec.cr` | Ported | Query, wrap (27-case corpus + pen ordering), writer |
 | `ranges_test.go`, `runes_test.go` | `spec/ranges_spec.cr`, `spec/runes_spec.cr` | Ported | Range and rune styling |
 | `table/` tests + goldens | `spec/table_spec.cr`, `spec/table_content_wrapping_spec.cr`, `spec/table/` | Ported | Golden-driven rendering, including border styles, padding, overflow, and content wrapping (2 distribution cases pending) |
 | `list/` tests + goldens | `spec/list_spec.cr`, `spec/list/` | Ported | List and enumerator output |

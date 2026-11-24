@@ -7,13 +7,13 @@ in `AGENTS.md`.
 
 ## Where we are
 
-- **Current focus:** no known drift. All table/list/tree goldens are asserted and
-  green; the ledger has no `missing` or `partial` rows.
+- **Current focus:** no known drift. Ledger has no `missing` or `partial` rows;
+  all table/list/tree goldens and the wrap corpus match Go.
 - **Next up:**
-  1. Refresh the adversarial signoff (Go suite + Crystal suite + golden counts)
-     on the next change, and keep `make inventory` in the loop.
-  2. Re-check the 11 language-mechanism divergences if Crystal gains a closer
+  1. Re-check the 11 language-mechanism divergences if Crystal gains a closer
      analog (e.g. a flag-enum helper for `props`).
+  2. Keep the adversarial signoff (Go suite + Crystal suite + `make inventory`)
+     in the loop for every change.
 - **Status by area** (728 curated symbols against `vendor/lipgloss` @ `v2.0.5`):
   - Style core (`style.go`, `set.go`, `get.go`, `unset.go`, `borders.go`,
     `color.go`): 602 ported, 11 intentional divergences (all language-level).
@@ -50,10 +50,10 @@ in `AGENTS.md`.
   - The generated test manifest lists each Go test twice
     (`file::function::TestX` from tree-sitter, `file::test::TestX` from the regex
     pass). It is a generated snapshot: regenerate, do not hand-edit.
-- **Last commit:** `test(table): fix content-wrapping fixtures`
+- **Last commit:** `fix(wrap): re-emit the SGR pen like Go`
   (`git log -1 -- plans/` resolves the hash).
-- **Gates:** `crystal tool format --check src spec` clean; `crystal spec` 185
-  examples / 0 failures; `ameba src spec` 48 files / 0 failures;
+- **Gates:** `crystal tool format --check src spec` clean; `crystal spec` 187
+  examples / 0 failures; `ameba src spec` 49 files / 0 failures;
   `make inventory` clean (728 items tracked, symbol-validated refs).
 
 ## Phase 1 — Border foreground blend rendering (v2.0.5 gap) — done
@@ -142,6 +142,22 @@ Go's remaining table goldens are now asserted directly from
       - headers always truncate to one line in `truncate_cell`.
       - per-cell min/max updates removed from the resize pass (Go computes them
       once in the column setup pass).
+
+## Phase 9 — Wrap pen parity — done
+
+- [x] `WrapWriter` keeps a lossless SGR pen (attributes plus the original color
+      tokens) instead of rebuilding from ultraviolet's RGB-only `Style`, so
+      `31` stays `31` and `38;5;196` stays `38;5;196` across wrapped lines.
+- [x] Pen emission matches Go's ordering (attributes sorted first, then
+      foreground, background, underline colour) and partial resets (`22`-`29`,
+      `39`, `49`, `59`) clear only their own state.
+- [x] `Lipgloss.wrap` captures the buffer before `close`, mirroring Go's
+      `defer w.Close()`, which runs after `buf.String()` is evaluated.
+- [x] `spec/wrap_parity_spec.cr`: a 27-case corpus (English, unbreakable words,
+      CJK, Korean, Arabic, ZWJ emoji, multi-line, ANSI, trailing spaces) and 10
+      style-pen cases, all captured from Go.
+- Mixed colon/semicolon SGR forms (e.g. `38;2::10:20:30`) are not asserted: Go
+  misparses them into a different style, and Crystal preserves the color.
 
 ## Phase 3 — Shard patches (never edit `lib/` without this workflow)
 

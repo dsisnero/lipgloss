@@ -12,6 +12,13 @@ module Lipgloss
     @parser : Ansi::Parser?
     @style : Ultraviolet::Style
     @link : Ultraviolet::Link
+    # Lossless SGR state. Ultraviolet's Style stores colors as RGB, but Go's
+    # pen re-emits the original color kind (e.g. `31`, `38;5;196`), so the raw
+    # attribute/color tokens are tracked separately for emission.
+    @sgr_attrs = [] of Int32
+    @sgr_fg : String? = nil
+    @sgr_bg : String? = nil
+    @sgr_ul : String? = nil
 
     # Returns a new WrapWriter.
     def initialize(@io : IO)
@@ -21,7 +28,9 @@ module Lipgloss
       @parser = parser
       handle_csi = ->(cmd : Ansi::Cmd, params : Ansi::Params) do
         if cmd == 'm'.ord
-          @style = Ultraviolet.read_style_from_params(params_to_style_string(params), @style)
+          raw = params_to_style_string(params)
+          @style = Ultraviolet.read_style_from_params(raw, @style)
+          apply_sgr(raw)
         end
       end
       handle_osc = ->(cmd : Int32, data : Bytes) do
@@ -52,7 +61,7 @@ module Lipgloss
       p.each do |b|
         parser.advance(b) if parser
         if b == '\n'.ord
-          unless @style.zero?
+          unless sgr_zero?
             @io << Ansi::ResetStyle
           end
           unless @link.empty?
@@ -66,8 +75,8 @@ module Lipgloss
           unless @link.empty?
             @io << Ansi.set_hyperlink(@link.url, @link.params)
           end
-          unless @style.zero?
-            @io << @style.string
+          unless sgr_zero?
+            @io << sgr_string
           end
         end
       end
@@ -83,7 +92,7 @@ module Lipgloss
     # its parser. Calling it is performance critical, but forgetting it does not
     # cause safety issues or leaks.
     def close : Nil
-      unless @style.zero?
+      unless sgr_zero?
         @io << Ansi::ResetStyle
       end
       unless @link.empty?
@@ -93,6 +102,114 @@ module Lipgloss
         Ansi.put_parser(parser)
         @parser = nil
       end
+    end
+
+    # Applies one SGR parameter string to the lossless pen, mirroring Go's
+    # ultraviolet pen: attributes are re-emitted first, then colors in the
+    # original color space.
+    private def apply_sgr(params : String) : Nil
+      tokens = params.split(';', remove_empty: false)
+      tokens = [""] of String if params.empty?
+
+      index = 0
+      while index < tokens.size
+        token = tokens[index]
+        # Colon-form groups ("38:2::10:20:30") only expose their leading code.
+        code = if token.empty?
+                 0
+               else
+                 token.to_i? || token.split(':').first.to_i? || 0
+               end
+
+        case code
+        when 0
+          @sgr_attrs.clear
+          @sgr_fg = nil
+          @sgr_bg = nil
+          @sgr_ul = nil
+        when 1..9
+          @sgr_attrs << code unless @sgr_attrs.includes?(code)
+        when 21, 22
+          @sgr_attrs.reject! { |attr| attr == 1 || attr == 2 }
+        when 23
+          @sgr_attrs.reject! { |attr| attr == 3 }
+        when 24
+          @sgr_attrs.reject! { |attr| attr == 4 }
+        when 25
+          @sgr_attrs.reject! { |attr| attr == 5 || attr == 6 }
+        when 27
+          @sgr_attrs.reject! { |attr| attr == 7 }
+        when 28
+          @sgr_attrs.reject! { |attr| attr == 8 }
+        when 29
+          @sgr_attrs.reject! { |attr| attr == 9 }
+        when 30..37, 90..97
+          @sgr_fg = code.to_s
+        when 39
+          @sgr_fg = nil
+        when 40..47, 100..107
+          @sgr_bg = code.to_s
+        when 49
+          @sgr_bg = nil
+        when 38, 48, 58
+          color, consumed = read_extended_color(tokens, index)
+          case code
+          when 38 then @sgr_fg = color
+          when 48 then @sgr_bg = color
+          else         @sgr_ul = color
+          end
+          # `consumed` counts the tokens in this color group, including the
+          # current one, so the loop's own increment supplies the last step.
+          index += consumed - 1
+        when 59
+          @sgr_ul = nil
+        else
+          @sgr_attrs << code unless @sgr_attrs.includes?(code)
+        end
+
+        index += 1
+      end
+    end
+
+    # Returns the color token for an extended color and how many tokens it spans.
+    private def read_extended_color(tokens : Array(String), index : Int32) : {String?, Int32}
+      token = tokens[index]
+      code = token.to_i? || 0
+
+      # Colon form arrives as a single token, e.g. "38:2::10:20:30".
+      return {token, 1} if token.includes?(':')
+
+      kind = tokens[index + 1]?
+      case kind
+      when "5"
+        value = tokens[index + 2]?
+        return {"#{code};5;#{value}", 3} if value
+      when "2"
+        if index + 4 < tokens.size
+          return {"#{code};2;#{tokens[index + 2]};#{tokens[index + 3]};#{tokens[index + 4]}", 5}
+        end
+      end
+
+      {nil, 1}
+    end
+
+    private def sgr_zero? : Bool
+      @sgr_attrs.empty? && @sgr_fg.nil? && @sgr_bg.nil? && @sgr_ul.nil?
+    end
+
+    private def sgr_string : String
+      parts = @sgr_attrs.sort.map(&.to_s)
+      if fg = @sgr_fg
+        parts << fg
+      end
+      if bg = @sgr_bg
+        parts << bg
+      end
+      if ul = @sgr_ul
+        parts << ul
+      end
+      return "" if parts.empty?
+      "\e[#{parts.join(';')}m"
     end
 
     private def params_to_style_string(params : Ansi::Params) : String
@@ -128,7 +245,10 @@ module Lipgloss
     io = IO::Memory.new
     w = WrapWriter.new(io)
     w.write(wrapped)
+    # Go captures the buffer before `defer w.Close()` runs, so the reset written
+    # by Close is not part of the returned string.
+    output = io.to_s
     w.close
-    io.to_s
+    output
   end
 end

@@ -50,10 +50,10 @@ in `AGENTS.md`.
   - The generated test manifest lists each Go test twice
     (`file::function::TestX` from tree-sitter, `file::test::TestX` from the regex
     pass). It is a generated snapshot: regenerate, do not hand-edit.
-- **Last commit:** `fix(wrap): re-emit the SGR pen like Go`
+- **Last commit:** `fix(style): match Go's attribute order, padding, margins`
   (`git log -1 -- plans/` resolves the hash).
-- **Gates:** `crystal tool format --check src spec` clean; `crystal spec` 187
-  examples / 0 failures; `ameba src spec` 49 files / 0 failures;
+- **Gates:** `crystal tool format --check src spec` clean; `crystal spec` 188
+  examples / 0 failures; `ameba src spec` 50 files / 0 failures;
   `make inventory` clean (728 items tracked, symbol-validated refs).
 
 ## Phase 1 — Border foreground blend rendering (v2.0.5 gap) — done
@@ -158,6 +158,22 @@ Go's remaining table goldens are now asserted directly from
       style-pen cases, all captured from Go.
 - Mixed colon/semicolon SGR forms (e.g. `38;2::10:20:30`) are not asserted: Go
   misparses them into a different style, and Crystal preserves the color.
+
+## Phase 10 — Render corpus — done
+
+- [x] `spec/render_parity_spec.cr`: 16 `Render` cases captured from Go covering
+      attribute order, colour kinds, borders, padding/margin characters,
+      alignment, inline mode, tabs, transforms, hyperlinks, and whitespace
+      styling.
+- [x] Drift found and fixed:
+      - SGR attribute order now matches Go: bold, italic, underline, reverse,
+      blink, faint, colours, underline style, strikethrough (was sorted).
+      - vertical padding appends bare newlines and lets the alignment pass pad
+      them with spaces, so the padding character applies to horizontal sides
+      only.
+      - vertical margins style the whole block including its newlines (Go wraps
+      `spaces+"\n"` / `"\n"+spaces`), and space styling uses Go's separate
+      space pen.
 
 ## Phase 3 — Shard patches (never edit `lib/` without this workflow)
 

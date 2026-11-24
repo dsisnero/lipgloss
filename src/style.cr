@@ -2877,24 +2877,32 @@ module Lipgloss
         str = self.class.word_wrap_cached(str, wrap_at) if wrap_at > 0
       end
 
-      # Build ANSI escape codes
-      base_codes = [] of Int32
-      base_codes << 1 if bold
-      base_codes << 2 if faint_val
-      base_codes << 3 if italic
-      base_codes << 5 if blink_val
-      base_codes << 7 if reverse_val
+      # Build ANSI escape codes in Go's order: bold, italic, underline,
+      # reverse, blink, faint, colours, underline style, strikethrough.
+      pen_codes = [] of String
+      pen_codes << "1" if bold
+      pen_codes << "3" if italic
+      pen_codes << "4" if underline_val
+      pen_codes << "7" if reverse_val
+      pen_codes << "5" if blink_val
+      pen_codes << "2" if faint_val
 
       if fg
-        base_codes.concat(fg.foreground_codes)
+        pen_codes.concat(fg.foreground_codes.map(&.to_s))
       end
       if bg
-        base_codes.concat(bg.background_codes)
+        pen_codes.concat(bg.background_codes.map(&.to_s))
       end
-      base_code_strings = base_codes.map(&.to_s)
 
       underline_color_strings = ul.try(&.underline_color_codes) || [] of Int32
       ul_codes_strings = underline_color_strings.map(&.to_s)
+      pen_codes.concat(ul_codes_strings) unless ul_codes_strings.empty?
+
+      if underline_val
+        # Go always appends the underline style code ("4" for single).
+        pen_codes << (underline_style_code || "4")
+      end
+      pen_codes << "9" if strikethrough_val
 
       # Lip Gloss applies underline/strikethrough on a per-rune basis when
       # space styling is enabled, which also affects escape sequences.
@@ -2904,26 +2912,27 @@ module Lipgloss
           underline_spaces ||
           strikethrough_spaces
 
+      # Go styles whitespace characters with a separate pen (teSpace): the
+      # colours plus underline/strikethrough-to-spaces, but no attributes.
+      space_codes = [] of String
+      if use_space_styler
+        if fg
+          space_codes.concat(fg.foreground_codes.map(&.to_s))
+        end
+        if bg
+          space_codes.concat(bg.background_codes.map(&.to_s))
+        end
+        space_codes.concat(ul_codes_strings) unless ul_codes_strings.empty?
+      end
+      space_codes << "4" if underline_spaces
+      space_codes << "9" if strikethrough_spaces
+
       if use_space_styler
         lines = str.split('\n')
         str = lines.map do |line|
           String.build do |io|
             line.each_char do |char|
-              codes = base_code_strings.dup
-
-              if char.whitespace?
-                codes.concat(ul_codes_strings) if ul
-                codes << "4" if underline_spaces
-                codes << "9" if strikethrough_spaces
-              else
-                if underline_val
-                  codes << "4"
-                  codes.concat(ul_codes_strings) if ul
-                  codes << (underline_style_code || "4")
-                end
-                codes << "9" if strikethrough_val
-              end
-
+              codes = char.whitespace? ? space_codes : pen_codes
               if codes.empty?
                 io << char
               else
@@ -2932,25 +2941,15 @@ module Lipgloss
             end
           end
         end.join('\n')
-      else
-        codes = base_code_strings.dup
-        if underline_val
-          codes << "4"
-          codes.concat(ul_codes_strings) if ul
-          codes << (underline_style_code || "4")
-        end
-        codes << "9" if strikethrough_val
-
-        if !codes.empty?
-          lines = str.split('\n')
-          str = lines.map do |line|
-            if line.empty?
-              line
-            else
-              "\e[#{codes.join(';')}m#{line}\e[m"
-            end
-          end.join('\n')
-        end
+      elsif !pen_codes.empty?
+        lines = str.split('\n')
+        str = lines.map do |line|
+          if line.empty?
+            line
+          else
+            "\e[#{pen_codes.join(';')}m#{line}\e[m"
+          end
+        end.join('\n')
       end
 
       whitespace_codes = [] of String
@@ -2981,18 +2980,15 @@ module Lipgloss
           str = Lipgloss.pad_right(str, right_padding, right_str)
         end
 
+        # Go appends bare newlines for vertical padding; the alignment pass pads
+        # those lines with spaces (and the padding character is only used on the
+        # horizontal sides).
         if top_padding > 0
-          width_for_pad = str.split('\n').max_of? { |line| Text.width(line) } || 0
-          empty_line = @padding_char.to_s * width_for_pad
-          empty_line = "#{whitespace_open}#{empty_line}#{whitespace_close}" unless whitespace_open.empty?
-          str = (Array.new(top_padding, empty_line).join('\n')) + "\n" + str
+          str = ("\n" * top_padding) + str
         end
 
         if bottom_padding > 0
-          width_for_pad = str.split('\n').max_of? { |line| Text.width(line) } || 0
-          empty_line = @padding_char.to_s * width_for_pad
-          empty_line = "#{whitespace_open}#{empty_line}#{whitespace_close}" unless whitespace_open.empty?
-          str = str + "\n" + (Array.new(bottom_padding, empty_line).join('\n'))
+          str = str + ("\n" * bottom_padding)
         end
       end
 
@@ -3614,30 +3610,39 @@ module Lipgloss
     private def apply_margins(str : String) : String
       return str if @margin_top == 0 && @margin_right == 0 && @margin_bottom == 0 && @margin_left == 0
 
-      lines = str.split('\n')
-
-      # Apply horizontal margins
+      # Horizontal margins use the margin character.
       if @margin_left > 0 || @margin_right > 0
         margin_char = @margin_char.to_s
         left_margin = style_margin_spaces(margin_char * @margin_left)
         right_margin = style_margin_spaces(margin_char * @margin_right)
-        lines = Lipgloss.pad_left(lines.join('\n'), @margin_left, left_margin).split('\n')
-        lines = Lipgloss.pad_right(lines.join('\n'), @margin_right, right_margin).split('\n')
+        str = Lipgloss.pad_left(str, @margin_left, left_margin)
+        str = Lipgloss.pad_right(str, @margin_right, right_margin)
       end
 
-      # Apply vertical margins
+      # Vertical margins style the whole block, newlines included (Go wraps
+      # `spaces+"\n"` and `"\n"+spaces` with the margin style).
       if @margin_top > 0 || @margin_bottom > 0
-        width = lines.max_of? { |line| Text.width(line) } || 0
-        empty_line = style_margin_spaces(" " * width)
+        _lines, width = Lipgloss.get_lines(str)
+        spaces = " " * width
         if @margin_top > 0
-          @margin_top.times { lines.unshift(empty_line) }
+          str = style_margin_block((spaces + "\n") * @margin_top) + str
         end
         if @margin_bottom > 0
-          @margin_bottom.times { lines << empty_line }
+          str = str + style_margin_block(("\n" + spaces) * @margin_bottom)
         end
       end
 
-      lines.join('\n')
+      str
+    end
+
+    private def style_margin_block(block : String) : String
+      bg = resolve_color(@margin_bg_color)
+      return block unless bg
+
+      codes = bg.background_codes
+      return block if codes.empty?
+
+      "\e[#{codes.join(';')}m#{block}\e[m"
     end
 
     private def style_margin_spaces(spaces : String) : String

@@ -60,7 +60,7 @@ module-level mapping. Ledger statuses: 602 `ported`, 0 `partial`, 0 `missing`,
 
 | Upstream Test/Fixture | Crystal Spec | Status | Notes |
 |------------------------|--------------|--------|-------|
-| `style_test.go`, `borders_test.go`, `set_test.go`, `unset_test.go` | `spec/style_spec.cr`, `spec/style_border_individual_spec.cr`, `spec/style_hidden_border_spec.cr` | Ported | Core style and border tests |
+| `style_test.go`, `borders_test.go`, `set_test.go`, `unset_test.go` | `spec/style_spec.cr`, `spec/style_border_individual_spec.cr`, `spec/style_hidden_border_spec.cr`, `spec/render_parity_spec.cr` | Ported | Core style and border tests plus a 16-case render corpus |
 | `renderer_test.go` | `spec/renderer_spec.cr` | Ported | Renderer tests |
 | `color_test.go`, `blending_test.go` | `spec/color_spec.cr`, `spec/compat_color_spec.cr`, `spec/blending_spec.cr` | Ported | Color parsing and blending |
 | `canvas_test.go`, `layer_test.go` | `spec/canvas_spec.cr`, `spec/layer_spec.cr` | Ported | Canvas and compositor |

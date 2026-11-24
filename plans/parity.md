@@ -7,12 +7,11 @@ in `AGENTS.md`.
 
 ## Where we are
 
-- **Current focus:** the last table resizer difference — leftover width is
-  distributed differently from Go when cells carry margins or explicit column
-  widths (`spec/table_content_wrapping_spec.cr`, two pending examples).
+- **Current focus:** no known drift. All table/list/tree goldens are asserted and
+  green; the ledger has no `missing` or `partial` rows.
 - **Next up:**
-  1. Fix the resizer width distribution so the two pending content-wrapping
-     goldens pass, then remove the `pending` markers.
+  1. Refresh the adversarial signoff (Go suite + Crystal suite + golden counts)
+     on the next change, and keep `make inventory` in the loop.
   2. Re-check the 11 language-mechanism divergences if Crystal gains a closer
      analog (e.g. a flag-enum helper for `props`).
 - **Status by area** (728 curated symbols against `vendor/lipgloss` @ `v2.0.5`):
@@ -51,10 +50,10 @@ in `AGENTS.md`.
   - The generated test manifest lists each Go test twice
     (`file::function::TestX` from tree-sitter, `file::test::TestX` from the regex
     pass). It is a generated snapshot: regenerate, do not hand-edit.
-- **Last commit:** `test(table): assert Go's remaining table goldens`
+- **Last commit:** `test(table): fix content-wrapping fixtures`
   (`git log -1 -- plans/` resolves the hash).
-- **Gates:** `crystal tool format --check src spec` clean; `crystal spec` 187
-  examples / 0 failures / 2 pending; `ameba src spec` 48 files / 0 failures;
+- **Gates:** `crystal tool format --check src spec` clean; `crystal spec` 185
+  examples / 0 failures; `ameba src spec` 48 files / 0 failures;
   `make inventory` clean (728 items tracked, symbol-validated refs).
 
 ## Phase 1 — Border foreground blend rendering (v2.0.5 gap) — done
@@ -116,12 +115,12 @@ blend had no rendering effect.
       profile (Go keeps `Color("99")` as `38;5;99` and `Color("1")` as `31`).
 - [x] New regression specs lock all three fixes.
 
-## Phase 7 — Resizer width distribution — in progress
+## Phase 7 — Resizer width distribution — done
 
-- [ ] Match Go's leftover-width distribution for `TestContentWrapping_WithMargins`
-      and `TestContentWrapping_ColumnWidth` (`LongTextDifferentLanguages`).
-- [ ] Remove the two `pending` examples in `spec/table_content_wrapping_spec.cr`
-      once they pass.
+No resizer change was needed: the two cases that looked like distribution drift
+were a fixture mismatch in the new spec (only the padding variant uses the
+empty-first language row; margins and column width use the lorem-first row, like
+Go). All four wrapping variants now assert their goldens with no pending cases.
 
 ## Phase 8 — Table golden families — done
 
@@ -131,7 +130,7 @@ Go's remaining table goldens are now asserted directly from
 - [x] Bordered cells, all seven border styles, extra padding headings, no final
       empty row on overflow, overflow without wrap.
 - [x] Content wrapping: base, with padding, with margins, with column widths
-      (17 of 19 goldens asserted; 2 pending in Phase 7).
+      (19 of 19 goldens asserted).
 - [x] Drift found and fixed while porting these:
       - `Cellwrap` replaced with `ansi.Wrap` for style and resizer wrapping (Go
       parity); `Cellwrap` measured Arabic combining marks one cell too wide, so

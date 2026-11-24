@@ -154,12 +154,12 @@ describe "Lipgloss parity: table content wrapping" do
 
   it "keeps the requested total width with padding, margins, and column widths" do
     variants = [
-      {"TestContentWrapping_WithPadding", PADDING_STYLE, true},
-      {"TestContentWrapping_WithMargins", MARGIN_STYLE, false},
-      {"TestContentWrapping_ColumnWidth", COLUMN_WIDTH_STYLE, false},
+      {"TestContentWrapping_WithPadding", PADDING_STYLE, TABLE_LANGUAGE_ROW_EMPTY_FIRST},
+      {"TestContentWrapping_WithMargins", MARGIN_STYLE, TABLE_LANGUAGE_ROW},
+      {"TestContentWrapping_ColumnWidth", COLUMN_WIDTH_STYLE, TABLE_LANGUAGE_ROW},
     ]
 
-    variants.each do |(golden_dir, style_func, check_languages)|
+    variants.each do |(golden_dir, style_func, language_row)|
       long_row = build_wrap_table(
         TABLE_DEFAULT_HEADERS,
         [["command", TABLE_LONG_DESCRIPTION, "yes", "hello", "yep"]],
@@ -182,24 +182,9 @@ describe "Lipgloss parity: table content wrapping" do
       Lipgloss.width(trips.string).should eq(80), "#{golden_dir} LongHeaderContentLongAndShortRows width"
       trips.string.should eq(wrap_golden(golden_dir, "LongHeaderContentLongAndShortRows.golden"))
 
-      next unless check_languages
-
-      languages = build_wrap_table(TABLE_LANGUAGE_HEADERS, [TABLE_LANGUAGE_ROW_EMPTY_FIRST], style_func, true)
+      languages = build_wrap_table(TABLE_LANGUAGE_HEADERS, [language_row], style_func, true)
       Lipgloss.width(languages.string).should eq(80), "#{golden_dir} LongTextDifferentLanguages width"
       languages.string.should eq(wrap_golden(golden_dir, "LongTextDifferentLanguages.golden"))
     end
-  end
-
-  # Known drift: the resizer distributes leftover width differently from Go when
-  # cells carry margins or explicit column widths. Tracked in plans/parity.md
-  # Phase 7.
-  pending "matches go's column distribution for margins" do
-    table = build_wrap_table(TABLE_LANGUAGE_HEADERS, [TABLE_LANGUAGE_ROW_EMPTY_FIRST], MARGIN_STYLE, true)
-    table.string.should eq(wrap_golden("TestContentWrapping_WithMargins", "LongTextDifferentLanguages.golden"))
-  end
-
-  pending "matches go's column distribution for explicit column widths" do
-    table = build_wrap_table(TABLE_LANGUAGE_HEADERS, [TABLE_LANGUAGE_ROW_EMPTY_FIRST], COLUMN_WIDTH_STYLE, true)
-    table.string.should eq(wrap_golden("TestContentWrapping_ColumnWidth", "LongTextDifferentLanguages.golden"))
   end
 end

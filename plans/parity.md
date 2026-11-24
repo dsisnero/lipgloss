@@ -50,10 +50,10 @@ in `AGENTS.md`.
   - The generated test manifest lists each Go test twice
     (`file::function::TestX` from tree-sitter, `file::test::TestX` from the regex
     pass). It is a generated snapshot: regenerate, do not hand-edit.
-- **Last commit:** `fix(style): match Go's attribute order, padding, margins`
+- **Last commit:** `test(profile): assert Go's writer downsampling`
   (`git log -1 -- plans/` resolves the hash).
-- **Gates:** `crystal tool format --check src spec` clean; `crystal spec` 188
-  examples / 0 failures; `ameba src spec` 50 files / 0 failures;
+- **Gates:** `crystal tool format --check src spec` clean; `crystal spec` 189
+  examples / 0 failures; `ameba src spec` 51 files / 0 failures;
   `make inventory` clean (728 items tracked, symbol-validated refs).
 
 ## Phase 1 — Border foreground blend rendering (v2.0.5 gap) — done
@@ -174,6 +174,18 @@ Go's remaining table goldens are now asserted directly from
       - vertical margins style the whole block including its newlines (Go wraps
       `spaces+"\n"` / `"\n"+spaces`), and space styling uses Go's separate
       space pen.
+
+## Phase 11 — Colour profile sweep — done
+
+- [x] `spec/profile_parity_spec.cr`: 116 cases (ASCII/ANSI/ANSI256/TrueColor ×
+      truecolor, basic and indexed colours, foreground-only and foreground +
+      background) captured from Go rendering into a `colorprofile.Writer`.
+- [x] No drift: Crystal's `Colorprofile::Writer` downsampling matches Go's for
+      the corpus.
+- [x] Architecture note: Go v2 renders raw SGR and downsamples in the writer.
+      Crystal does the same by default (`StyleRenderer` profile TrueColor), but
+      also exposes a render-time profile; specs that force a lower profile keep
+      their own expectations.
 
 ## Phase 3 — Shard patches (never edit `lib/` without this workflow)
 

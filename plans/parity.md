@@ -50,10 +50,10 @@ in `AGENTS.md`.
   - The generated test manifest lists each Go test twice
     (`file::function::TestX` from tree-sitter, `file::test::TestX` from the regex
     pass). It is a generated snapshot: regenerate, do not hand-edit.
-- **Last commit:** `fix(join): Go rounding, optional whitespace opts, one impl`
+- **Last commit:** `test(canvas): capture Go's canvas, layer, and whitespace output`
   (`git log -1 -- plans/` resolves the hash).
-- **Gates:** `crystal tool format --check src spec` clean; `crystal spec` 194
-  examples / 0 failures; `ameba src spec` 52 files / 0 failures;
+- **Gates:** `crystal tool format --check src spec` clean; `crystal spec` 198
+  examples / 0 failures; `ameba src spec` 53 files / 0 failures;
   `make inventory` clean (728 items tracked, symbol-validated refs).
 
 ## Phase 1 — Border foreground blend rendering (v2.0.5 gap) — done
@@ -206,6 +206,16 @@ Go's remaining table goldens are now asserted directly from
       (mapped to `join.go`), and the tree renderer calls it.
       - `Position.value()` parity lives in `Lipgloss.position_value`, recorded
       in the ledger.
+
+## Phase 13 — Canvas, layers, whitespace options — done
+
+- [x] `spec/canvas_layer_parity_spec.cr`: canvas sizing/resize/clear/cells,
+      compositor rendering, hit testing, nested layers, `get_layer`, and layer
+      geometry — all captured from Go.
+- [x] Whitespace options added to `spec/layout_parity_spec.cr`:
+      `WithWhitespaceChars`, `WithWhitespaceStyle` (styled blank block), and the
+      vertical/horizontal variants.
+- [x] No drift found in this sweep; these areas already matched Go.
 
 ## Phase 3 — Shard patches (never edit `lib/` without this workflow)
 

@@ -92,4 +92,19 @@ describe "Lipgloss parity: layout helpers" do
     Lipgloss.size("abc\nde").should eq({3, 2})
     Lipgloss.height("a\nb\nc").should eq(3)
   end
+
+  it "matches go's whitespace options" do
+    style = Lipgloss::Style.new.background(Lipgloss::Color.new(Lipgloss::Color::Type::Named, 4))
+
+    Lipgloss.place(
+      7, 3, pos["Center"], pos["Center"], "ab", Lipgloss.with_whitespace_chars(".-")
+    ).should eq(".-.-.-.\n.-ab.-.\n.-.-.-.")
+
+    Lipgloss.place(
+      7, 3, pos["Right"], pos["Bottom"], "ab", Lipgloss.with_whitespace_style(style)
+    ).should eq("\e[44m       \e[m\n\e[44m       \e[m\n\e[44m     \e[mab")
+
+    Lipgloss.place_horizontal(6, pos["Center"], "x", Lipgloss.with_whitespace_chars("=")).should eq("==x===")
+    Lipgloss.place_vertical(4, pos["Center"], "x", Lipgloss.with_whitespace_chars("~")).should eq("~\nx\n~\n~")
+  end
 end

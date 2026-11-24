@@ -17,9 +17,7 @@ in `AGENTS.md`.
      implementation (upstream only has `BenchmarkBorderBlend`, no correctness test).
   2. Port `queryTerminal`/`queryTerminalFilter`, or record an `intentional_divergence`
      if the OSC-11-only query is the deliberate surface.
-  3. Land or upstream the in-flight tracked shard patch
-     (`lib/ultraviolet/src/ultraviolet/styled.cr`, +142/−29, uncommitted).
-  4. Re-check `Style.BorderForegroundBlend*` rows (`partial`) once rendering lands.
+  3. Re-check `Style.BorderForegroundBlend*` rows (`partial`) once rendering lands.
 - **Status by area** (728 curated symbols against `vendor/lipgloss` @ `v2.0.5`):
   - Style core (`style.go`, `set.go`, `get.go`, `unset.go`, `borders.go`,
     `color.go`): 573 ported, 7 partial (border foreground blend setter/getter/
@@ -38,10 +36,21 @@ in `AGENTS.md`.
     re-base on an upstream bump.
   - `examples/**` scope exclusion is not honored by discovery on this tree, so
     those rows stay in the ledger as `skipped` instead of being filtered.
-  - Two shard files under `lib/` are tracked on purpose
-    (`lib/colorprofile/src/colorprofile/writer.cr`,
-    `lib/ultraviolet/src/ultraviolet/styled.cr`); the rest of `lib/` is ignored.
-    Behavior fixes there are part of this repo and should be upstreamed separately.
+  - No file under `lib/` is tracked any more. Two hand-edited shard copies were
+    committed in the past; both were removed after checking them against
+    upstream:
+    - `lib/ultraviolet/.../styled.cr` — the StyledString fixes (grapheme
+      clustering, zero-width folding, DCS/APC/PM/SOS passthrough, OSC-8 URI
+      splitting) landed upstream in `dsisnero/ultraviolet` `bcdf389`, released in
+      v1.1.2+; the installed v1.1.6 tree is byte-identical to upstream `main`.
+    - `lib/colorprofile/.../writer.cr` — a `read_style_color` workaround
+      (`ac61b2b`) for an ansi method that exists again. A 19-case SGR probe
+      corpus (attributes, semicolon/colon/256/truecolor/CMYK/RGBA fg+bg+underline,
+      links) across ASCII/ANSI/ANSI256/TrueColor produces byte-identical output
+      with and without it, so it was dropped and upstream v0.1.1 is used.
+  - Any future shard fix must go through the shard-patch workflow (disposable
+    clone in `temp/`, failing spec first, fork branch, PR) — never a hand edit
+    under `lib/`, which is ignored by git.
   - Go `*Key` prop constants are realized as the `Style::Props` bitmask enum, so
     those rows carry file refs rather than symbol refs.
   - The generated test manifest lists each Go test twice
@@ -80,13 +89,16 @@ them: `border_foreground_blend` has no rendering effect.
       per-read timeout instead of a 2 s deadline.
 - [ ] Add a spec covering a DA1 terminator and a fragmented OSC 11 response.
 
-## Phase 3 — Tracked shard patches
+## Phase 3 — Shard patches (never edit `lib/` without this workflow)
 
-- [ ] Review and commit `lib/ultraviolet/src/ultraviolet/styled.cr`
-      (grapheme clustering via `Ansi.each_grapheme_cluster`, zero-width folding,
-      DCS/APC/PM/SOS passthrough, OSC-8 URI semicolon splitting).
-- [ ] Decide for each tracked patch: keep local (with a note here) or send
-      upstream to the shard.
+- [x] Ultraviolet StyledString fixes: landed upstream as
+      `dsisnero/ultraviolet` `bcdf389` (v1.1.2+); installed v1.1.6 matches
+      upstream `main` byte-for-byte, so the vendored copy was dropped.
+- [x] Colorprofile `writer.cr` workaround (`ac61b2b`): proven inert against
+      upstream v0.1.1 (identical output on a 19-case SGR probe corpus, upstream
+      spec suite green), so it was dropped instead of being upstreamed.
+- [ ] Standing rule: a new shard fix starts in `temp/<shard>/` with a failing
+      spec, not as an edit under `lib/`.
 
 ## Phase 4 — Gate wiring
 

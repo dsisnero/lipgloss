@@ -7,14 +7,16 @@ in `AGENTS.md`.
 
 ## Where we are
 
-- **Current focus:** the ledger has no `missing` or `partial` rows; the 11
-  remaining `intentional_divergence` rows are all `any`/interface plumbing that
-  Crystal replaces with static types, unions, macros, or flags enums (see
-  Phase 5). Next work is verification breadth rather than symbol coverage.
+- **Current focus:** golden test parity for `list/` and `tree/` (19 + 25 Go
+  goldens currently unexercised) plus the remaining 34 table golden families.
+  The adversarial signoff (Phase 6) found and fixed three real drift bugs; every
+  shared table golden now matches Go except one trailing-space fixture and one
+  stale upstream file.
 - **Next up:**
-  1. Adversarial signoff: full Go suite vs Crystal suite, plus golden spot
-     checks for table/list/tree.
-  2. Re-check the 11 language-mechanism divergences if Crystal gains a closer
+  1. Port Go's list/tree golden tests so those 44 fixtures are asserted.
+  2. Port the remaining table golden families (height shrink variants,
+     content wrapping, border styles).
+  3. Re-check the 11 language-mechanism divergences if Crystal gains a closer
      analog (e.g. a flag-enum helper for `props`).
 - **Status by area** (728 curated symbols against `vendor/lipgloss` @ `v2.0.5`):
   - Style core (`style.go`, `set.go`, `get.go`, `unset.go`, `borders.go`,
@@ -52,9 +54,9 @@ in `AGENTS.md`.
   - The generated test manifest lists each Go test twice
     (`file::function::TestX` from tree-sitter, `file::test::TestX` from the regex
     pass). It is a generated snapshot: regenerate, do not hand-edit.
-- **Last commit:** `refactor(style): port Go's helper symbols instead of diverging`
+- **Last commit:** `fix(table): match Go's border defaults, styling, and goldens`
   (`git log -1 -- plans/` resolves the hash).
-- **Gates:** `crystal tool format --check src spec` clean; `crystal spec` 174
+- **Gates:** `crystal tool format --check src spec` clean; `crystal spec` 177
   examples / 0 failures; `ameba src spec` 47 files / 0 failures; `make inventory`
   clean (728 items tracked, refs validated with `PORT_CRYSTAL_SOURCE=src`).
 
@@ -97,6 +99,25 @@ blend had no rendering effect.
 - [x] Specs: query string, split response reassembly, DA1-only fallback, DA1
       after a color reply, timeout fallback.
 - [x] Flip the four `terminal.go` ledger rows to `ported` (0 missing, 0 partial).
+
+## Phase 6 — Adversarial signoff (Go suite vs Crystal suite) — done
+
+- [x] Upstream suite at the pin: `go test ./...` green for the root package and
+      `table`, `list`, `tree`.
+- [x] Crystal suite: 177 examples green; `make inventory` green.
+- [x] Golden audit: 113 of 115 shared goldens are byte-identical to Go's copies.
+      `TestTableRowSeparators/with_overflow` is a stale Go fixture that no
+      upstream test writes; `TestInnerBordersOnly` is normalised for trailing
+      spaces because the repo pre-commit hook rejects whitespace in fixtures.
+- [x] Ported Go's goldens and dropped helper normalisation for
+      `TestInnerBordersOnly`, `TestTableANSI`, `TestTableExample`,
+      `TestWrapPreStyledContent`, `TestWrapStyleFuncContent`, and
+      `TestStyleFunc/MarginAndPaddingSet`.
+- [x] Drift found and fixed: the table default border was rounded (Go uses
+      `NormalBorder()`), data-row inner column separators ignored the border
+      style, and named/indexed colors were expanded to RGB under a TrueColor
+      profile (Go keeps `Color("99")` as `38;5;99` and `Color("1")` as `31`).
+- [x] New regression specs lock all three fixes.
 
 ## Phase 3 — Shard patches (never edit `lib/` without this workflow)
 

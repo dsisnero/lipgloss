@@ -35,6 +35,24 @@ describe "Lipgloss parity: color profiles" do
   end
 end
 
+describe "Lipgloss parity: color profile preservation" do
+  renderer = Lipgloss::StyleRenderer.new
+  renderer.color_profile = Lipgloss::ColorProfile::TrueColor
+
+  # Expected values captured from the Go implementation (vendor/lipgloss @ v2.0.5).
+  it "keeps indexed and named colors as-is under truecolor" do
+    Lipgloss::Style.new.renderer(renderer)
+      .foreground(Lipgloss::Color.indexed(99))
+      .render("x")
+      .should eq("\e[38;5;99mx\e[m")
+
+    Lipgloss::Style.new.renderer(renderer)
+      .foreground(Lipgloss::Color.new(Lipgloss::Color::Type::Named, 1))
+      .render("x")
+      .should eq("\e[31mx\e[m")
+  end
+end
+
 describe "Lipgloss parity: color utilities" do
   it "parses hex with go-compatible rules" do
     red_hex = require_rgba(Lipgloss.parse_hex?("#FF0000"), "expected #FF0000 to parse")

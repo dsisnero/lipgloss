@@ -96,9 +96,12 @@ describe "Lipgloss parity: table renderer" do
       {"Spanish", "Hola", "¿Qué tal?"},
     ]
 
+    truecolor = Lipgloss::StyleRenderer.new
+    truecolor.color_profile = Lipgloss::ColorProfile::TrueColor
+
     table = Table.new
       .border(Lipgloss::Border.normal)
-      .border_style(Lipgloss::Style.new.foreground(Lipgloss::Color.indexed(99)))
+      .border_style(Lipgloss::Style.new.renderer(truecolor).foreground(Lipgloss::Color.indexed(99)))
       .style_func(->(row : Int32, _col : Int32) {
         case
         when row == Lipgloss::StyleTable::HEADER_ROW
@@ -299,7 +302,30 @@ describe "Lipgloss parity: table renderer" do
     table.border_row = true
     table.border_column = true
 
+    # Trailing spaces are normalised here: the repo pre-commit hook rejects
+    # fixture files with trailing whitespace.
     normalize_table_output(table.string).should eq(normalize_table_output(load_golden("TestInnerBordersOnly.golden")))
+  end
+
+  it "defaults to a normal border like go" do
+    table = Table.new.headers("A", "B").row("x", "y")
+
+    rendered = table.string
+    rendered.starts_with?("┌").should be_true
+    rendered.includes?("╭").should be_false
+  end
+
+  it "styles inner column separators with the border style" do
+    truecolor = Lipgloss::StyleRenderer.new
+    truecolor.color_profile = Lipgloss::ColorProfile::TrueColor
+
+    table = Table.new
+      .border(Lipgloss::Border.normal)
+      .border_style(Lipgloss::Style.new.renderer(truecolor).foreground(Lipgloss::Color.indexed(99)))
+      .headers("A", "B")
+      .row("x", "y")
+
+    table.string.should contain("\e[38;5;99m│\e[mx")
   end
 
   it "renders empty table from new" do
@@ -575,12 +601,12 @@ describe "Lipgloss parity: table renderer" do
   end
 
   it "renders ansi content correctly" do
-    code = "\e[31mC\e[m\e[32mo\e[m\e[34md\e[m\e[33me\e[m"
+    code = "\e[31mC\e[0m\e[32mo\e[0m\e[34md\e[0m\e[33me\e[0m"
     rows = [
-      {"Apple", "Red", "\e[31m31\e[m"},
-      {"Lime", "Green", "\e[32m32\e[m"},
-      {"Banana", "Yellow", "\e[33m33\e[m"},
-      {"Blueberry", "Blue", "\e[34m34\e[m"},
+      {"Apple", "Red", "\e[31m31\e[0m"},
+      {"Lime", "Green", "\e[32m32\e[0m"},
+      {"Banana", "Yellow", "\e[33m33\e[0m"},
+      {"Blueberry", "Blue", "\e[34m34\e[0m"},
     ]
 
     table = Table.new
@@ -752,8 +778,8 @@ describe "Lipgloss parity: table renderer" do
       .wrap(true)
     add_rows(table, data.map(&.to_a))
 
-    normalize_table_output(Lipgloss::Text.strip_ansi(table.string)).should eq(
-      normalize_table_output(Lipgloss::Text.strip_ansi(load_golden("TestWrapPreStyledContent.golden")))
+    Lipgloss::Text.strip_ansi(table.string).should eq(
+      Lipgloss::Text.strip_ansi(load_golden("TestWrapPreStyledContent.golden"))
     )
   end
 
@@ -780,8 +806,8 @@ describe "Lipgloss parity: table renderer" do
       .wrap(true)
     add_rows(table, data.map(&.to_a))
 
-    normalize_table_output(Lipgloss::Text.strip_ansi(table.string)).should eq(
-      normalize_table_output(Lipgloss::Text.strip_ansi(load_golden("TestWrapStyleFuncContent.golden")))
+    Lipgloss::Text.strip_ansi(table.string).should eq(
+      Lipgloss::Text.strip_ansi(load_golden("TestWrapStyleFuncContent.golden"))
     )
   end
 

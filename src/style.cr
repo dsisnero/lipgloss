@@ -3271,15 +3271,9 @@ module Lipgloss
           Color.indexed(Color.rgb_to_ansi256_index(r, g, b))
         end
       else # TrueColor
-        # In TrueColor mode, convert everything to RGB for consistent rendering
-        # This matches Go lipgloss behavior
-        case color.type
-        when Color::Type::RGB
-          color
-        else
-          r, g, b = color.to_rgb
-          Color.rgb(r, g, b)
-        end
+        # Go keeps named and indexed colors as-is under a TrueColor profile
+        # (e.g. Color("99") renders as 38;5;99, not an expanded RGB triple).
+        color
       end
     end
 

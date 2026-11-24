@@ -402,7 +402,7 @@ module Lipgloss
     end
 
     class Table
-      getter border : Border = Border.rounded
+      getter border : Border = Border.normal
       getter border_style : Style = Style.new
       getter base_style : Style = Style.new
 
@@ -930,7 +930,7 @@ module Lipgloss
             .render(cell_text)
           cells << rendered
           if column_index < @data.columns - 1 && @border_column
-            cells << ((@border.left + "\n") * height)
+            cells << ((@border_style.render(@border.left) + "\n") * height)
           end
         end
 

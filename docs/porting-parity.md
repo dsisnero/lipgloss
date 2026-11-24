@@ -73,6 +73,15 @@ module-level mapping. Ledger statuses: 602 `ported`, 0 `partial`, 0 `missing`,
 | `tree/` tests + goldens | `spec/tree_spec.cr`, `spec/tree_example_spec.cr` | Ported | Tree rendering |
 | `BenchmarkBorderBlend` / `BorderForegroundBlend` | `spec/style_spec.cr` ("border foreground blend") | Ported | Expected output captured from the Go implementation |
 
+### Golden parity
+
+113 of the 115 shared golden files are byte-identical to the copies under
+`vendor/lipgloss`. `TestTableRowSeparators/with_overflow.golden` is a stale Go
+fixture that no upstream test writes, and `TestInnerBordersOnly.golden` is
+normalised for trailing spaces because the repo's pre-commit hook rejects
+whitespace in fixtures. Table golden specs run with an ASCII profile so they
+assert geometry, with dedicated truecolor cases for colour output.
+
 ## v2.0.5 Changes Ported
 
 | Go Change | Crystal Target | Status |

@@ -1,0 +1,10 @@
+version: 1
+source_language: go
+target_language: crystal
+match_owner: true
+source: {}
+target:
+  strip_namespace: ["Lipgloss::"]
+renames: []
+consolidate: []
+owner_aliases: []

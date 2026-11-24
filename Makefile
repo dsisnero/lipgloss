@@ -1,8 +1,13 @@
-.PHONY: build install spec spec-all spec-provider spec-provider-record spec-interactive clean format docs build-examples update_lrama update_racc update_submodules samples-crystal-gen samples-crystal-build samples-crystal-run samples-crystal samples-ruby-gen samples-ruby-build samples-ruby-run samples-ruby samples-all run_benchmark
+.PHONY: build install spec spec-all spec-provider spec-provider-record spec-interactive clean format docs build-examples update_lrama update_racc update_submodules samples-crystal-gen samples-crystal-build samples-crystal-run samples-crystal samples-ruby-gen samples-ruby-build samples-ruby-run samples-ruby samples-all run_benchmark inventory
 
 # Crystal cache for faster builds
 export CRYSTAL_CACHE_DIR := $(PWD)/.crystal-cache
 export BEADS_DIR ?= $(PWD)/.beads
+
+# Canonical parity tooling (see AGENTS.md -> Parity tooling)
+PARITY_SKILL_DIR ?= $(HOME)/.config/opencode/skills/cross-language-crystal-parity
+PARITY_SOURCE ?= vendor/lipgloss
+PARITY_LANGUAGE ?= go
 
 # Build the library (check for errors)
 build:
@@ -31,6 +36,18 @@ format:
 docs:
 	crystal docs
 
+# Check parity drift against the pinned upstream (does not regenerate the ledger)
+inventory:
+	PORT_SCOPE_EXCLUDE="examples/**" PORT_CRYSTAL_SOURCE=src \
+		$(PARITY_SKILL_DIR)/scripts/check_port_inventory.sh . \
+		plans/inventory/$(PARITY_LANGUAGE)_port_inventory.tsv $(PARITY_SOURCE) $(PARITY_LANGUAGE)
+	PORT_SCOPE_EXCLUDE="examples/**" \
+		$(PARITY_SKILL_DIR)/scripts/check_source_parity.sh . \
+		plans/inventory/$(PARITY_LANGUAGE)_source_parity.tsv $(PARITY_SOURCE) $(PARITY_LANGUAGE)
+	PORT_SCOPE_EXCLUDE="examples/**" \
+		$(PARITY_SKILL_DIR)/scripts/check_test_parity.sh . \
+		plans/inventory/$(PARITY_LANGUAGE)_test_parity.tsv $(PARITY_SOURCE) $(PARITY_LANGUAGE)
+
 # Clean temporary files, logs, and build artifacts
 clean:
 	rm -rf temp/*
@@ -48,6 +65,7 @@ help:
 	@echo "  install            - Install dependencies"
 	@echo "  update             - Update dependencies"
 	@echo "  spec               - Run tests (excluding interactive)"
+	@echo "  inventory          - Check parity drift against vendor/lipgloss"
 	@echo "  format             - Format Crystal files"
 	@echo "  docs               - Generate documentation"
 	@echo "  clean              - Clean temp/, log/, cache, and built examples"

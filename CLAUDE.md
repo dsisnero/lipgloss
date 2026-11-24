@@ -2,6 +2,14 @@
 
 Crystal port of the Go lipgloss terminal styling library with borders, padding, margins, alignment, and layout helpers.
 
+## How to resume
+
+Read [`plans/parity.md`](plans/parity.md) first — it carries the current focus,
+the ordered next-up list, status by area, gotchas, the last commit, and the last
+gate results. Per-symbol state lives in
+`plans/inventory/go_port_inventory.tsv`; the plan is the resume path, not git
+history or chat.
+
 ## Commands
 
 ```bash
@@ -24,6 +32,44 @@ make help         # Show available targets
 | [Testing](docs/testing.md) | Test commands, conventions, patterns |
 | [PR Workflow](docs/pr-workflow.md) | Commits, PRs, branch naming, review process |
 | [Porting Parity](docs/porting-parity.md) | Upstream source tracking and parity verification |
+| [Parity Plan](plans/parity.md) | Current focus, next up, feature phases |
+
+## Parity tooling
+
+The canonical scripts live in the installed skill; do not copy or fork them into
+this repo.
+
+- **Installed skill:** `/Users/dominic/.config/opencode/skills/cross-language-crystal-parity`
+  (override with `PARITY_SKILL_DIR`)
+- **Parser mode:** the curated ledger is keyed on the tree-sitter backend
+  (Chiasmus toolchain resolved by the skill scripts)
+- **Upstream:** `vendor/lipgloss` submodule, pinned in
+  `docs/porting-parity.md`
+
+```bash
+make inventory   # check ledger + generated manifests for drift
+```
+
+Refresh the generated manifests (never the curated ledger) only when the
+upstream pin moves:
+
+```bash
+PORT_PARSER=tree-sitter "$PARITY_SKILL_DIR/scripts/ensure_parity_plan.sh" \
+  . vendor/lipgloss go tree-sitter 1 "" "examples/**"
+```
+
+## Definition of done
+
+A feature is done when all of these hold:
+
+- Mapped ledger rows are closed (`ported`, or `skipped` /
+  `intentional_divergence` with a rationale in `notes`).
+- `crystal tool format --check src spec` is clean.
+- `ameba src spec` is clean.
+- `crystal spec` passes.
+- `make inventory` passes.
+- `plans/parity.md` has the feature checked off and its **Where we are** block
+  refreshed.
 
 ## Core Principles
 

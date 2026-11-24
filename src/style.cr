@@ -579,22 +579,22 @@ module Lipgloss
         end
       len = 1 if idx + len > bytes.size
 
-      cp = 0_i32
-      case len
-      when 2
-        cp = ((b0 & 0x1F_u8).to_i32 << 6) | (bytes[idx + 1] & 0x3F_u8).to_i32
-      when 3
-        cp = ((b0 & 0x0F_u8).to_i32 << 12) |
-             ((bytes[idx + 1] & 0x3F_u8).to_i32 << 6) |
-             (bytes[idx + 2] & 0x3F_u8).to_i32
-      when 4
-        cp = ((b0 & 0x07_u8).to_i32 << 18) |
-             ((bytes[idx + 1] & 0x3F_u8).to_i32 << 12) |
-             ((bytes[idx + 2] & 0x3F_u8).to_i32 << 6) |
-             (bytes[idx + 3] & 0x3F_u8).to_i32
-      else
-        cp = b0.to_i32
-      end
+      cp =
+        case len
+        when 2
+          ((b0 & 0x1F_u8).to_i32 << 6) | (bytes[idx + 1] & 0x3F_u8).to_i32
+        when 3
+          ((b0 & 0x0F_u8).to_i32 << 12) |
+            ((bytes[idx + 1] & 0x3F_u8).to_i32 << 6) |
+            (bytes[idx + 2] & 0x3F_u8).to_i32
+        when 4
+          ((b0 & 0x07_u8).to_i32 << 18) |
+            ((bytes[idx + 1] & 0x3F_u8).to_i32 << 12) |
+            ((bytes[idx + 2] & 0x3F_u8).to_i32 << 6) |
+            (bytes[idx + 3] & 0x3F_u8).to_i32
+        else
+          b0.to_i32
+        end
 
       {cp, len}
     end

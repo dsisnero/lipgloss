@@ -41,15 +41,13 @@ module Lipgloss
 
     response = String.build do |io|
       loop do
-        begin
-          byte = fd.read_byte
-          break unless byte
-          char = byte.unsafe_chr
-          io << char
-          break if char == '\a'
-        rescue IO::TimeoutError
-          break
-        end
+        byte = fd.read_byte
+        break unless byte
+        char = byte.unsafe_chr
+        io << char
+        break if char == '\a'
+      rescue IO::TimeoutError
+        break
       end
     end
     fd.read_timeout = previous_timeout

@@ -1,0 +1,730 @@
+# source_id	kind	status	crystal_refs	notes
+# kinds=class,const,func,function,interface,method,struct,type
+align.go::function::alignTextHorizontal	function	ported	src/style.cr::method::Style.align_text_horizontal	name match
+align.go::function::alignTextVertical	function	ported	src/style.cr::method::Style.align_text_vertical	name match
+ansi_unix.go::function::EnableLegacyWindowsANSI	function	ported	src/lipgloss.cr::method::Lipgloss.enable_legacy_windows_ansi	name match
+ansi_windows.go::function::EnableLegacyWindowsANSI	function	ported	src/lipgloss.cr::method::Lipgloss.enable_legacy_windows_ansi	name match
+blending.go::function::Blend1D	function	ported	src/lipgloss.cr::method::Lipgloss.blend1d	name match
+blending.go::function::Blend2D	function	ported	src/lipgloss.cr::method::Lipgloss.blend2d	name match
+borders.go::class::Border	class	ported	src/style.cr::class::Border	name match
+borders.go::class::borderBlend	class	missing	-	v2.0.5 border foreground blending: gradient struct/rendering not ported
+borders.go::function::ASCIIBorder	function	ported	src/lipgloss.cr::method::Lipgloss.ascii_border	name match
+borders.go::function::BlockBorder	function	ported	src/lipgloss.cr::method::Lipgloss.block_border	name match
+borders.go::function::DoubleBorder	function	ported	src/lipgloss.cr::method::Lipgloss.double_border	name match
+borders.go::function::HiddenBorder	function	ported	src/lipgloss.cr::method::Lipgloss.hidden_border	name match
+borders.go::function::InnerHalfBlockBorder	function	ported	src/lipgloss.cr::method::Lipgloss.inner_half_block_border	name match
+borders.go::function::MarkdownBorder	function	ported	src/lipgloss.cr::method::Lipgloss.markdown_border	name match
+borders.go::function::NormalBorder	function	ported	src/lipgloss.cr::method::Lipgloss.normal_border	name match
+borders.go::function::OuterHalfBlockBorder	function	ported	src/lipgloss.cr::method::Lipgloss.outer_half_block_border	name match
+borders.go::function::RoundedBorder	function	ported	src/lipgloss.cr::method::Lipgloss.rounded_border	name match
+borders.go::function::ThickBorder	function	ported	src/lipgloss.cr::method::Lipgloss.thick_border	name match
+borders.go::function::getBorderEdgeWidth	function	ported	src/style.cr::method::Border.get_border_edge_width	name match
+borders.go::function::getFirstRuneAsString	function	ported	src/lipgloss.cr::method::Lipgloss.get_first_rune_as_string	name match
+borders.go::function::maxRuneWidth	function	ported	src/style.cr::method::Border.max_rune_width	name match
+borders.go::function::renderHorizontalEdge	function	missing	-	v2.0.5 border foreground blending: gradient struct/rendering not ported
+borders.go::method::Border.GetBottomSize	method	ported	src/style.cr::method::Border.get_bottom_size	name match
+borders.go::method::Border.GetLeftSize	method	ported	src/style.cr::method::Border.get_left_size	name match
+borders.go::method::Border.GetRightSize	method	ported	src/style.cr::method::Border.get_right_size	name match
+borders.go::method::Border.GetTopSize	method	ported	src/style.cr::method::Border.get_top_size	name match
+borders.go::method::Style.applyBorder	method	ported	src/style.cr::method::Style.apply_border	name match
+borders.go::method::Style.borderBlend	method	missing	-	v2.0.5 border foreground blending: gradient struct/rendering not ported
+borders.go::method::Style.styleBorder	method	ported	src/style.cr::method::Style.style_border	name match
+borders.go::method::Style.styleBorderBlend	method	missing	-	v2.0.5 border foreground blending: gradient struct/rendering not ported
+canvas.go::class::Canvas	class	ported	src/canvas.cr::class::Canvas	name match
+canvas.go::function::NewCanvas	function	ported	src/canvas.cr::method::Lipgloss.new_canvas	name match
+canvas.go::method::Canvas.Bounds	method	ported	src/canvas.cr::method::Canvas.bounds	name match
+canvas.go::method::Canvas.CellAt	method	ported	src/canvas.cr::method::Canvas.cell_at	name match
+canvas.go::method::Canvas.Clear	method	ported	src/canvas.cr::method::Canvas.clear	name match
+canvas.go::method::Canvas.Compose	method	ported	src/canvas.cr::method::Canvas.compose	name match
+canvas.go::method::Canvas.Draw	method	ported	src/canvas.cr::method::Canvas.draw	name match
+canvas.go::method::Canvas.Height	method	ported	src/canvas.cr::method::Canvas.height	name match
+canvas.go::method::Canvas.Render	method	ported	src/canvas.cr::method::Canvas.render	name match
+canvas.go::method::Canvas.Resize	method	ported	src/canvas.cr::method::Canvas.resize	name match
+canvas.go::method::Canvas.SetCell	method	ported	src/canvas.cr::method::Canvas.set_cell	name match
+canvas.go::method::Canvas.Width	method	ported	src/canvas.cr::method::Canvas.width	name match
+canvas.go::method::Canvas.WidthMethod	method	ported	src/canvas.cr::method::Canvas.width_method	name match
+color.go::class::NoColor	class	ported	src/style.cr::class::NoColor	name match
+color.go::class::RGBColor	class	ported	src/lipgloss.cr::class::RGBColor	name match
+color.go::const::Black	const	ported	src/style.cr::const::BLACK	name match
+color.go::const::Blue	const	ported	src/style.cr::const::BLUE	name match
+color.go::const::BrightBlack	const	ported	src/style.cr::const::BRIGHT_BLACK	name match
+color.go::const::BrightBlue	const	ported	src/style.cr::const::BRIGHT_BLUE	name match
+color.go::const::BrightCyan	const	ported	src/style.cr::const::BRIGHT_CYAN	name match
+color.go::const::BrightGreen	const	ported	src/style.cr::const::BRIGHT_GREEN	name match
+color.go::const::BrightMagenta	const	ported	src/style.cr::const::BRIGHT_MAGENTA	name match
+color.go::const::BrightRed	const	ported	src/style.cr::const::BRIGHT_RED	name match
+color.go::const::BrightWhite	const	ported	src/style.cr::const::BRIGHT_WHITE	name match
+color.go::const::BrightYellow	const	ported	src/style.cr::const::BRIGHT_YELLOW	name match
+color.go::const::Cyan	const	ported	src/style.cr::const::CYAN	name match
+color.go::const::Green	const	ported	src/style.cr::const::GREEN	name match
+color.go::const::Magenta	const	ported	src/style.cr::const::MAGENTA	name match
+color.go::const::Red	const	ported	src/style.cr::const::RED	name match
+color.go::const::White	const	ported	src/style.cr::const::WHITE	name match
+color.go::const::Yellow	const	ported	src/style.cr::const::YELLOW	name match
+color.go::const::shift	const	intentional_divergence	src/style.cr	ANSI code math is inlined in Color#foreground_codes/#background_codes; no shared shift const
+color.go::function::Alpha	function	ported	src/lipgloss.cr::method::Lipgloss.alpha	name match
+color.go::function::Color	function	ported	src/lipgloss.cr::method::Lipgloss.color	name match
+color.go::function::Complementary	function	ported	src/lipgloss.cr::method::Lipgloss.complementary	name match
+color.go::function::Complete	function	ported	src/lipgloss.cr::method::Lipgloss.complete	name match
+color.go::function::Darken	function	ported	src/lipgloss.cr::method::Lipgloss.darken	name match
+color.go::function::LightDark	function	ported	src/lipgloss.cr::method::Lipgloss.light_dark	name match
+color.go::function::Lighten	function	ported	src/lipgloss.cr::method::Lipgloss.lighten	name match
+color.go::function::clamp	function	ported	src/lipgloss.cr::method::Lipgloss.clamp	name match
+color.go::function::ensureNotTransparent	function	ported	src/lipgloss.cr::method::Lipgloss.ensure_not_transparent	name match
+color.go::function::isDarkColor	function	ported	src/query.cr::method::Lipgloss.has_dark_background	luminance test inlined in Lipgloss.has_dark_background
+color.go::function::parseHex	function	ported	src/lipgloss.cr::method::Lipgloss.parse_hex?	name match
+color.go::method::NoColor.RGBA	method	intentional_divergence	src/lipgloss.cr	Crystal colors are plain structs, not image/color; to_rgba/to_rgba_color convert them
+color.go::method::RGBColor.RGBA	method	intentional_divergence	src/lipgloss.cr	Crystal colors are plain structs, not image/color; to_rgba/to_rgba_color convert them
+color.go::type::ANSIColor	type	ported	src/lipgloss.cr::type::ANSIColor	name match
+color.go::type::CompleteFunc	type	ported	src/lipgloss.cr::type::CompleteFunc	name match
+color.go::type::LightDarkFunc	type	ported	src/lipgloss.cr::type::LightDarkFunc	name match
+compat/color.go::class::AdaptiveColor	class	ported	src/style.cr::class::AdaptiveColor	name match
+compat/color.go::class::CompleteAdaptiveColor	class	ported	src/style.cr::class::CompleteAdaptiveColor	name match
+compat/color.go::class::CompleteColor	class	ported	src/style.cr::class::CompleteColor	name match
+compat/color.go::method::AdaptiveColor.RGBA	method	intentional_divergence	src/lipgloss.cr	Crystal colors are plain structs, not image/color; to_rgba/to_rgba_color convert them
+compat/color.go::method::CompleteAdaptiveColor.RGBA	method	intentional_divergence	src/lipgloss.cr	Crystal colors are plain structs, not image/color; to_rgba/to_rgba_color convert them
+compat/color.go::method::CompleteColor.RGBA	method	intentional_divergence	src/lipgloss.cr	Crystal colors are plain structs, not image/color; to_rgba/to_rgba_color convert them
+examples/blending/border-blend-rotation/bubbletea/main.go::class::borderRotationTickMsg	class	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/blending/border-blend-rotation/bubbletea/main.go::class::model	class	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/blending/border-blend-rotation/bubbletea/main.go::const::borderRotationFPS	const	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/blending/border-blend-rotation/bubbletea/main.go::const::borderRotationSteps	const	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/blending/border-blend-rotation/bubbletea/main.go::function::borderRotationTick	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/blending/border-blend-rotation/bubbletea/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/blending/border-blend-rotation/bubbletea/main.go::method::model.Init	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/blending/border-blend-rotation/bubbletea/main.go::method::model.Update	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/blending/border-blend-rotation/bubbletea/main.go::method::model.View	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/blending/linear-1d/bubbletea/main.go::class::gradientData	class	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/blending/linear-1d/bubbletea/main.go::class::model	class	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/blending/linear-1d/bubbletea/main.go::class::styles	class	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/blending/linear-1d/bubbletea/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/blending/linear-1d/bubbletea/main.go::function::newStyles	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/blending/linear-1d/bubbletea/main.go::method::model.Init	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/blending/linear-1d/bubbletea/main.go::method::model.Update	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/blending/linear-1d/bubbletea/main.go::method::model.View	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/blending/linear-1d/standalone/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/blending/linear-2d/bubbletea/main.go::class::model	class	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/blending/linear-2d/bubbletea/main.go::function::clamp	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/blending/linear-2d/bubbletea/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/blending/linear-2d/bubbletea/main.go::method::model.Init	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/blending/linear-2d/bubbletea/main.go::method::model.Update	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/blending/linear-2d/bubbletea/main.go::method::model.View	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/blending/linear-2d/bubbletea/main.go::method::model.updateGradient	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/blending/linear-2d/standalone/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/brightness/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/canvas/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/canvas/main.go::function::newCard	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/canvas/main.go::function::newField	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/color/bubbletea/main.go::class::model	class	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/color/bubbletea/main.go::class::styles	class	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/color/bubbletea/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/color/bubbletea/main.go::function::newStyles	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/color/bubbletea/main.go::method::model.Init	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/color/bubbletea/main.go::method::model.Update	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/color/bubbletea/main.go::method::model.View	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/color/standalone/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/compat/bubbletea/main.go::class::model	class	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/compat/bubbletea/main.go::class::styles	class	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/compat/bubbletea/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/compat/bubbletea/main.go::function::newStyles	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/compat/bubbletea/main.go::method::model.Init	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/compat/bubbletea/main.go::method::model.Update	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/compat/bubbletea/main.go::method::model.View	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/compat/standalone/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/layout/main.go::const::columnWidth	const	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/layout/main.go::const::historyA	const	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/layout/main.go::const::historyB	const	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/layout/main.go::const::historyC	const	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/layout/main.go::const::offset	const	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/layout/main.go::const::width	const	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/layout/main.go::function::applyGradient	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/layout/main.go::function::colorGrid	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/layout/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/list/duckduckgoose/main.go::function::duckDuckGooseEnumerator	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/list/duckduckgoose/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/list/glow/main.go::class::Document	class	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/list/glow/main.go::const::selected	const	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/list/glow/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/list/glow/main.go::method::Document.String	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/list/grocery/main.go::function::enumStyleFunc	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/list/grocery/main.go::function::groceryEnumerator	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/list/grocery/main.go::function::itemStyleFunc	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/list/grocery/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/list/roman/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/list/simple/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/list/sublist/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/ssh/main.go::class::styles	class	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/ssh/main.go::function::handler	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/ssh/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/ssh/main.go::function::makeStyles	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/table/ansi/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/table/chess/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/table/languages/main.go::const::gray	const	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/table/languages/main.go::const::lightGray	const	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/table/languages/main.go::const::purple	const	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/table/languages/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/table/mindy/main.go::const::rowLength	const	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/table/mindy/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/table/mindy/main.go::function::makeEmptyRow	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/table/mindy/main.go::function::makeRow	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/table/pokemon/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/tree/background/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/tree/files/main.go::function::addBranches	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/tree/files/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/tree/makeup/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/tree/rounded/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/tree/selection/main.go::class::dir	class	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/tree/selection/main.go::class::file	class	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/tree/selection/main.go::class::styles	class	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/tree/selection/main.go::const::selected	const	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/tree/selection/main.go::function::Enumerator	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/tree/selection/main.go::function::Indenter	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/tree/selection/main.go::function::defaultStyles	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/tree/selection/main.go::function::indenterStyle	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/tree/selection/main.go::function::isItemSelected	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/tree/selection/main.go::function::itemStyle	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/tree/selection/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/tree/selection/main.go::method::dir.String	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/tree/selection/main.go::method::file.Children	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/tree/selection/main.go::method::file.Hidden	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/tree/selection/main.go::method::file.SetHidden	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/tree/selection/main.go::method::file.SetValue	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/tree/selection/main.go::method::file.String	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/tree/selection/main.go::method::file.Value	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/tree/simple/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/tree/styles/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/tree/toggle/main.go::class::dir	class	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/tree/toggle/main.go::class::file	class	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/tree/toggle/main.go::class::styles	class	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/tree/toggle/main.go::function::defaultStyles	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/tree/toggle/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/tree/toggle/main.go::method::dir.String	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/tree/toggle/main.go::method::file.String	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+get.go::function::getLines	function	intentional_divergence	src/style.cr	line split + widest line computed inline (str.split('\n').max_of? { Text.width })
+get.go::method::Style.GetAlign	method	ported	src/style.cr::method::Style.get_align	name match
+get.go::method::Style.GetAlignHorizontal	method	ported	src/style.cr::method::Style.get_align_horizontal	name match
+get.go::method::Style.GetAlignVertical	method	ported	src/style.cr::method::Style.get_align_vertical	name match
+get.go::method::Style.GetBackground	method	ported	src/style.cr::method::Style.get_background	name match
+get.go::method::Style.GetBlink	method	ported	src/style.cr::method::Style.get_blink	name match
+get.go::method::Style.GetBold	method	ported	src/style.cr::method::Style.get_bold	name match
+get.go::method::Style.GetBorder	method	ported	src/style.cr::method::Style.get_border	name match
+get.go::method::Style.GetBorderBottom	method	ported	src/style.cr::method::Style.get_border_bottom	name match
+get.go::method::Style.GetBorderBottomBackground	method	ported	src/style.cr::method::Style.get_border_bottom_background	name match
+get.go::method::Style.GetBorderBottomForeground	method	ported	src/style.cr::method::Style.get_border_bottom_foreground	name match
+get.go::method::Style.GetBorderBottomSize	method	ported	src/style.cr::method::Style.get_border_bottom_size	name match
+get.go::method::Style.GetBorderForegroundBlend	method	partial	src/style.cr::method::Style.get_border_foreground_blend	returns the stored gradient; rendering side is unported
+get.go::method::Style.GetBorderForegroundBlendOffset	method	partial	src/style.cr::method::Style.get_border_foreground_blend_offset	returns the stored offset; rendering side is unported
+get.go::method::Style.GetBorderLeft	method	ported	src/style.cr::method::Style.get_border_left	name match
+get.go::method::Style.GetBorderLeftBackground	method	ported	src/style.cr::method::Style.get_border_left_background	name match
+get.go::method::Style.GetBorderLeftForeground	method	ported	src/style.cr::method::Style.get_border_left_foreground	name match
+get.go::method::Style.GetBorderLeftSize	method	ported	src/style.cr::method::Style.get_border_left_size	name match
+get.go::method::Style.GetBorderRight	method	ported	src/style.cr::method::Style.get_border_right	name match
+get.go::method::Style.GetBorderRightBackground	method	ported	src/style.cr::method::Style.get_border_right_background	name match
+get.go::method::Style.GetBorderRightForeground	method	ported	src/style.cr::method::Style.get_border_right_foreground	name match
+get.go::method::Style.GetBorderRightSize	method	ported	src/style.cr::method::Style.get_border_right_size	name match
+get.go::method::Style.GetBorderStyle	method	ported	src/style.cr::method::Style.get_border_style	name match
+get.go::method::Style.GetBorderTop	method	ported	src/style.cr::method::Style.get_border_top	name match
+get.go::method::Style.GetBorderTopBackground	method	ported	src/style.cr::method::Style.get_border_top_background	name match
+get.go::method::Style.GetBorderTopForeground	method	ported	src/style.cr::method::Style.get_border_top_foreground	name match
+get.go::method::Style.GetBorderTopSize	method	ported	src/style.cr::method::Style.get_border_top_size	name match
+get.go::method::Style.GetBorderTopWidth	method	ported	src/style.cr::method::Style.get_border_top_width	name match
+get.go::method::Style.GetColorWhitespace	method	ported	src/style.cr::method::Style.get_color_whitespace	name match
+get.go::method::Style.GetFaint	method	ported	src/style.cr::method::Style.get_faint	name match
+get.go::method::Style.GetForeground	method	ported	src/style.cr::method::Style.get_foreground	name match
+get.go::method::Style.GetFrameSize	method	ported	src/style.cr::method::Style.get_frame_size	name match
+get.go::method::Style.GetHeight	method	ported	src/style.cr::method::Style.get_height	name match
+get.go::method::Style.GetHorizontalBorderSize	method	ported	src/style.cr::method::Style.get_horizontal_border_size	name match
+get.go::method::Style.GetHorizontalFrameSize	method	ported	src/style.cr::method::Style.get_horizontal_frame_size	name match
+get.go::method::Style.GetHorizontalMargins	method	ported	src/style.cr::method::Style.get_horizontal_margins	name match
+get.go::method::Style.GetHorizontalPadding	method	ported	src/style.cr::method::Style.get_horizontal_padding	name match
+get.go::method::Style.GetHyperlink	method	ported	src/style.cr::method::Style.get_hyperlink	name match
+get.go::method::Style.GetInline	method	ported	src/style.cr::method::Style.get_inline	name match
+get.go::method::Style.GetItalic	method	ported	src/style.cr::method::Style.get_italic	name match
+get.go::method::Style.GetMargin	method	ported	src/style.cr::method::Style.get_margin	name match
+get.go::method::Style.GetMarginBottom	method	ported	src/style.cr::method::Style.get_margin_bottom	name match
+get.go::method::Style.GetMarginChar	method	ported	src/style.cr::method::Style.get_margin_char	name match
+get.go::method::Style.GetMarginLeft	method	ported	src/style.cr::method::Style.get_margin_left	name match
+get.go::method::Style.GetMarginRight	method	ported	src/style.cr::method::Style.get_margin_right	name match
+get.go::method::Style.GetMarginTop	method	ported	src/style.cr::method::Style.get_margin_top	name match
+get.go::method::Style.GetMaxHeight	method	ported	src/style.cr::method::Style.get_max_height	name match
+get.go::method::Style.GetMaxWidth	method	ported	src/style.cr::method::Style.get_max_width	name match
+get.go::method::Style.GetPadding	method	ported	src/style.cr::method::Style.get_padding	name match
+get.go::method::Style.GetPaddingBottom	method	ported	src/style.cr::method::Style.get_padding_bottom	name match
+get.go::method::Style.GetPaddingChar	method	ported	src/style.cr::method::Style.get_padding_char	name match
+get.go::method::Style.GetPaddingLeft	method	ported	src/style.cr::method::Style.get_padding_left	name match
+get.go::method::Style.GetPaddingRight	method	ported	src/style.cr::method::Style.get_padding_right	name match
+get.go::method::Style.GetPaddingTop	method	ported	src/style.cr::method::Style.get_padding_top	name match
+get.go::method::Style.GetReverse	method	ported	src/style.cr::method::Style.get_reverse	name match
+get.go::method::Style.GetStrikethrough	method	ported	src/style.cr::method::Style.get_strikethrough	name match
+get.go::method::Style.GetStrikethroughSpaces	method	ported	src/style.cr::method::Style.get_strikethrough_spaces	name match
+get.go::method::Style.GetTabWidth	method	ported	src/style.cr::method::Style.get_tab_width	name match
+get.go::method::Style.GetTransform	method	ported	src/style.cr::method::Style.get_transform	name match
+get.go::method::Style.GetUnderline	method	ported	src/style.cr::method::Style.get_underline	name match
+get.go::method::Style.GetUnderlineColor	method	ported	src/style.cr::method::Style.get_underline_color	name match
+get.go::method::Style.GetUnderlineSpaces	method	ported	src/style.cr::method::Style.get_underline_spaces	name match
+get.go::method::Style.GetUnderlineStyle	method	ported	src/style.cr::method::Style.get_underline_style	name match
+get.go::method::Style.GetVerticalBorderSize	method	ported	src/style.cr::method::Style.get_vertical_border_size	name match
+get.go::method::Style.GetVerticalFrameSize	method	ported	src/style.cr::method::Style.get_vertical_frame_size	name match
+get.go::method::Style.GetVerticalMargins	method	ported	src/style.cr::method::Style.get_vertical_margins	name match
+get.go::method::Style.GetVerticalPadding	method	ported	src/style.cr::method::Style.get_vertical_padding	name match
+get.go::method::Style.GetWidth	method	ported	src/style.cr::method::Style.get_width	name match
+get.go::method::Style.getAsBool	method	intentional_divergence	src/style.cr	typed getters (get_bold, get_width, ...) read props directly; no generic getAs* dispatcher
+get.go::method::Style.getAsColor	method	intentional_divergence	src/style.cr	typed getters (get_foreground, get_background, ...) read props directly; no generic dispatcher
+get.go::method::Style.getAsColors	method	intentional_divergence	src/style.cr	typed getters return the stored color array; no generic dispatcher
+get.go::method::Style.getAsInt	method	intentional_divergence	src/style.cr	typed getters (get_width, get_padding...) return Int32 directly; no generic dispatcher
+get.go::method::Style.getAsPosition	method	intentional_divergence	src/style.cr	typed getters (get_align_horizontal/get_align_vertical) return Position directly
+get.go::method::Style.getAsRune	method	intentional_divergence	src/style.cr	typed getters (get_padding_char/get_margin_char) return Char directly
+get.go::method::Style.getAsTransform	method	intentional_divergence	src/style.cr	get_transform returns Transform? directly; no generic dispatcher
+get.go::method::Style.getBorderStyle	method	ported	src/style.cr::method::Style.get_border_style	name match
+get.go::method::Style.isBorderStyleSetWithoutSides	method	intentional_divergence	src/style.cr	side fallback handled by parse_sides_bool([]) inside Style#border
+get.go::method::Style.isSet	method	ported	src/style.cr::method::Style.set?	Crystal names the prop check set?
+join.go::function::JoinHorizontal	function	ported	src/join.cr::method::Style.join_horizontal	name match
+join.go::function::JoinVertical	function	ported	src/join.cr::method::Style.join_vertical	name match
+layer.go::class::Compositor	class	ported	src/layer.cr::class::Compositor	name match
+layer.go::class::Layer	class	ported	src/layer.cr::class::Layer	name match
+layer.go::class::LayerHit	class	ported	src/layer.cr::class::LayerHit	name match
+layer.go::class::compositeLayer	class	ported	src/layer.cr::class::CompositeLayer	name match
+layer.go::function::NewCompositor	function	ported	src/layer.cr::method::Lipgloss.new_compositor	name match
+layer.go::function::NewLayer	function	ported	src/layer.cr::method::Lipgloss.new_layer	name match
+layer.go::method::Compositor.AddLayers	method	ported	src/layer.cr::method::Compositor.add_layers	name match
+layer.go::method::Compositor.Bounds	method	ported	src/layer.cr::method::Compositor.bounds	name match
+layer.go::method::Compositor.Draw	method	ported	src/layer.cr::method::Compositor.draw	name match
+layer.go::method::Compositor.GetLayer	method	ported	src/layer.cr::method::Compositor.get_layer	name match
+layer.go::method::Compositor.Hit	method	ported	src/layer.cr::method::Compositor.hit	name match
+layer.go::method::Compositor.Refresh	method	ported	src/layer.cr::method::Compositor.refresh	name match
+layer.go::method::Compositor.Render	method	ported	src/layer.cr::method::Compositor.render	name match
+layer.go::method::Compositor.flatten	method	ported	src/layer.cr::method::Compositor.flatten	name match
+layer.go::method::Compositor.flattenRecursive	method	ported	src/layer.cr::method::Compositor.flatten_recursive	name match
+layer.go::method::Layer.AddLayers	method	ported	src/layer.cr::method::Layer.add_layers	name match
+layer.go::method::Layer.Draw	method	ported	src/layer.cr::method::Layer.draw	name match
+layer.go::method::Layer.GetContent	method	ported	src/layer.cr::method::Layer.get_content	name match
+layer.go::method::Layer.GetID	method	ported	src/layer.cr::method::Layer.get_id	name match
+layer.go::method::Layer.GetLayer	method	ported	src/layer.cr::method::Layer.get_layer	name match
+layer.go::method::Layer.GetX	method	ported	src/layer.cr::method::Layer.get_x	name match
+layer.go::method::Layer.GetY	method	ported	src/layer.cr::method::Layer.get_y	name match
+layer.go::method::Layer.GetZ	method	ported	src/layer.cr::method::Layer.get_z	name match
+layer.go::method::Layer.Height	method	ported	src/layer.cr::method::Layer.height	name match
+layer.go::method::Layer.ID	method	ported	src/layer.cr::method::Layer.id	name match
+layer.go::method::Layer.MaxZ	method	ported	src/layer.cr::method::Layer.max_z	name match
+layer.go::method::Layer.Width	method	ported	src/layer.cr::method::Layer.width	name match
+layer.go::method::Layer.X	method	ported	src/layer.cr::method::Layer.x	name match
+layer.go::method::Layer.Y	method	ported	src/layer.cr::method::Layer.y	name match
+layer.go::method::Layer.Z	method	ported	src/layer.cr::method::Layer.z	name match
+layer.go::method::Layer.boundsWithOffset	method	ported	src/layer.cr::method::Layer.bounds_with_offset	name match
+layer.go::method::LayerHit.Bounds	method	ported	src/layer.cr	Crystal exposes this as an attr getter on the struct (bounds)
+layer.go::method::LayerHit.Empty	method	ported	src/layer.cr::method::LayerHit.empty	name match
+layer.go::method::LayerHit.ID	method	ported	src/layer.cr	Crystal exposes this as an attr getter on the struct (id)
+layer.go::method::LayerHit.Layer	method	ported	src/layer.cr	Crystal exposes this as an attr getter on the struct (layer)
+list/enumerator.go::const::abcLen	const	ported	src/lipgloss/list.cr::const::ABC_LEN	name match
+list/enumerator.go::function::Alphabet	function	ported	src/lipgloss/list.cr::method::Lipgloss::List.alphabet	name match
+list/enumerator.go::function::Arabic	function	ported	src/lipgloss/list.cr::method::Lipgloss::List.arabic	name match
+list/enumerator.go::function::Asterisk	function	ported	src/lipgloss/list.cr::method::Lipgloss::List.asterisk	name match
+list/enumerator.go::function::Bullet	function	ported	src/lipgloss/list.cr::method::Lipgloss::List.bullet	name match
+list/enumerator.go::function::Dash	function	ported	src/lipgloss/list.cr::method::Lipgloss::List.dash	name match
+list/enumerator.go::function::Roman	function	ported	src/lipgloss/list.cr::method::Lipgloss::List.roman	name match
+list/enumerator.go::type::Enumerator	type	ported	src/lipgloss/enumerator.cr::type::Enumerator	name match
+list/enumerator.go::type::Indenter	type	ported	src/lipgloss/enumerator.cr::type::Indenter	name match
+list/list.go::class::List	class	ported	src/lipgloss/list.cr::class::List	name match
+list/list.go::function::New	function	ported	src/lipgloss/list.cr::method::Lipgloss::List.new	name match
+list/list.go::method::List.Enumerator	method	ported	src/lipgloss/list.cr::method::List.enumerator	name match
+list/list.go::method::List.EnumeratorStyle	method	ported	src/lipgloss/list.cr::method::List.enumerator_style	name match
+list/list.go::method::List.EnumeratorStyleFunc	method	ported	src/lipgloss/list.cr::method::List.enumerator_style_func	name match
+list/list.go::method::List.Hidden	method	ported	src/lipgloss/list.cr::method::List.hidden?	name match
+list/list.go::method::List.Hide	method	ported	src/lipgloss/list.cr::method::List.hide	name match
+list/list.go::method::List.Indenter	method	ported	src/lipgloss/list.cr::method::List.indenter	name match
+list/list.go::method::List.IndenterStyle	method	ported	src/lipgloss/list.cr::method::List.indenter_style	name match
+list/list.go::method::List.IndenterStyleFunc	method	ported	src/lipgloss/list.cr::method::List.indenter_style_func	name match
+list/list.go::method::List.Item	method	ported	src/lipgloss/list.cr::method::List.item	name match
+list/list.go::method::List.ItemStyle	method	ported	src/lipgloss/list.cr::method::List.item_style	name match
+list/list.go::method::List.ItemStyleFunc	method	ported	src/lipgloss/list.cr::method::List.item_style_func	name match
+list/list.go::method::List.Items	method	ported	src/lipgloss/list.cr::method::List.items	name match
+list/list.go::method::List.Offset	method	ported	src/lipgloss/list.cr::method::List.offset	name match
+list/list.go::method::List.String	method	ported	src/lipgloss/list.cr::method::List.to_s	Go String() is Crystal #to_s
+list/list.go::method::List.Value	method	ported	src/lipgloss/list.cr::method::List.value	name match
+list/list.go::type::Items	type	ported	src/lipgloss/list.cr::type::Items	name match
+list/list.go::type::StyleFunc	type	ported	src/lipgloss/list.cr::type::StyleFunc	name match
+position.go::const::Bottom	const	ported	src/style.cr::enum::Position	Position::Bottom
+position.go::const::Center	const	ported	src/style.cr::enum::Position	Position::Center
+position.go::const::Left	const	ported	src/style.cr::enum::Position	Position::Left
+position.go::const::Right	const	ported	src/style.cr::enum::Position	Position::Right
+position.go::const::Top	const	ported	src/style.cr::enum::Position	Position::Top
+position.go::function::Place	function	ported	src/style.cr::method::Lipgloss.place	name match
+position.go::function::PlaceHorizontal	function	ported	src/style.cr::method::Lipgloss.place_horizontal	name match
+position.go::function::PlaceVertical	function	ported	src/style.cr::method::Lipgloss.place_vertical	name match
+position.go::method::Position.value	method	ported	src/style.cr::enum::Position	Crystal enums provide #value
+position.go::type::Position	type	ported	src/style.cr::enum::Position	name match
+query.go::function::BackgroundColor	function	ported	src/query.cr::method::Lipgloss.background_color	name match
+query.go::function::HasDarkBackground	function	ported	src/query.cr::method::Lipgloss.has_dark_background	name match
+query.go::function::backgroundColor	function	ported	src/query.cr::method::Lipgloss.background_color	name match
+ranges.go::class::Range	class	ported	src/range.cr::class::Range	name match
+ranges.go::function::NewRange	function	ported	src/range.cr::method::Lipgloss.new_range	name match
+ranges.go::function::StyleRanges	function	ported	src/range.cr::method::Lipgloss.style_ranges	name match
+runes.go::function::StyleRunes	function	ported	src/range.cr::method::Lipgloss.style_runes	name match
+set.go::const::NoTabConversion	const	ported	src/style.cr::const::NO_TAB_CONVERSION	name match
+set.go::function::colorOrNil	function	intentional_divergence	src/style.cr	Color | NoColor unions keep colors typed; resolve_color narrows to Color?
+set.go::function::whichSidesBool	function	intentional_divergence	src/style.cr	overloads on border(b, *sides : Bool) replace the helper
+set.go::function::whichSidesColor	function	ported	src/style.cr::method::Style.which_sides_color	name match
+set.go::function::whichSidesInt	function	intentional_divergence	src/style.cr	padding/margin overloads (1-4 args) replace the helper
+set.go::method::Style.Align	method	ported	src/style.cr::method::Style.align	name match
+set.go::method::Style.AlignHorizontal	method	ported	src/style.cr::method::Style.align_horizontal	name match
+set.go::method::Style.AlignVertical	method	ported	src/style.cr::method::Style.align_vertical	name match
+set.go::method::Style.Background	method	ported	src/style.cr::method::Style.background	name match
+set.go::method::Style.Blink	method	ported	src/style.cr::method::Style.blink	name match
+set.go::method::Style.Bold	method	ported	src/style.cr::method::Style.bold	name match
+set.go::method::Style.Border	method	ported	src/style.cr::method::Style.border	name match
+set.go::method::Style.BorderBackground	method	ported	src/style.cr::method::Style.border_background	name match
+set.go::method::Style.BorderBottom	method	ported	src/style.cr::method::Style.border_bottom	name match
+set.go::method::Style.BorderBottomBackground	method	ported	src/style.cr::method::Style.border_bottom_background	name match
+set.go::method::Style.BorderBottomForeground	method	ported	src/style.cr::method::Style.border_bottom_foreground	name match
+set.go::method::Style.BorderForeground	method	ported	src/style.cr::method::Style.border_foreground	name match
+set.go::method::Style.BorderForegroundBlend	method	partial	src/style.cr::method::Style.border_foreground_blend	setter stores the gradient, but apply_border does not render it (borderBlend missing)
+set.go::method::Style.BorderForegroundBlendOffset	method	partial	src/style.cr::method::Style.border_foreground_blend_offset	offset stored, unused while border blending is unported
+set.go::method::Style.BorderLeft	method	ported	src/style.cr::method::Style.border_left	name match
+set.go::method::Style.BorderLeftBackground	method	ported	src/style.cr::method::Style.border_left_background	name match
+set.go::method::Style.BorderLeftForeground	method	ported	src/style.cr::method::Style.border_left_foreground	name match
+set.go::method::Style.BorderRight	method	ported	src/style.cr::method::Style.border_right	name match
+set.go::method::Style.BorderRightBackground	method	ported	src/style.cr::method::Style.border_right_background	name match
+set.go::method::Style.BorderRightForeground	method	ported	src/style.cr::method::Style.border_right_foreground	name match
+set.go::method::Style.BorderStyle	method	ported	src/style.cr::method::Style.border_style	name match
+set.go::method::Style.BorderTop	method	ported	src/style.cr::method::Style.border_top	name match
+set.go::method::Style.BorderTopBackground	method	ported	src/style.cr::method::Style.border_top_background	name match
+set.go::method::Style.BorderTopForeground	method	ported	src/style.cr::method::Style.border_top_foreground	name match
+set.go::method::Style.ColorWhitespace	method	ported	src/style.cr::method::Style.color_whitespace	name match
+set.go::method::Style.Faint	method	ported	src/style.cr::method::Style.faint	name match
+set.go::method::Style.Foreground	method	ported	src/style.cr::method::Style.foreground	name match
+set.go::method::Style.Height	method	ported	src/style.cr::method::Style.height	name match
+set.go::method::Style.Hyperlink	method	ported	src/style.cr::method::Style.hyperlink	name match
+set.go::method::Style.Inline	method	ported	src/style.cr::method::Style.inline	name match
+set.go::method::Style.Italic	method	ported	src/style.cr::method::Style.italic	name match
+set.go::method::Style.Margin	method	ported	src/style.cr::method::Style.margin	name match
+set.go::method::Style.MarginBackground	method	ported	src/style.cr::method::Style.margin_background	name match
+set.go::method::Style.MarginBottom	method	ported	src/style.cr::method::Style.margin_bottom	name match
+set.go::method::Style.MarginChar	method	ported	src/style.cr::method::Style.margin_char	name match
+set.go::method::Style.MarginLeft	method	ported	src/style.cr::method::Style.margin_left	name match
+set.go::method::Style.MarginRight	method	ported	src/style.cr::method::Style.margin_right	name match
+set.go::method::Style.MarginTop	method	ported	src/style.cr::method::Style.margin_top	name match
+set.go::method::Style.MaxHeight	method	ported	src/style.cr::method::Style.max_height	name match
+set.go::method::Style.MaxWidth	method	ported	src/style.cr::method::Style.max_width	name match
+set.go::method::Style.Padding	method	ported	src/style.cr::method::Style.padding	name match
+set.go::method::Style.PaddingBottom	method	ported	src/style.cr::method::Style.padding_bottom	name match
+set.go::method::Style.PaddingChar	method	ported	src/style.cr::method::Style.padding_char	name match
+set.go::method::Style.PaddingLeft	method	ported	src/style.cr::method::Style.padding_left	name match
+set.go::method::Style.PaddingRight	method	ported	src/style.cr::method::Style.padding_right	name match
+set.go::method::Style.PaddingTop	method	ported	src/style.cr::method::Style.padding_top	name match
+set.go::method::Style.Reverse	method	ported	src/style.cr::method::Style.reverse	name match
+set.go::method::Style.Strikethrough	method	ported	src/style.cr::method::Style.strikethrough	name match
+set.go::method::Style.StrikethroughSpaces	method	ported	src/style.cr::method::Style.strikethrough_spaces	name match
+set.go::method::Style.TabWidth	method	ported	src/style.cr::method::Style.tab_width	name match
+set.go::method::Style.Transform	method	ported	src/style.cr::method::Style.transform	name match
+set.go::method::Style.Underline	method	ported	src/style.cr::method::Style.underline	name match
+set.go::method::Style.UnderlineColor	method	ported	src/style.cr::method::Style.underline_color	name match
+set.go::method::Style.UnderlineSpaces	method	ported	src/style.cr::method::Style.underline_spaces	name match
+set.go::method::Style.UnderlineStyle	method	ported	src/style.cr::method::Style.underline_style	name match
+set.go::method::Style.Width	method	ported	src/style.cr::method::Style.width	name match
+set.go::method::Style.set	method	intentional_divergence	src/style.cr	props are assigned through with_attrs(prop: ...) and typed setters, not a key dispatcher
+set.go::method::Style.setFrom	method	intentional_divergence	src/style.cr	single-prop inheritance handled by inherit_bool / inherit_border_color / copy_from
+size.go::function::Height	function	ported	src/style.cr::method::Style.height	Crystal exposes lipgloss.Height as Style.height
+size.go::function::Size	function	ported	src/style.cr::method::Lipgloss.size	name match
+size.go::function::Width	function	ported	src/style.cr::method::Style.width	Crystal exposes lipgloss.Width as Style.width
+style.go::class::Style	class	ported	src/style.cr::class::Style	name match
+style.go::const::NBSP	const	ported	src/lipgloss.cr::const::NBSP	name match
+style.go::const::UnderlineCurly	const	ported	src/style.cr	UnderlineStyle (alias of Ansi::Style::Underline) enum value
+style.go::const::UnderlineDashed	const	ported	src/style.cr	UnderlineStyle (alias of Ansi::Style::Underline) enum value
+style.go::const::UnderlineDotted	const	ported	src/style.cr	UnderlineStyle (alias of Ansi::Style::Underline) enum value
+style.go::const::UnderlineDouble	const	ported	src/style.cr	UnderlineStyle (alias of Ansi::Style::Underline) enum value
+style.go::const::UnderlineNone	const	ported	src/style.cr	UnderlineStyle (alias of Ansi::Style::Underline) enum value
+style.go::const::UnderlineSingle	const	ported	src/style.cr	UnderlineStyle (alias of Ansi::Style::Underline) enum value
+style.go::const::alignHorizontalKey	const	ported	src/style.cr	Style::Props::AlignHorizontal
+style.go::const::alignVerticalKey	const	ported	src/style.cr	Style::Props::AlignVertical
+style.go::const::backgroundKey	const	ported	src/style.cr	Style::Props::Background
+style.go::const::blinkKey	const	ported	src/style.cr	Style::Props::Blink
+style.go::const::boldKey	const	ported	src/style.cr	Style::Props::Bold
+style.go::const::borderBottomBackgroundKey	const	ported	src/style.cr	Style::Props::BorderBottomBackground
+style.go::const::borderBottomForegroundKey	const	ported	src/style.cr	Style::Props::BorderBottomForeground
+style.go::const::borderBottomKey	const	ported	src/style.cr	Style::Props::BorderBottom
+style.go::const::borderForegroundBlendKey	const	ported	src/style.cr	Style::Props::BorderForegroundBlend
+style.go::const::borderForegroundBlendOffsetKey	const	ported	src/style.cr	Style::Props::BorderForegroundBlendOffset
+style.go::const::borderLeftBackgroundKey	const	ported	src/style.cr	Style::Props::BorderLeftBackground
+style.go::const::borderLeftForegroundKey	const	ported	src/style.cr	Style::Props::BorderLeftForeground
+style.go::const::borderLeftKey	const	ported	src/style.cr	Style::Props::BorderLeft
+style.go::const::borderRightBackgroundKey	const	ported	src/style.cr	Style::Props::BorderRightBackground
+style.go::const::borderRightForegroundKey	const	ported	src/style.cr	Style::Props::BorderRightForeground
+style.go::const::borderRightKey	const	ported	src/style.cr	Style::Props::BorderRight
+style.go::const::borderStyleKey	const	ported	src/style.cr	Style::Props::BorderStyle
+style.go::const::borderTopBackgroundKey	const	ported	src/style.cr	Style::Props::BorderTopBackground
+style.go::const::borderTopForegroundKey	const	ported	src/style.cr	Style::Props::BorderTopForeground
+style.go::const::borderTopKey	const	ported	src/style.cr	Style::Props::BorderTop
+style.go::const::colorWhitespaceKey	const	ported	src/style.cr	Style::Props::ColorWhitespace
+style.go::const::faintKey	const	ported	src/style.cr	Style::Props::Faint
+style.go::const::foregroundKey	const	ported	src/style.cr	Style::Props::Foreground
+style.go::const::heightKey	const	ported	src/style.cr	Style::Props::Height
+style.go::const::inlineKey	const	ported	src/style.cr	Style::Props::Inline
+style.go::const::italicKey	const	ported	src/style.cr	Style::Props::Italic
+style.go::const::linkKey	const	ported	src/style.cr	Style::Props::Hyperlink
+style.go::const::linkParamsKey	const	ported	src/style.cr	Style::Props::Hyperlink
+style.go::const::marginBackgroundKey	const	ported	src/style.cr	Style::Props::MarginBackground
+style.go::const::marginBottomKey	const	ported	src/style.cr	Style::Props::MarginBottom
+style.go::const::marginCharKey	const	ported	src/style.cr	Style::Props::MarginChar
+style.go::const::marginLeftKey	const	ported	src/style.cr	Style::Props::MarginLeft
+style.go::const::marginRightKey	const	ported	src/style.cr	Style::Props::MarginRight
+style.go::const::marginTopKey	const	ported	src/style.cr	Style::Props::MarginTop
+style.go::const::maxHeightKey	const	ported	src/style.cr	Style::Props::MaxHeight
+style.go::const::maxWidthKey	const	ported	src/style.cr	Style::Props::MaxWidth
+style.go::const::paddingBottomKey	const	ported	src/style.cr	Style::Props::PaddingBottom
+style.go::const::paddingCharKey	const	ported	src/style.cr	Style::Props::PaddingChar
+style.go::const::paddingLeftKey	const	ported	src/style.cr	Style::Props::PaddingLeft
+style.go::const::paddingRightKey	const	ported	src/style.cr	Style::Props::PaddingRight
+style.go::const::paddingTopKey	const	ported	src/style.cr	Style::Props::PaddingTop
+style.go::const::reverseKey	const	ported	src/style.cr	Style::Props::Reverse
+style.go::const::strikethroughKey	const	ported	src/style.cr	Style::Props::Strikethrough
+style.go::const::strikethroughSpacesKey	const	ported	src/style.cr	Style::Props::StrikethroughSpaces
+style.go::const::tabWidthDefault	const	ported	src/style.cr::const::TAB_WIDTH_DEFAULT	name match
+style.go::const::tabWidthKey	const	ported	src/style.cr	Style::Props::TabWidth
+style.go::const::transformKey	const	ported	src/style.cr	Style::Props::Transform
+style.go::const::underlineColorKey	const	ported	src/style.cr	Style::Props::UnderlineColor
+style.go::const::underlineKey	const	ported	src/style.cr	Style::Props::Underline
+style.go::const::underlineSpacesKey	const	ported	src/style.cr	Style::Props::UnderlineSpaces
+style.go::const::widthKey	const	ported	src/style.cr	Style::Props::Width
+style.go::function::NewStyle	function	ported	src/style.cr::method::Lipgloss.new_style	-
+style.go::function::abs	function	intentional_divergence	src/style.cr	uses Int32#abs from the stdlib
+style.go::function::joinString	function	intentional_divergence	src/style.cr	Array#join / String.build inline
+style.go::function::pad	function	intentional_divergence	src/style.cr	padding/margin prefix+suffix built inline in the render padding block
+style.go::function::padLeft	function	intentional_divergence	src/style.cr	left pad (whitespace-styled) built inline in the render padding block
+style.go::function::padRight	function	intentional_divergence	src/style.cr	right pad (whitespace-styled) built inline in the render padding block
+style.go::method::Style.Copy	method	ported	src/style.cr::method::Style.copy	name match
+style.go::method::Style.Inherit	method	ported	src/style.cr::method::Style.inherit	name match
+style.go::method::Style.Render	method	ported	src/style.cr::method::Style.render	name match
+style.go::method::Style.SetString	method	ported	src/style.cr::method::Style.set_string	name match
+style.go::method::Style.String	method	ported	src/style.cr::method::Style.string	name match
+style.go::method::Style.Value	method	ported	src/style.cr::method::Style.value	name match
+style.go::method::Style.applyMargins	method	ported	src/style.cr::method::Style.apply_margins	name match
+style.go::method::Style.maybeConvertTabs	method	ported	src/style.cr::method::Style.maybe_convert_tabs	name match
+style.go::method::props.has	method	ported	src/style.cr::method::Style.set?	prop membership checked by Style#set? (@props & prop)
+style.go::method::props.set	method	intentional_divergence	src/style.cr	Props bitmask OR'd by typed setters / with_attrs
+style.go::method::props.unset	method	ported	src/style.cr::method::Style.unset	name match (Crystal owner Style)
+style.go::type::Underline	type	ported	src/lipgloss.cr::type::Underline	name match
+style.go::type::propKey	type	ported	src/style.cr	realized as the Style::Props enum (UInt64 bitmask)
+style.go::type::props	type	ported	src/style.cr::enum::Props	name match
+table/resizing.go::class::resizer	class	ported	src/style_table.cr::class::Resizer	name match
+table/resizing.go::class::resizerColumn	class	ported	src/style_table.cr::class::ResizerColumn	name match
+table/resizing.go::function::newResizer	function	ported	src/style_table.cr::method::Resizer.initialize	-
+table/resizing.go::method::Table.resize	method	ported	src/style_table.cr::method::Table.resize	name match
+table/resizing.go::method::resizer.columnCount	method	ported	src/style_table.cr::method::Resizer.column_count	name match
+table/resizing.go::method::resizer.defaultRowHeights	method	ported	src/style_table.cr::method::Resizer.default_row_heights	name match
+table/resizing.go::method::resizer.detectContentHeight	method	ported	src/style_table.cr::method::Resizer.detect_content_height	name match
+table/resizing.go::method::resizer.detectTableWidth	method	ported	src/style_table.cr::method::Resizer.detect_table_width	name match
+table/resizing.go::method::resizer.expandRowHeights	method	ported	src/style_table.cr::method::Resizer.expand_row_heights	name match
+table/resizing.go::method::resizer.expandTableWidth	method	ported	src/style_table.cr::method::Resizer.expand_table_width	name match
+table/resizing.go::method::resizer.maxCharCount	method	ported	src/style_table.cr::method::Resizer.max_char_count	name match
+table/resizing.go::method::resizer.maxColumnWidths	method	ported	src/style_table.cr::method::Resizer.max_column_widths	name match
+table/resizing.go::method::resizer.maxTotal	method	ported	src/style_table.cr::method::Resizer.max_total	name match
+table/resizing.go::method::resizer.optimizedWidths	method	ported	src/style_table.cr::method::Resizer.optimized_widths	name match
+table/resizing.go::method::resizer.shrinkTableWidth	method	ported	src/style_table.cr::method::Resizer.shrink_table_width	name match
+table/resizing.go::method::resizer.totalHorizontalBorder	method	ported	src/style_table.cr::method::Resizer.total_horizontal_border	name match
+table/resizing.go::method::resizer.totalHorizontalPadding	method	ported	src/style_table.cr::method::Resizer.total_horizontal_padding	name match
+table/resizing.go::method::resizer.visibleRowIndexes	method	ported	src/style_table.cr::method::Resizer.visible_row_indexes	name match
+table/resizing.go::method::resizer.xPaddingForCol	method	ported	src/style_table.cr::method::Resizer.x_padding_for_col	name match
+table/resizing.go::method::resizer.yPaddingForCell	method	ported	src/style_table.cr	vertical padding summed into resizer.y_paddings in Table#resize
+table/rows.go::class::Filter	class	ported	src/style_table.cr::class::Filter	-
+table/rows.go::class::StringData	class	ported	src/style_table.cr::class::StringData	name match
+table/rows.go::function::DataToMatrix	function	ported	src/style_table.cr::method::StyleTable.data_to_matrix	name match
+table/rows.go::function::NewFilter	function	ported	src/style_table.cr::method::Filter.initialize	-
+table/rows.go::function::NewStringData	function	ported	src/style_table.cr::method::StringData.initialize	-
+table/rows.go::interface::Data	interface	ported	src/style_table.cr::interface::Data	name match
+table/rows.go::method::Filter.At	method	ported	src/style_table.cr::method::Filter.at	-
+table/rows.go::method::Filter.Columns	method	ported	src/style_table.cr::method::Filter.columns	name match
+table/rows.go::method::Filter.Filter	method	ported	src/style_table.cr::method::Filter.filter	-
+table/rows.go::method::Filter.Rows	method	ported	src/style_table.cr::method::Filter.rows	name match
+table/rows.go::method::StringData.Append	method	ported	src/style_table.cr::method::StringData.append	name match
+table/rows.go::method::StringData.At	method	ported	src/style_table.cr::method::StringData.at	name match
+table/rows.go::method::StringData.Columns	method	ported	src/style_table.cr::method::StringData.columns	name match
+table/rows.go::method::StringData.Item	method	ported	src/style_table.cr::method::StringData.item	name match
+table/rows.go::method::StringData.Rows	method	ported	src/style_table.cr::method::StringData.rows	name match
+table/table.go::class::Table	class	ported	src/style_table.cr::class::Table	name match
+table/table.go::const::HeaderRow	const	ported	src/style_table.cr::const::HEADER_ROW	name match
+table/table.go::function::DefaultStyles	function	ported	src/style_table.cr::method::StyleTable.default_styles	name match
+table/table.go::function::New	function	ported	src/style_table.cr::method::Table.initialize	Go NewTable is Crystal Table.new
+table/table.go::method::Table.BaseStyle	method	ported	src/style_table.cr::method::Table.base_style	name match
+table/table.go::method::Table.Border	method	ported	src/style_table.cr::method::Table.border	name match
+table/table.go::method::Table.BorderBottom	method	ported	src/style_table.cr::method::Table.border_bottom	name match
+table/table.go::method::Table.BorderColumn	method	ported	src/style_table.cr::method::Table.border_column	name match
+table/table.go::method::Table.BorderHeader	method	ported	src/style_table.cr::method::Table.border_header	name match
+table/table.go::method::Table.BorderLeft	method	ported	src/style_table.cr::method::Table.border_left	name match
+table/table.go::method::Table.BorderRight	method	ported	src/style_table.cr::method::Table.border_right	name match
+table/table.go::method::Table.BorderRow	method	ported	src/style_table.cr::method::Table.border_row	name match
+table/table.go::method::Table.BorderStyle	method	ported	src/style_table.cr::method::Table.border_style	name match
+table/table.go::method::Table.BorderTop	method	ported	src/style_table.cr::method::Table.border_top	name match
+table/table.go::method::Table.ClearRows	method	ported	src/style_table.cr::method::Table.clear_rows	name match
+table/table.go::method::Table.Data	method	ported	src/style_table.cr::method::Table.data	name match
+table/table.go::method::Table.FirstVisibleRowIndex	method	ported	src/style_table.cr::method::Table.first_visible_row_index	name match
+table/table.go::method::Table.GetBorderBottom	method	ported	src/style_table.cr::method::Table.get_border_bottom	name match
+table/table.go::method::Table.GetBorderColumn	method	ported	src/style_table.cr::method::Table.get_border_column	name match
+table/table.go::method::Table.GetBorderHeader	method	ported	src/style_table.cr::method::Table.get_border_header	name match
+table/table.go::method::Table.GetBorderLeft	method	ported	src/style_table.cr::method::Table.get_border_left	name match
+table/table.go::method::Table.GetBorderRight	method	ported	src/style_table.cr::method::Table.get_border_right	name match
+table/table.go::method::Table.GetBorderRow	method	ported	src/style_table.cr::method::Table.get_border_row	name match
+table/table.go::method::Table.GetBorderTop	method	ported	src/style_table.cr::method::Table.get_border_top	name match
+table/table.go::method::Table.GetData	method	ported	src/style_table.cr::method::Table.get_data	name match
+table/table.go::method::Table.GetHeaders	method	ported	src/style_table.cr::method::Table.get_headers	name match
+table/table.go::method::Table.GetHeight	method	ported	src/style_table.cr::method::Table.get_height	name match
+table/table.go::method::Table.GetYOffset	method	ported	src/style_table.cr::method::Table.get_y_offset	name match
+table/table.go::method::Table.Headers	method	ported	src/style_table.cr::method::Table.headers	name match
+table/table.go::method::Table.Height	method	ported	src/style_table.cr::method::Table.height	name match
+table/table.go::method::Table.LastVisibleRowIndex	method	ported	src/style_table.cr::method::Table.last_visible_row_index	name match
+table/table.go::method::Table.Render	method	ported	src/style_table.cr::method::Table.render	name match
+table/table.go::method::Table.Row	method	ported	src/style_table.cr::method::Table.row	name match
+table/table.go::method::Table.Rows	method	ported	src/style_table.cr::method::Table.rows	name match
+table/table.go::method::Table.String	method	ported	src/style_table.cr::method::Table.string	name match
+table/table.go::method::Table.StyleFunc	method	ported	src/style_table.cr::method::Table.style_func	name match
+table/table.go::method::Table.VisibleRows	method	ported	src/style_table.cr::method::Table.visible_rows	name match
+table/table.go::method::Table.Width	method	ported	src/style_table.cr::method::Table.width	name match
+table/table.go::method::Table.Wrap	method	ported	src/style_table.cr::method::Table.wrap	name match
+table/table.go::method::Table.YOffset	method	ported	src/style_table.cr::method::Table.y_offset	name match
+table/table.go::method::Table.computeHeight	method	ported	src/style_table.cr::method::Table.compute_height	name match
+table/table.go::method::Table.constructBottomBorder	method	ported	src/style_table.cr::method::Table.construct_bottom_border	name match
+table/table.go::method::Table.constructHeaders	method	ported	src/style_table.cr::method::Table.construct_headers	name match
+table/table.go::method::Table.constructRow	method	ported	src/style_table.cr::method::Table.construct_row	name match
+table/table.go::method::Table.constructTopBorder	method	ported	src/style_table.cr::method::Table.construct_top_border	name match
+table/table.go::method::Table.style	method	ported	src/style_table.cr::method::Table.style	name match
+table/table.go::method::Table.truncateCell	method	ported	src/style_table.cr::method::Table.truncate_cell	name match
+table/table.go::type::StyleFunc	type	ported	src/style_table.cr::type::StyleFunc	-
+table/util.go::function::btoi	function	ported	src/style_table.cr::method::StyleTable.btoi	name match
+table/util.go::function::bton	function	ported	src/style_table.cr::method::StyleTable.bton	name match
+table/util.go::function::median	function	ported	src/style_table.cr::method::StyleTable.median	name match
+table/util.go::function::sum	function	ported	src/style_table.cr::method::StyleTable.sum	name match
+terminal.go::const::defaultQueryTimeout	const	intentional_divergence	src/query.cr	no 2s blocking timer: each read uses a 120ms timeout and the query returns early
+terminal.go::function::queryBackgroundColor	function	partial	src/query.cr::method::Lipgloss.query_background_response	OSC 11 parsed by regex; no ansi.Parser/DA1 terminator handling
+terminal.go::function::queryTerminal	function	missing	-	generic sequence-filtering terminal query loop is not ported; only the OSC 11 query exists
+terminal.go::type::queryTerminalFilter	type	missing	-	filter callback type exists only with queryTerminal
+tree/children.go::class::Filter	class	ported	src/lipgloss/children.cr::class::Filter	name match
+tree/children.go::function::NewFilter	function	ported	src/lipgloss/children.cr::method::Lipgloss::Tree.new_filter	name match
+tree/children.go::function::NewStringData	function	ported	src/lipgloss/children.cr::method::Lipgloss::Tree.new_string_data	name match
+tree/children.go::interface::Children	interface	ported	src/lipgloss/children.cr::interface::Children	name match
+tree/children.go::method::Filter.At	method	ported	src/lipgloss/children.cr::method::Filter.at	-
+tree/children.go::method::Filter.Filter	method	ported	src/lipgloss/children.cr::method::Filter.filter	name match
+tree/children.go::method::Filter.Length	method	ported	src/lipgloss/children.cr::method::Filter.length	name match
+tree/children.go::method::NodeChildren.Append	method	ported	src/lipgloss/children.cr::method::NodeChildren.append	name match
+tree/children.go::method::NodeChildren.At	method	ported	src/lipgloss/children.cr::method::NodeChildren.at	name match
+tree/children.go::method::NodeChildren.Length	method	ported	src/lipgloss/children.cr::method::NodeChildren.length	name match
+tree/children.go::method::NodeChildren.Remove	method	ported	src/lipgloss/children.cr::method::NodeChildren.remove	name match
+tree/children.go::type::NodeChildren	type	ported	src/lipgloss/children.cr::class::NodeChildren	name match
+tree/enumerator.go::function::DefaultEnumerator	function	ported	src/lipgloss/enumerator.cr::method::Lipgloss::Tree.default_enumerator	name match
+tree/enumerator.go::function::DefaultIndenter	function	ported	src/lipgloss/enumerator.cr::method::Lipgloss::Tree.default_indenter	name match
+tree/enumerator.go::function::RoundedEnumerator	function	ported	src/lipgloss/enumerator.cr::method::Lipgloss::Tree.rounded_enumerator	name match
+tree/enumerator.go::type::Enumerator	type	ported	src/lipgloss/enumerator.cr::type::Enumerator	name match
+tree/enumerator.go::type::Indenter	type	ported	src/lipgloss/enumerator.cr::type::Indenter	name match
+tree/renderer.go::class::Style	class	ported	src/lipgloss/renderer.cr::class::RenderStyle	renamed RenderStyle so it does not clash with Lipgloss::Style
+tree/renderer.go::class::renderer	class	ported	src/lipgloss/renderer.cr::class::Renderer	-
+tree/renderer.go::function::newRenderer	function	ported	src/lipgloss/renderer.cr::method::Renderer.initialize	-
+tree/renderer.go::method::renderer.render	method	ported	src/lipgloss/renderer.cr::method::Renderer.render	name match
+tree/renderer.go::type::StyleFunc	type	ported	src/lipgloss/renderer.cr::type::StyleFunc	name match
+tree/tree.go::class::Leaf	class	ported	src/lipgloss/tree.cr::class::Leaf	name match
+tree/tree.go::class::Tree	class	ported	src/lipgloss/tree.cr::class::Tree	name match
+tree/tree.go::function::New	function	ported	src/lipgloss/tree.cr::method::Lipgloss::Tree.new	name match
+tree/tree.go::function::NewLeaf	function	ported	src/lipgloss/tree.cr::method::Lipgloss::Tree.new_leaf	name match
+tree/tree.go::function::Root	function	ported	src/lipgloss/tree.cr::method::Lipgloss::Tree.root	-
+tree/tree.go::function::ensureParent	function	ported	src/lipgloss/tree.cr::method::Tree.ensure_parent	name match
+tree/tree.go::interface::Node	interface	ported	src/lipgloss/tree.cr::interface::Node	name match
+tree/tree.go::method::Leaf.Children	method	ported	src/lipgloss/tree.cr::method::Leaf.children	name match
+tree/tree.go::method::Leaf.Hidden	method	ported	src/lipgloss/tree.cr::method::Node.hidden?	name match (Crystal owner Node)
+tree/tree.go::method::Leaf.SetHidden	method	ported	src/lipgloss/tree.cr::method::Leaf.set_hidden	name match
+tree/tree.go::method::Leaf.SetValue	method	ported	src/lipgloss/tree.cr::method::Leaf.set_value	name match
+tree/tree.go::method::Leaf.String	method	ported	src/lipgloss/tree.cr::method::Leaf.to_s	Go String() is Crystal #to_s
+tree/tree.go::method::Leaf.Value	method	ported	src/lipgloss/tree.cr::method::Node.value	name match (Crystal owner Node)
+tree/tree.go::method::Tree.Child	method	ported	src/lipgloss/tree.cr::method::Tree.child	name match
+tree/tree.go::method::Tree.Children	method	ported	src/lipgloss/tree.cr::method::Tree.children	name match
+tree/tree.go::method::Tree.Enumerator	method	ported	src/lipgloss/tree.cr::method::Tree.enumerator	name match
+tree/tree.go::method::Tree.EnumeratorStyle	method	ported	src/lipgloss/tree.cr::method::Tree.enumerator_style	name match
+tree/tree.go::method::Tree.EnumeratorStyleFunc	method	ported	src/lipgloss/tree.cr::method::Tree.enumerator_style_func	name match
+tree/tree.go::method::Tree.Hidden	method	ported	src/lipgloss/tree.cr::method::Node.hidden?	name match (Crystal owner Node)
+tree/tree.go::method::Tree.Hide	method	ported	src/lipgloss/tree.cr::method::Tree.hide	name match
+tree/tree.go::method::Tree.Indenter	method	ported	src/lipgloss/tree.cr::method::Tree.indenter	name match
+tree/tree.go::method::Tree.IndenterStyle	method	ported	src/lipgloss/tree.cr::method::Tree.indenter_style	name match
+tree/tree.go::method::Tree.IndenterStyleFunc	method	ported	src/lipgloss/tree.cr::method::Tree.indenter_style_func	name match
+tree/tree.go::method::Tree.ItemStyle	method	ported	src/lipgloss/tree.cr::method::Tree.item_style	name match
+tree/tree.go::method::Tree.ItemStyleFunc	method	ported	src/lipgloss/tree.cr::method::Tree.item_style_func	name match
+tree/tree.go::method::Tree.Offset	method	ported	src/lipgloss/tree.cr::method::Tree.offset	name match
+tree/tree.go::method::Tree.Root	method	ported	src/lipgloss/tree.cr::method::Tree.root	name match
+tree/tree.go::method::Tree.RootStyle	method	ported	src/lipgloss/tree.cr::method::Tree.root_style	name match
+tree/tree.go::method::Tree.SetHidden	method	ported	src/lipgloss/tree.cr::method::Tree.set_hidden	name match
+tree/tree.go::method::Tree.SetValue	method	ported	src/lipgloss/tree.cr::method::Tree.set_value	name match
+tree/tree.go::method::Tree.String	method	ported	src/lipgloss/tree.cr::method::Tree.to_s	Go String() is Crystal #to_s
+tree/tree.go::method::Tree.Value	method	ported	src/lipgloss/tree.cr::method::Node.value	name match (Crystal owner Node)
+tree/tree.go::method::Tree.Width	method	ported	src/lipgloss/tree.cr::method::Tree.width	name match
+tree/tree.go::method::Tree.ensureRenderer	method	ported	src/lipgloss/tree.cr::method::Tree.ensure_renderer	name match
+unset.go::method::Style.UnsetAlign	method	ported	src/style.cr::method::Style.unset_align	name match
+unset.go::method::Style.UnsetAlignHorizontal	method	ported	src/style.cr::method::Style.unset_align_horizontal	name match
+unset.go::method::Style.UnsetAlignVertical	method	ported	src/style.cr::method::Style.unset_align_vertical	name match
+unset.go::method::Style.UnsetBackground	method	ported	src/style.cr::method::Style.unset_background	name match
+unset.go::method::Style.UnsetBlink	method	ported	src/style.cr::method::Style.unset_blink	name match
+unset.go::method::Style.UnsetBold	method	ported	src/style.cr::method::Style.unset_bold	name match
+unset.go::method::Style.UnsetBorderBackground	method	ported	src/style.cr::method::Style.unset_border_background	name match
+unset.go::method::Style.UnsetBorderBottom	method	ported	src/style.cr::method::Style.unset_border_bottom	name match
+unset.go::method::Style.UnsetBorderBottomBackground	method	ported	src/style.cr::method::Style.unset_border_bottom_background	name match
+unset.go::method::Style.UnsetBorderBottomForeground	method	ported	src/style.cr::method::Style.unset_border_bottom_foreground	name match
+unset.go::method::Style.UnsetBorderForeground	method	ported	src/style.cr::method::Style.unset_border_foreground	name match
+unset.go::method::Style.UnsetBorderForegroundBlend	method	partial	src/style.cr::method::Style.unset_border_foreground_blend	clears the stored gradient; rendering side is unported
+unset.go::method::Style.UnsetBorderForegroundBlendOffset	method	partial	src/style.cr::method::Style.unset_border_foreground_blend_offset	clears the stored offset; rendering side is unported
+unset.go::method::Style.UnsetBorderLeft	method	ported	src/style.cr::method::Style.unset_border_left	name match
+unset.go::method::Style.UnsetBorderLeftBackground	method	ported	src/style.cr::method::Style.unset_border_left_background	name match
+unset.go::method::Style.UnsetBorderLeftForeground	method	ported	src/style.cr::method::Style.unset_border_left_foreground	name match
+unset.go::method::Style.UnsetBorderRight	method	ported	src/style.cr::method::Style.unset_border_right	name match
+unset.go::method::Style.UnsetBorderRightBackground	method	ported	src/style.cr::method::Style.unset_border_right_background	name match
+unset.go::method::Style.UnsetBorderRightForeground	method	ported	src/style.cr::method::Style.unset_border_right_foreground	name match
+unset.go::method::Style.UnsetBorderStyle	method	ported	src/style.cr::method::Style.unset_border_style	name match
+unset.go::method::Style.UnsetBorderTop	method	ported	src/style.cr::method::Style.unset_border_top	name match
+unset.go::method::Style.UnsetBorderTopBackground	method	ported	src/style.cr::method::Style.unset_border_top_background	name match
+unset.go::method::Style.UnsetBorderTopBackgroundColor	method	ported	src/style.cr::method::Style.unset_border_top_background_color	name match
+unset.go::method::Style.UnsetBorderTopForeground	method	ported	src/style.cr::method::Style.unset_border_top_foreground	name match
+unset.go::method::Style.UnsetColorWhitespace	method	ported	src/style.cr::method::Style.unset_color_whitespace	name match
+unset.go::method::Style.UnsetFaint	method	ported	src/style.cr::method::Style.unset_faint	name match
+unset.go::method::Style.UnsetForeground	method	ported	src/style.cr::method::Style.unset_foreground	name match
+unset.go::method::Style.UnsetHeight	method	ported	src/style.cr::method::Style.unset_height	name match
+unset.go::method::Style.UnsetHyperlink	method	ported	src/style.cr::method::Style.unset_hyperlink	name match
+unset.go::method::Style.UnsetInline	method	ported	src/style.cr::method::Style.unset_inline	name match
+unset.go::method::Style.UnsetItalic	method	ported	src/style.cr::method::Style.unset_italic	name match
+unset.go::method::Style.UnsetMarginBackground	method	ported	src/style.cr::method::Style.unset_margin_background	name match
+unset.go::method::Style.UnsetMarginBottom	method	ported	src/style.cr::method::Style.unset_margin_bottom	name match
+unset.go::method::Style.UnsetMarginLeft	method	ported	src/style.cr::method::Style.unset_margin_left	name match
+unset.go::method::Style.UnsetMarginRight	method	ported	src/style.cr::method::Style.unset_margin_right	name match
+unset.go::method::Style.UnsetMarginTop	method	ported	src/style.cr::method::Style.unset_margin_top	name match
+unset.go::method::Style.UnsetMargins	method	ported	src/style.cr::method::Style.unset_margins	name match
+unset.go::method::Style.UnsetMaxHeight	method	ported	src/style.cr::method::Style.unset_max_height	name match
+unset.go::method::Style.UnsetMaxWidth	method	ported	src/style.cr::method::Style.unset_max_width	name match
+unset.go::method::Style.UnsetPadding	method	ported	src/style.cr::method::Style.unset_padding	name match
+unset.go::method::Style.UnsetPaddingBottom	method	ported	src/style.cr::method::Style.unset_padding_bottom	name match
+unset.go::method::Style.UnsetPaddingChar	method	ported	src/style.cr::method::Style.unset_padding_char	name match
+unset.go::method::Style.UnsetPaddingLeft	method	ported	src/style.cr::method::Style.unset_padding_left	name match
+unset.go::method::Style.UnsetPaddingRight	method	ported	src/style.cr::method::Style.unset_padding_right	name match
+unset.go::method::Style.UnsetPaddingTop	method	ported	src/style.cr::method::Style.unset_padding_top	name match
+unset.go::method::Style.UnsetReverse	method	ported	src/style.cr::method::Style.unset_reverse	name match
+unset.go::method::Style.UnsetStrikethrough	method	ported	src/style.cr::method::Style.unset_strikethrough	name match
+unset.go::method::Style.UnsetStrikethroughSpaces	method	ported	src/style.cr::method::Style.unset_strikethrough_spaces	name match
+unset.go::method::Style.UnsetString	method	ported	src/style.cr::method::Style.unset_string	name match
+unset.go::method::Style.UnsetTabWidth	method	ported	src/style.cr::method::Style.unset_tab_width	name match
+unset.go::method::Style.UnsetTransform	method	ported	src/style.cr::method::Style.unset_transform	name match
+unset.go::method::Style.UnsetUnderline	method	ported	src/style.cr::method::Style.unset_underline	name match
+unset.go::method::Style.UnsetUnderlineSpaces	method	ported	src/style.cr::method::Style.unset_underline_spaces	name match
+unset.go::method::Style.UnsetWidth	method	ported	src/style.cr::method::Style.unset_width	name match
+unset.go::method::Style.unset	method	ported	src/style.cr::method::Style.unset	name match
+whitespace.go::class::whitespace	class	ported	src/style.cr::class::Whitespace	name match
+whitespace.go::function::WithWhitespaceChars	function	ported	src/style.cr::method::Lipgloss.with_whitespace_chars	name match
+whitespace.go::function::WithWhitespaceStyle	function	ported	src/style.cr::method::Lipgloss.with_whitespace_style	name match
+whitespace.go::function::newWhitespace	function	ported	src/style.cr::method::Lipgloss.new_whitespace	name match
+whitespace.go::method::whitespace.render	method	ported	src/style.cr::method::Whitespace.render	name match
+whitespace.go::type::WhitespaceOption	type	ported	src/style.cr::type::WhitespaceOption	name match
+wrap.go::class::WrapWriter	class	ported	src/wrap.cr::class::WrapWriter	name match
+wrap.go::function::NewWrapWriter	function	ported	src/wrap.cr::method::WrapWriter.initialize	Go NewWrapWriter is Crystal WrapWriter.new
+wrap.go::function::Wrap	function	ported	src/wrap.cr::method::Lipgloss.wrap	name match
+wrap.go::method::WrapWriter.Close	method	ported	src/wrap.cr::method::WrapWriter.close	name match
+wrap.go::method::WrapWriter.Link	method	ported	src/wrap.cr::method::WrapWriter.link	name match
+wrap.go::method::WrapWriter.Style	method	ported	src/wrap.cr::method::WrapWriter.style	name match
+wrap.go::method::WrapWriter.Write	method	ported	src/wrap.cr::method::WrapWriter.write	name match
+writer.go::function::Fprint	function	ported	src/writer.cr::method::Lipgloss.fprint	name match
+writer.go::function::Fprintf	function	ported	src/writer.cr::method::Lipgloss.fprintf	name match
+writer.go::function::Fprintln	function	ported	src/writer.cr::method::Lipgloss.fprintln	name match
+writer.go::function::Print	function	ported	src/writer.cr::method::Lipgloss.print	name match
+writer.go::function::Printf	function	ported	src/writer.cr::method::Lipgloss.printf	name match
+writer.go::function::Println	function	ported	src/writer.cr::method::Lipgloss.println	name match
+writer.go::function::Sprint	function	ported	src/writer.cr::method::Lipgloss.sprint	name match
+writer.go::function::Sprintf	function	ported	src/writer.cr::method::Lipgloss.sprintf	name match
+writer.go::function::Sprintln	function	ported	src/writer.cr::method::Lipgloss.sprintln	name match

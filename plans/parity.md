@@ -50,7 +50,7 @@ in `AGENTS.md`.
   - The generated test manifest lists each Go test twice
     (`file::function::TestX` from tree-sitter, `file::test::TestX` from the regex
     pass). It is a generated snapshot: regenerate, do not hand-edit.
-- **Last commit:** `test(canvas): capture Go's canvas, layer, and whitespace output`
+- **Last commit:** `chore(deps): ultraviolet 1.1.7, drop the manual SGR pen`
   (`git log -1 -- plans/` resolves the hash).
 - **Gates:** `crystal tool format --check src spec` clean; `crystal spec` 198
   examples / 0 failures; `ameba src spec` 53 files / 0 failures;
@@ -216,6 +216,18 @@ Go's remaining table goldens are now asserted directly from
       `WithWhitespaceChars`, `WithWhitespaceStyle` (styled blank block), and the
       vertical/horizontal variants.
 - [x] No drift found in this sweep; these areas already matched Go.
+
+## Phase 14 — ultraviolet 1.1.7 — done
+
+- [x] Installed shard is v1.1.7 (`0266370`), byte-identical to upstream `main`;
+      no local edits under `lib/`.
+- [x] v1.1.7 keeps a style colour's kind (`31` stays `31`, `38;5;196` stays
+      `38;5;196`) and renders attributes in Go's order, so the manual SGR pen
+      added in Phase 9 was removed: `WrapWriter` is back to a single
+      `Ultraviolet::Style`, and `spec/wrap_parity_spec.cr` still matches Go.
+- [x] All differential corpora re-ran green after the bump: render (16), wrap
+      (27 + 10), profiles (116), layout/place (45 + 4), canvas/layers (12), and
+      every table/list/tree golden.
 
 ## Phase 3 — Shard patches (never edit `lib/` without this workflow)
 

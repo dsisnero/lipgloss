@@ -77,14 +77,14 @@ module Lipgloss::Tree
         multiline_prefix = prefix
 
         while render_height(item) > render_height(node_prefix)
-          node_prefix = Lipgloss::Style.join_vertical(Lipgloss::Position::Left, node_prefix, indent)
+          node_prefix = Lipgloss.join_vertical(Lipgloss::Position::Left, node_prefix, indent)
         end
 
         while render_height(node_prefix) > render_height(multiline_prefix)
-          multiline_prefix = Lipgloss::Style.join_vertical(Lipgloss::Position::Left, multiline_prefix, prefix)
+          multiline_prefix = Lipgloss.join_vertical(Lipgloss::Position::Left, multiline_prefix, prefix)
         end
 
-        line = Lipgloss::Style.join_horizontal(
+        line = Lipgloss.join_horizontal(
           Lipgloss::Position::Top,
           multiline_prefix,
           node_prefix,

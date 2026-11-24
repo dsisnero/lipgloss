@@ -50,10 +50,10 @@ in `AGENTS.md`.
   - The generated test manifest lists each Go test twice
     (`file::function::TestX` from tree-sitter, `file::test::TestX` from the regex
     pass). It is a generated snapshot: regenerate, do not hand-edit.
-- **Last commit:** `test(profile): assert Go's writer downsampling`
+- **Last commit:** `fix(join): Go rounding, optional whitespace opts, one impl`
   (`git log -1 -- plans/` resolves the hash).
-- **Gates:** `crystal tool format --check src spec` clean; `crystal spec` 189
-  examples / 0 failures; `ameba src spec` 51 files / 0 failures;
+- **Gates:** `crystal tool format --check src spec` clean; `crystal spec` 194
+  examples / 0 failures; `ameba src spec` 52 files / 0 failures;
   `make inventory` clean (728 items tracked, symbol-validated refs).
 
 ## Phase 1 — Border foreground blend rendering (v2.0.5 gap) — done
@@ -186,6 +186,26 @@ Go's remaining table goldens are now asserted directly from
       Crystal does the same by default (`StyleRenderer` profile TrueColor), but
       also exposes a render-time profile; specs that force a lower profile keep
       their own expectations.
+
+## Phase 12 — Layout corpus — done
+
+- [x] `spec/layout_parity_spec.cr`: 45 cases captured from Go covering
+      `JoinHorizontal`/`JoinVertical` at every position, `Place` (fit and
+      oversized), `PlaceHorizontal`/`PlaceVertical`, `StyleRanges`,
+      `StyleRunes`, and the size helpers.
+- [x] Drift found and fixed:
+      - Go's `math.Round` rounds halves away from zero, while Crystal's
+      `Float#round` rounds halves to even, so centred joins and placements
+      were shifted by one. Added `Lipgloss.round_half_up` and used it in the
+      join/place maths.
+      - `place`/`place_horizontal`/`place_vertical` required at least one
+      whitespace option (typed splat), so Go-style calls without options did
+      not compile; explicit arities were added.
+      - the module-level `join_*` functions in `style.cr` duplicated `join.cr`
+      with different rounding; `src/join.cr` is now the single implementation
+      (mapped to `join.go`), and the tree renderer calls it.
+      - `Position.value()` parity lives in `Lipgloss.position_value`, recorded
+      in the ledger.
 
 ## Phase 3 — Shard patches (never edit `lib/` without this workflow)
 

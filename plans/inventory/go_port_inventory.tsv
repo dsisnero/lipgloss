@@ -277,8 +277,8 @@ get.go::method::Style.getAsTransform	method	intentional_divergence	src/style.cr	
 get.go::method::Style.getBorderStyle	method	ported	src/style.cr::method::Style.get_border_style	name match
 get.go::method::Style.isBorderStyleSetWithoutSides	method	ported	src/style.cr::method::Style.border_style_set_without_sides?	Crystal predicate naming
 get.go::method::Style.isSet	method	ported	src/style.cr::method::Style.set?	Crystal names the prop check set?
-join.go::function::JoinHorizontal	function	ported	src/join.cr::method::Style.join_horizontal	name match
-join.go::function::JoinVertical	function	ported	src/join.cr::method::Style.join_vertical	name match
+join.go::function::JoinHorizontal	function	ported	src/join.cr::method::Lipgloss.join_horizontal	module-level port of join.go
+join.go::function::JoinVertical	function	ported	src/join.cr::method::Lipgloss.join_vertical	module-level port of join.go
 layer.go::class::Compositor	class	ported	src/layer.cr::class::Compositor	name match
 layer.go::class::Layer	class	ported	src/layer.cr::class::Layer	name match
 layer.go::class::LayerHit	class	ported	src/layer.cr::class::LayerHit	name match
@@ -350,7 +350,7 @@ position.go::const::Top	const	ported	src/style.cr::enum::Position	Position::Top
 position.go::function::Place	function	ported	src/style.cr::method::Lipgloss.place	name match
 position.go::function::PlaceHorizontal	function	ported	src/style.cr::method::Lipgloss.place_horizontal	name match
 position.go::function::PlaceVertical	function	ported	src/style.cr::method::Lipgloss.place_vertical	name match
-position.go::method::Position.value	method	ported	src/style.cr::enum::Position	Crystal enums provide #value
+position.go::method::Position.value	method	ported	src/style.cr::method::Lipgloss.position_value	clamped 0..1 ratio, Go's Position.value()
 position.go::type::Position	type	ported	src/style.cr::enum::Position	name match
 query.go::function::BackgroundColor	function	ported	src/query.cr::method::Lipgloss.background_color	name match
 query.go::function::HasDarkBackground	function	ported	src/query.cr::method::Lipgloss.has_dark_background	name match

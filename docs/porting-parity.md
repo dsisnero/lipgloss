@@ -34,11 +34,11 @@ module-level mapping. Ledger statuses: 602 `ported`, 0 `partial`, 0 `missing`,
 | `style.go`, `set.go`, `get.go`, `unset.go` | `src/style.cr` | Ported | `Style` with `Props` bitmask, fluent setters, typed getters |
 | `borders.go` | `src/style.cr`, `src/lipgloss.cr` | Ported | Border rendering incl. per-edge foreground blend gradients |
 | `color.go`, `compat/color.go` | `src/style.cr`, `src/lipgloss.cr`, `src/compat/` | Ported | Color types, `rgba` (16-bit channels), blending helpers |
-| `align.go`, `size.go`, `position.go`, `whitespace.go` | `src/style.cr`, `src/lipgloss.cr` | Ported | Alignment, sizing, placement, whitespace |
+| `align.go`, `size.go`, `position.go`, `whitespace.go` | `src/style.cr`, `src/lipgloss.cr` | Ported | Alignment, sizing, placement, whitespace (45-case layout corpus) |
 | `renderer.go` | `src/renderer.cr` | Ported | Terminal rendering and output |
 | `canvas.go` | `src/canvas.cr` | Ported | Terminal canvas for drawing |
 | `layer.go` | `src/layer.cr` | Ported | Compositor, layers, hit testing |
-| `join.go` | `src/join.cr` | Ported | Joining styled strings |
+| `join.go` | `src/join.cr` | Ported | Joining styled strings (single module-level implementation) |
 | `query.go`, `terminal.go` | `src/query.cr`, `src/color_profile.cr` | Ported | Background color query loop (OSC 11 + DA1) and dark detection |
 | `ranges.go`, `runes.go` | `src/range.cr` | Ported | Text ranges and rune styling |
 | `writer.go` | `src/writer.cr` | Ported | Output writing utilities |

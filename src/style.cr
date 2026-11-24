@@ -16,6 +16,12 @@ module Lipgloss
     value < 0 ? -value : value
   end
 
+  # Go's math.Round rounds halves away from zero; Crystal's Float#round rounds
+  # halves to even (0.5 -> 0), which shifts centred joins and placements.
+  def self.round_half_up(value : Float64) : Int32
+    (value + (value < 0 ? -0.5 : 0.5)).floor.to_i
+  end
+
   # Go parity: style.go joinString (space-separated join).
   def self.join_string(*strs : String) : String
     strs.join(' ')
@@ -3660,173 +3666,6 @@ module Lipgloss
     end
   end
 
-  # ========== MODULE-LEVEL LAYOUT UTILITIES ==========
-
-  # Join strings horizontally with alignment
-  def self.join_horizontal(pos : Position, *blocks : String) : String
-    join_horizontal(pos, blocks.to_a)
-  end
-
-  def self.join_horizontal(pos : Position, *blocks : View) : String
-    join_horizontal(pos, blocks.map(&.content))
-  end
-
-  def self.join_horizontal(pos : Float64, *blocks : String) : String
-    join_horizontal(pos, blocks.to_a)
-  end
-
-  def self.join_horizontal(pos : Float64, *blocks : View) : String
-    join_horizontal(pos, blocks.map(&.content))
-  end
-
-  def self.join_horizontal(pos : Position, blocks : Array(View)) : String
-    join_horizontal(pos, blocks.map(&.content))
-  end
-
-  def self.join_horizontal(pos : Position, blocks : Array(String)) : String
-    return "" if blocks.empty?
-
-    block_lines = blocks.map(&.split('\n'))
-    block_widths = block_lines.map { |lines| lines.max_of? { |line| Text.width(line) } || 0 }
-    max_height = block_lines.max_of?(&.size) || 0
-
-    # Pad each block
-    padded_blocks = block_lines.map_with_index do |lines, block_index|
-      width = block_widths[block_index]
-      height_diff = max_height - lines.size
-      empty_line = " " * width
-
-      # Vertical alignment
-      padded_lines = case pos
-                     when Position::Bottom
-                       Array.new(height_diff, empty_line) + lines
-                     when Position::Center
-                       top = height_diff // 2
-                       bottom = height_diff - top
-                       Array.new(top, empty_line) + lines + Array.new(bottom, empty_line)
-                     else # Top
-                       lines + Array.new(height_diff, empty_line)
-                     end
-
-      # Ensure each line is width chars
-      padded_lines.map do |line|
-        gap = width - Text.width(line)
-        gap > 0 ? line + " " * gap : line
-      end
-    end
-
-    # Join horizontally
-    result = (0...max_height).map do |row_index|
-      padded_blocks.map { |block| block[row_index]? || "" }.join
-    end
-
-    result.join('\n')
-  end
-
-  def self.join_horizontal(pos : Float64, blocks : Array(View)) : String
-    join_horizontal(pos, blocks.map(&.content))
-  end
-
-  def self.join_horizontal(pos : Float64, blocks : Array(String)) : String
-    return "" if blocks.empty?
-    ratio = pos.clamp(0.0, 1.0)
-
-    block_lines = blocks.map(&.split('\n'))
-    block_widths = block_lines.map { |lines| lines.max_of? { |line| Text.width(line) } || 0 }
-    max_height = block_lines.max_of?(&.size) || 0
-
-    padded_blocks = block_lines.map_with_index do |lines, block_index|
-      width = block_widths[block_index]
-      height_diff = max_height - lines.size
-      top = (height_diff * ratio).round.to_i.clamp(0, height_diff)
-      bottom = height_diff - top
-      empty_line = " " * width
-      padded_lines = Array.new(top, empty_line) + lines + Array.new(bottom, empty_line)
-
-      padded_lines.map do |line|
-        gap = width - Text.width(line)
-        gap > 0 ? line + " " * gap : line
-      end
-    end
-
-    result = (0...max_height).map do |row_index|
-      padded_blocks.map { |block| block[row_index]? || "" }.join
-    end
-
-    result.join('\n')
-  end
-
-  # Join strings vertically with alignment
-  def self.join_vertical(pos : Position, *blocks : String) : String
-    join_vertical(pos, blocks.to_a)
-  end
-
-  def self.join_vertical(pos : Position, *blocks : View) : String
-    join_vertical(pos, blocks.map(&.content))
-  end
-
-  def self.join_vertical(pos : Float64, *blocks : String) : String
-    join_vertical(pos, blocks.to_a)
-  end
-
-  def self.join_vertical(pos : Float64, *blocks : View) : String
-    join_vertical(pos, blocks.map(&.content))
-  end
-
-  def self.join_vertical(pos : Position, blocks : Array(String)) : String
-    return "" if blocks.empty?
-
-    max_width = blocks.max_of? do |block|
-      block.split('\n').max_of? { |line| Text.width(line) } || 0
-    end || 0
-
-    aligned = blocks.map do |block|
-      block.split('\n').map do |line|
-        gap = max_width - Text.width(line)
-        if gap <= 0
-          line
-        else
-          case pos
-          when Position::Right
-            " " * gap + line
-          when Position::Center
-            left = gap // 2
-            right = gap - left
-            " " * left + line + " " * right
-          else # Left
-            line + " " * gap
-          end
-        end
-      end.join('\n')
-    end
-
-    aligned.join('\n')
-  end
-
-  def self.join_vertical(pos : Float64, blocks : Array(String)) : String
-    return "" if blocks.empty?
-    ratio = pos.clamp(0.0, 1.0)
-
-    max_width = blocks.max_of? do |block|
-      block.split('\n').max_of? { |line| Text.width(line) } || 0
-    end || 0
-
-    aligned = blocks.map do |block|
-      block.split('\n').map do |line|
-        gap = max_width - Text.width(line)
-        if gap <= 0
-          line
-        else
-          left = (gap * ratio).round.to_i.clamp(0, gap)
-          right = gap - left
-          " " * left + line + " " * right
-        end
-      end.join('\n')
-    end
-
-    aligned.join('\n')
-  end
-
   # Place content within a box of given dimensions
   alias WhitespaceOption = Proc(Whitespace, Nil)
 
@@ -3881,7 +3720,8 @@ module Lipgloss
     whitespace
   end
 
-  private def self.position_value(pos : Position) : Float64
+  # Go parity: position.go `Position.value()` (clamped 0..1 ratio).
+  def self.position_value(pos : Position) : Float64
     case pos
     when Position::Left, Position::Top
       0.0
@@ -3892,7 +3732,7 @@ module Lipgloss
     end
   end
 
-  private def self.position_value(pos : Float64) : Float64
+  def self.position_value(pos : Float64) : Float64
     Math.max(0.0, Math.min(1.0, pos))
   end
 
@@ -3911,7 +3751,7 @@ module Lipgloss
         whitespace.render(gap + short) + line
       else
         total_gap = gap + short
-        split = (total_gap.to_f * pos_value).round.to_i
+        split = round_half_up(total_gap.to_f * pos_value)
         left = total_gap - split
         right = total_gap - left
         whitespace.render(left) + line + whitespace.render(right)
@@ -3934,7 +3774,7 @@ module Lipgloss
     elsif pos_value == 1.0
       Array.new(gap, empty_line).join('\n') + "\n" + content
     else
-      split = (gap.to_f * pos_value).round.to_i
+      split = round_half_up(gap.to_f * pos_value)
       top = gap - split
       bottom = gap - top
       String.build do |io|
@@ -3951,6 +3791,26 @@ module Lipgloss
     end
   end
 
+  # Go allows omitting whitespace options; a typed splat cannot be empty here,
+  # so explicit arities forward with no options.
+  def self.place(width : Int32, height : Int32, h_pos : Position, v_pos : Position, content : String) : String
+    place_vertical_with_value(
+      height,
+      position_value(v_pos),
+      place_horizontal_with_value(width, position_value(h_pos), content, [] of WhitespaceOption),
+      [] of WhitespaceOption
+    )
+  end
+
+  def self.place(width : Int32, height : Int32, h_pos : Float64, v_pos : Float64, content : String) : String
+    place_vertical_with_value(
+      height,
+      position_value(v_pos),
+      place_horizontal_with_value(width, position_value(h_pos), content, [] of WhitespaceOption),
+      [] of WhitespaceOption
+    )
+  end
+
   def self.place(width : Int32, height : Int32, h_pos : Position, v_pos : Position, content : String, *opts : WhitespaceOption) : String
     place_vertical(height, v_pos, place_horizontal(width, h_pos, content, *opts), *opts)
   end
@@ -3959,12 +3819,28 @@ module Lipgloss
     place_vertical(height, v_pos, place_horizontal(width, h_pos, content, *opts), *opts)
   end
 
+  def self.place_horizontal(width : Int32, pos : Position, content : String) : String
+    place_horizontal_with_value(width, position_value(pos), content, [] of WhitespaceOption)
+  end
+
+  def self.place_horizontal(width : Int32, pos : Float64, content : String) : String
+    place_horizontal_with_value(width, position_value(pos), content, [] of WhitespaceOption)
+  end
+
   def self.place_horizontal(width : Int32, pos : Position, content : String, *opts : WhitespaceOption) : String
     place_horizontal_with_value(width, position_value(pos), content, opts.to_a)
   end
 
   def self.place_horizontal(width : Int32, pos : Float64, content : String, *opts : WhitespaceOption) : String
     place_horizontal_with_value(width, position_value(pos), content, opts.to_a)
+  end
+
+  def self.place_vertical(height : Int32, pos : Position, content : String) : String
+    place_vertical_with_value(height, position_value(pos), content, [] of WhitespaceOption)
+  end
+
+  def self.place_vertical(height : Int32, pos : Float64, content : String) : String
+    place_vertical_with_value(height, position_value(pos), content, [] of WhitespaceOption)
   end
 
   def self.place_vertical(height : Int32, pos : Position, content : String, *opts : WhitespaceOption) : String

@@ -268,7 +268,8 @@ module Lipgloss
         height = 0
         content = content.gsub("\r\n", "\n")
         content.split('\n').each do |line|
-          wrapped = Cellwrap.wrap(Lipgloss::Text.strip_ansi(line), width)
+          # Go parity: resizing measures ansi.Wrap output.
+          wrapped = Ansi.wrap(Lipgloss::Text.strip_ansi(line), width, "")
           height += wrapped.count('\n') + 1
         end
         height
@@ -637,6 +638,12 @@ module Lipgloss
         self
       end
 
+      # Accept any enumerable of headers, mirroring the `row` overloads.
+      def headers(headers : Enumerable(String)) : self
+        @headers = headers.to_a
+        self
+      end
+
       def border(border : Border) : self
         @border = border
         self
@@ -767,14 +774,10 @@ module Lipgloss
 
             content_row_index = !@headers.empty? ? row_index - 1 : row_index
             style = style_fn.call(content_row_index, column_index)
-            top_margin, right_margin, bottom_margin, left_margin = style.margin
-            top_padding, right_padding, bottom_padding, left_padding = style.padding
 
-            total_h = left_margin + right_margin + left_padding + right_padding
-            content_width = Lipgloss::Text.width(row[column_index])
-            col.x_padding = Math.max(col.x_padding, total_h)
-            col.min = Math.max(col.min, content_width)
-            col.max = Math.max(col.max, content_width)
+            # Go reserves the full frame (border + padding + margin) per cell.
+            # Column min/max/median come from the column setup pass, not here.
+            col.x_padding = Math.max(col.x_padding, style.horizontal_frame_size)
             if (fw = style.width) > 0
               col.fixed_width = Math.max(col.fixed_width, fw)
             end
@@ -782,8 +785,7 @@ module Lipgloss
 
             resizer.row_heights[row_index] = Math.max(resizer.row_heights[row_index], style.height)
 
-            total_v = top_margin + bottom_margin + top_padding + bottom_padding
-            resizer.y_paddings[row_index][column_index] = total_v
+            resizer.y_paddings[row_index][column_index] = style.vertical_frame_size
           end
         end
 
@@ -960,7 +962,8 @@ module Lipgloss
 
       private def truncate_cell(cell : String, row_idx : Int32, col_idx : Int32) : String
         has_headers = !@headers.empty?
-        height = @heights[row_idx + StyleTable.btoi(has_headers)]
+        # Go always truncates headers to one line.
+        height = row_idx == HEADER_ROW ? 1 : @heights[row_idx + StyleTable.btoi(has_headers)]
         cell_width = @widths[col_idx]
         cell_style = style(row_idx, col_idx)
         length = (cell_width * height) - cell_style.horizontal_padding - cell_style.horizontal_margins

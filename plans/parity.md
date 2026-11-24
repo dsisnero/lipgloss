@@ -7,16 +7,13 @@ in `AGENTS.md`.
 
 ## Where we are
 
-- **Current focus:** golden test parity for `list/` and `tree/` (19 + 25 Go
-  goldens currently unexercised) plus the remaining 34 table golden families.
-  The adversarial signoff (Phase 6) found and fixed three real drift bugs; every
-  shared table golden now matches Go except one trailing-space fixture and one
-  stale upstream file.
+- **Current focus:** the last table resizer difference — leftover width is
+  distributed differently from Go when cells carry margins or explicit column
+  widths (`spec/table_content_wrapping_spec.cr`, two pending examples).
 - **Next up:**
-  1. Port Go's list/tree golden tests so those 44 fixtures are asserted.
-  2. Port the remaining table golden families (height shrink variants,
-     content wrapping, border styles).
-  3. Re-check the 11 language-mechanism divergences if Crystal gains a closer
+  1. Fix the resizer width distribution so the two pending content-wrapping
+     goldens pass, then remove the `pending` markers.
+  2. Re-check the 11 language-mechanism divergences if Crystal gains a closer
      analog (e.g. a flag-enum helper for `props`).
 - **Status by area** (728 curated symbols against `vendor/lipgloss` @ `v2.0.5`):
   - Style core (`style.go`, `set.go`, `get.go`, `unset.go`, `borders.go`,
@@ -54,11 +51,11 @@ in `AGENTS.md`.
   - The generated test manifest lists each Go test twice
     (`file::function::TestX` from tree-sitter, `file::test::TestX` from the regex
     pass). It is a generated snapshot: regenerate, do not hand-edit.
-- **Last commit:** `fix(table): match Go's border defaults, styling, and goldens`
+- **Last commit:** `test(table): assert Go's remaining table goldens`
   (`git log -1 -- plans/` resolves the hash).
-- **Gates:** `crystal tool format --check src spec` clean; `crystal spec` 177
-  examples / 0 failures; `ameba src spec` 47 files / 0 failures; `make inventory`
-  clean (728 items tracked, refs validated with `PORT_CRYSTAL_SOURCE=src`).
+- **Gates:** `crystal tool format --check src spec` clean; `crystal spec` 187
+  examples / 0 failures / 2 pending; `ameba src spec` 48 files / 0 failures;
+  `make inventory` clean (728 items tracked, symbol-validated refs).
 
 ## Phase 1 — Border foreground blend rendering (v2.0.5 gap) — done
 
@@ -118,6 +115,34 @@ blend had no rendering effect.
       style, and named/indexed colors were expanded to RGB under a TrueColor
       profile (Go keeps `Color("99")` as `38;5;99` and `Color("1")` as `31`).
 - [x] New regression specs lock all three fixes.
+
+## Phase 7 — Resizer width distribution — in progress
+
+- [ ] Match Go's leftover-width distribution for `TestContentWrapping_WithMargins`
+      and `TestContentWrapping_ColumnWidth` (`LongTextDifferentLanguages`).
+- [ ] Remove the two `pending` examples in `spec/table_content_wrapping_spec.cr`
+      once they pass.
+
+## Phase 8 — Table golden families — done
+
+Go's remaining table goldens are now asserted directly from
+`vendor/lipgloss/table/testdata` (no local copies to drift).
+
+- [x] Bordered cells, all seven border styles, extra padding headings, no final
+      empty row on overflow, overflow without wrap.
+- [x] Content wrapping: base, with padding, with margins, with column widths
+      (17 of 19 goldens asserted; 2 pending in Phase 7).
+- [x] Drift found and fixed while porting these:
+      - `Cellwrap` replaced with `ansi.Wrap` for style and resizer wrapping (Go
+      parity); `Cellwrap` measured Arabic combining marks one cell too wide, so
+      the Arabic cell wrapped early. The `cellwrap` dependency is now unused
+      and removed.
+      - resizer reserves `style.horizontal_frame_size` / `vertical_frame_size`
+      (borders included) per cell, matching Go; bordered cell styles used to
+      lose their content lines.
+      - headers always truncate to one line in `truncate_cell`.
+      - per-cell min/max updates removed from the resize pass (Go computes them
+      once in the column setup pass).
 
 ## Phase 3 — Shard patches (never edit `lib/` without this workflow)
 

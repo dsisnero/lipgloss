@@ -4,7 +4,6 @@
 require "./color_profile"
 require "./view"
 require "uniwidth"
-require "cellwrap"
 require "ansi"
 require "./initialize_with"
 
@@ -3348,7 +3347,8 @@ module Lipgloss
 
     protected def self.word_wrap_uncached(str : String, width : Int32) : String
       return str if width <= 0
-      Cellwrap.wrap(str, width)
+      # Go parity: lipgloss.Wrap is ansi.Wrap piped through the WrapWriter.
+      Lipgloss.wrap(str, width)
     end
 
     private def align_text_horizontal(str : String, pos : Position, width : Int32) : String

@@ -1101,3 +1101,145 @@ describe "Lipgloss parity: table renderer" do
     end
   end
 end
+
+private VENDOR_TABLE_GOLDEN_DIR = File.join(__DIR__, "..", "vendor", "lipgloss", "table", "testdata")
+
+private def vendor_table_golden(*parts : String) : String
+  File.read(File.join(VENDOR_TABLE_GOLDEN_DIR, *parts)).chomp
+end
+
+describe "Lipgloss parity: table golden families" do
+  around_each do |example|
+    renderer = Lipgloss::StyleRenderer.default
+    previous_profile = renderer.color_profile
+    renderer.color_profile = Lipgloss::ColorProfile::ASCII
+    begin
+      example.run
+    ensure
+      renderer.color_profile = previous_profile
+    end
+  end
+
+  it "renders bordered cells" do
+    table = Table.new
+      .headers("Name", "Country of Origin", "Dunk-able")
+      .style_func(->(_row : Int32, _col : Int32) { Lipgloss::Style.new.border_style(Lipgloss::Border.normal) })
+    add_rows(table, [
+      ["Chocolate Digestives", "UK", "Yes"],
+      ["Tim Tams", "Australia", "No"],
+      ["Hobnobs", "UK", "Yes"],
+    ])
+
+    table.string.should eq(vendor_table_golden("TestBorderedCells.golden"))
+  end
+
+  it "renders every border style" do
+    rows = [
+      ["Chinese", "Nǐn hǎo", "Nǐ hǎo"],
+      ["French", "Bonjour", "Salut"],
+      ["Japanese", "こんにちは", "やあ"],
+      ["Russian", "Zdravstvuyte", "Privet"],
+      ["Spanish", "Hola", "¿Qué tal?"],
+    ]
+
+    border_styles = [
+      {"NormalBorder", Lipgloss::Border.normal, true},
+      {"RoundedBorder", Lipgloss::Border.rounded, true},
+      {"BlockBorder", Lipgloss::Border.block, true},
+      {"ThickBorder", Lipgloss::Border.thick, true},
+      {"HiddenBorder", Lipgloss::Border.hidden, true},
+      {"MarkdownBorder", Lipgloss::Border.markdown, false},
+      {"ASCIIBorder", Lipgloss::Border.ascii, true},
+    ]
+
+    border_styles.each do |(name, border, top_bottom)|
+      table = Table.new
+        .style_func(->(r : Int32, c : Int32) { table_style(r, c) })
+        .border(border)
+        .headers("LANGUAGE", "FORMAL", "INFORMAL")
+        .border_top(top_bottom)
+        .border_bottom(top_bottom)
+      add_rows(table, rows)
+
+      table.string.should eq(vendor_table_golden("TestBorderStyles", "#{name}.golden")), "border #{name}"
+    end
+  end
+
+  it "renders extra padding on headings" do
+    style_func = ->(_row : Int32, _col : Int32) { Lipgloss::Style.new.padding(2, 2) }
+
+    table = Table.new
+      .headers("Name", "Country of Origin", "Dunk-able")
+      .style_func(style_func)
+    add_rows(table, [
+      ["Chocolate Digestives", "UK", "Yes"],
+      ["Tim Tams", "Australia", "No"],
+      ["Hobnobs", "UK", "Yes"],
+    ])
+
+    table.string.should eq(vendor_table_golden("TestExtraPaddingHeading.golden"))
+
+    long_table = Table.new
+      .width(46)
+      .headers("Looong Name", "Looong Country of Origin", "Looong Dunk-able")
+      .style_func(style_func)
+    add_rows(long_table, [
+      ["Chocolate Digestives", "UK", "Yes"],
+      ["Tim Tams", "Australia", "No"],
+      ["Hobnobs", "UK", "Yes"],
+    ])
+
+    long_table.string.should eq(vendor_table_golden("TestExtraPaddingHeadingLong.golden"))
+  end
+
+  it "omits the final empty row when overflowing" do
+    table = Table.new
+      .headers("Rank", "City", "Country", "Population")
+      .border_row(true)
+      .height(16)
+    add_rows(table, [
+      ["1", "Tokyo", "Japan", "37,274,000"],
+      ["2", "Delhi", "India", "32,065,760"],
+      ["3", "Shanghai", "China", "28,516,904"],
+      ["4", "Dhaka", "Bangladesh", "22,478,116"],
+      ["5", "São Paulo", "Brazil", "22,429,800"],
+      ["6", "Mexico City", "Mexico", "22,085,140"],
+      ["7", "Cairo", "Egypt", "21,750,020"],
+      ["8", "Beijing", "China", "21,333,332"],
+      ["9", "Mumbai", "India", "20,961,472"],
+      ["10", "Osaka", "Japan", "19,059,856"],
+      ["11", "Chongqing", "China", "16,874,740"],
+      ["12", "Karachi", "Pakistan", "16,839,950"],
+      ["13", "Istanbul", "Turkey", "15,636,243"],
+      ["14", "Kinshasa", "DR Congo", "15,628,085"],
+      ["15", "Lagos", "Nigeria", "15,387,639"],
+      ["16", "Buenos Aires", "Argentina", "15,369,919"],
+    ])
+
+    table.string.should eq(vendor_table_golden("TestNoFinalEmptyRowWhenOverflow.golden"))
+  end
+
+  it "keeps the requested height when overflowing without wrap" do
+    table = Table.new
+      .headers("Hello", "你好", "مرحبًا", "안녕하세요")
+      .style_func(->(r : Int32, c : Int32) { table_style(r, c) })
+      .height(6)
+      .width(80)
+      .wrap(false)
+    add_rows(table, [
+      [
+        "Lorem ipsum dolor sit amet, regione detracto eos an. Has ei quidam hendrerit intellegebat, id tamquam iudicabit necessitatibus ius, at errem officiis hendrerit mei.",
+        "耐許ヱヨカハ調出あゆ監件び理別よン國給災レホチ権輝モエフ会割もフ響3現エツ文時しだびほ経機ムイメフ敗文ヨク現義なさド請情ゆじょて憶主管州けでふく。",
+        "شيء قد للحكومة والكوري الأوروبيّون, بوابة تعديل واعتلاء ضرب بـ. إذ أسر اتّجة اعلان, ٣٠ اكتوبر العصبة استمرار ومن.",
+        "각급 선거관리위원회의 조직·직무범위 기타 필요한 사항은 법률로 정한다.",
+        "版応道潟部中幕爆営報門案名見壌府。博健必権次覧編仕断青場内凄新東深簿代供供。",
+      ],
+      ["Welcome", "いらっしゃいませ", "مرحباً", "환영", "欢迎"],
+      ["Goodbye", "さようなら", "مع السلامة", "안녕히 가세요", "再见"],
+    ])
+
+    output = table.string
+    Lipgloss.height(output).should eq(6)
+    output.should eq(vendor_table_golden("TestTableOverFlowNoWrap.golden"))
+  end
+end

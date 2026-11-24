@@ -1,4 +1,3 @@
-require "cellwrap"
 require "uniwidth"
 require "textseg"
 require "ultraviolet"

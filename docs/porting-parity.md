@@ -68,15 +68,17 @@ module-level mapping. Ledger statuses: 602 `ported`, 0 `partial`, 0 `missing`,
 | `join_test.go` | `spec/join_spec.cr` | Ported | Join tests |
 | `query_test.go`, `wrap_test.go`, `writer_test.go` | `spec/writer_query_spec.cr`, `spec/wrap_spec.cr` | Ported | Query, wrap, writer |
 | `ranges_test.go`, `runes_test.go` | `spec/ranges_spec.cr`, `spec/runes_spec.cr` | Ported | Range and rune styling |
-| `table/` tests + goldens | `spec/table_spec.cr`, `spec/table/` | Ported | Golden-driven table rendering |
+| `table/` tests + goldens | `spec/table_spec.cr`, `spec/table_content_wrapping_spec.cr`, `spec/table/` | Ported | Golden-driven rendering, including border styles, padding, overflow, and content wrapping (2 distribution cases pending) |
 | `list/` tests + goldens | `spec/list_spec.cr`, `spec/list/` | Ported | List and enumerator output |
 | `tree/` tests + goldens | `spec/tree_spec.cr`, `spec/tree_example_spec.cr` | Ported | Tree rendering |
 | `BenchmarkBorderBlend` / `BorderForegroundBlend` | `spec/style_spec.cr` ("border foreground blend") | Ported | Expected output captured from the Go implementation |
 
 ### Golden parity
 
-113 of the 115 shared golden files are byte-identical to the copies under
-`vendor/lipgloss`. `TestTableRowSeparators/with_overflow.golden` is a stale Go
+Table, list, and tree golden specs read the fixtures directly from
+`vendor/lipgloss/*/testdata`, so those assertions track the pin instead of
+drifting. 113 of the 115 locally copied goldens are byte-identical to the
+upstream copies. `TestTableRowSeparators/with_overflow.golden` is a stale Go
 fixture that no upstream test writes, and `TestInnerBordersOnly.golden` is
 normalised for trailing spaces because the repo's pre-commit hook rejects
 whitespace in fixtures. Table golden specs run with an ASCII profile so they

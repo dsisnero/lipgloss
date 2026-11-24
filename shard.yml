@@ -5,8 +5,6 @@ authors:
   - Dominic Sisneros <dsisnero@gmail.com>
 
 dependencies:
-  cellwrap:
-    github: dsisnero/cellwrap
   textseg:
     github: naqvis/uni_text_seg
   uniwidth:

@@ -176,6 +176,18 @@ module Lipgloss
     end
   end
 
+  # Per-edge gradients used by border foreground blending. Mirrors Go's
+  # borderBlend: gradients are sliced from one rotated gradient in draw order.
+  private struct BorderBlend
+    getter top_gradient : Array(Color)
+    getter right_gradient : Array(Color)
+    getter bottom_gradient : Array(Color)
+    getter left_gradient : Array(Color)
+
+    def initialize(@top_gradient, @right_gradient, @bottom_gradient, @left_gradient)
+    end
+  end
+
   # Color represents terminal colors (ANSI, 256-color, or TrueColor)
   struct Color
     enum Type
@@ -3329,53 +3341,190 @@ module Lipgloss
       return str if !has_top && !has_right && !has_bottom && !has_left
 
       lines = str.split('\n')
-      width = lines.max_of? { |line| Text.width(line) } || 0
+      content_width = lines.max_of? { |line| Text.width(line) } || 0
 
       border = @border_style
 
-      # Build border strings with colors
-      top_fg = resolve_color(@border_top_fg_color)
+      # Go fills in a space for missing side glyphs and corners, then limits
+      # corners to a single grapheme so blending indices line up per cell.
+      left_glyph = has_left ? (border.left.empty? ? " " : border.left) : ""
+      right_glyph = has_right ? (border.right.empty? ? " " : border.right) : ""
+
+      top_left = Lipgloss.get_first_rune_as_string(has_left ? (border.top_left.empty? ? " " : border.top_left) : "")
+      top_right = Lipgloss.get_first_rune_as_string(has_right ? (border.top_right.empty? ? " " : border.top_right) : "")
+      bottom_left = Lipgloss.get_first_rune_as_string(has_left ? (border.bottom_left.empty? ? " " : border.bottom_left) : "")
+      bottom_right = Lipgloss.get_first_rune_as_string(has_right ? (border.bottom_right.empty? ? " " : border.bottom_right) : "")
+
+      # The render width includes the side borders, matching Go's applyBorder.
+      width = content_width
+      width += max_glyph_width(left_glyph) if has_left
+      width += max_glyph_width(right_glyph) if has_right
+
       top_bg = resolve_color(@border_top_bg_color)
-      right_fg = resolve_color(@border_right_fg_color)
       right_bg = resolve_color(@border_right_bg_color)
-      bottom_fg = resolve_color(@border_bottom_fg_color)
       bottom_bg = resolve_color(@border_bottom_bg_color)
-      left_fg = resolve_color(@border_left_fg_color)
       left_bg = resolve_color(@border_left_bg_color)
+
+      blend = border_blend(width, lines.size)
+
+      unless blend
+        top_fg = resolve_color(@border_top_fg_color)
+        right_fg = resolve_color(@border_right_fg_color)
+        bottom_fg = resolve_color(@border_bottom_fg_color)
+        left_fg = resolve_color(@border_left_fg_color)
+      end
 
       result = [] of String
 
       # Top border
       if has_top
-        top_border = ""
-        top_border += style_border(border.top_left, top_fg, top_bg) if has_left
-        top_border += style_border(border.top * width, top_fg, top_bg)
-        top_border += style_border(border.top_right, top_fg, top_bg) if has_right
-        result << top_border
+        top_edge = render_horizontal_edge(top_left, border.top, top_right, width)
+        result << if blend
+          style_border_blend(top_edge, blend.top_gradient, top_bg)
+        else
+          style_border(top_edge, top_fg, top_bg)
+        end
       end
 
       # Content with side borders
-      lines.each do |line|
+      left_runes = left_glyph.chars
+      right_runes = right_glyph.chars
+
+      lines.each_with_index do |line, index|
         bordered_line = ""
-        bordered_line += style_border(border.left, left_fg, left_bg) if has_left
+        if has_left
+          glyph = left_runes[index % left_runes.size].to_s
+          bordered_line += if blend
+                             style_border_blend(glyph, [blend.left_gradient[index]], left_bg)
+                           else
+                             style_border(glyph, left_fg, left_bg)
+                           end
+        end
+
         bordered_line += line
         # Pad line to width
-        line_gap = width - Text.width(line)
+        line_gap = content_width - Text.width(line)
         bordered_line += " " * line_gap if line_gap > 0
-        bordered_line += style_border(border.right, right_fg, right_bg) if has_right
+
+        if has_right
+          glyph = right_runes[index % right_runes.size].to_s
+          bordered_line += if blend
+                             style_border_blend(glyph, [blend.right_gradient[index]], right_bg)
+                           else
+                             style_border(glyph, right_fg, right_bg)
+                           end
+        end
         result << bordered_line
       end
 
       # Bottom border
       if has_bottom
-        bottom_border = ""
-        bottom_border += style_border(border.bottom_left, bottom_fg, bottom_bg) if has_left
-        bottom_border += style_border(border.bottom * width, bottom_fg, bottom_bg)
-        bottom_border += style_border(border.bottom_right, bottom_fg, bottom_bg) if has_right
-        result << bottom_border
+        bottom_edge = render_horizontal_edge(bottom_left, border.bottom, bottom_right, width)
+        result << if blend
+          style_border_blend(bottom_edge, blend.bottom_gradient, bottom_bg)
+        else
+          style_border(bottom_edge, bottom_fg, bottom_bg)
+        end
       end
 
       result.join('\n')
+    end
+
+    # Go's maxRuneWidth: widest grapheme, so a multi-rune side still costs one cell.
+    private def max_glyph_width(str : String) : Int32
+      width = 0
+      str.each_grapheme do |grapheme|
+        glyph_width = Text.width(grapheme.to_s)
+        width = glyph_width if glyph_width > width
+      end
+      width
+    end
+
+    # Builds the per-edge gradient used by border foreground blending.
+    private def border_blend(width : Int32, height : Int32) : BorderBlend?
+      colors = resolved_border_blend_colors
+      return nil if colors.empty?
+
+      gradient = Lipgloss.blend1d((height + width + 2) * 2, colors.map { |color| color.as(Color | RGBAColor | Nil) })
+      return nil unless gradient
+
+      offset = @border_foreground_blend_offset
+      if offset != 0 && !gradient.empty?
+        shift = -offset % gradient.size
+        shift += gradient.size if shift < 0
+        gradient = gradient[shift..] + gradient[0, shift] unless shift.zero?
+      end
+
+      top_size = width + 2
+      position = 0
+
+      top = gradient[position, top_size] || [] of Color
+      position += top_size
+      right = gradient[position, height] || [] of Color
+      position += height
+      bottom = gradient[position, top_size] || [] of Color
+      position += top_size
+      left = gradient[position, height] || [] of Color
+
+      # Bottom and left gradients are drawn in reverse order.
+      BorderBlend.new(top, right, bottom.reverse, left.reverse)
+    end
+
+    # Resolves the configured blend stops. Go's noColor is transparent black made
+    # opaque by ensureNotTransparent, so mirror that instead of dropping the stop.
+    private def resolved_border_blend_colors : Array(Color)
+      colors = @border_blend_fg_color
+      return [] of Color unless colors
+
+      colors.compact_map do |color|
+        if color.is_a?(NoColor)
+          Color.new(Color::Type::RGB, {0, 0, 0})
+        else
+          resolve_color(color)
+        end
+      end
+    end
+
+    # Renders the horizontal (top or bottom) portion of a border.
+    private def render_horizontal_edge(left : String, middle : String, right : String, width : Int32) : String
+      middle = " " if middle.empty?
+
+      left_width = Text.width(left)
+      right_width = Text.width(right)
+
+      runes = middle.chars
+      index = 0
+
+      String.build do |io|
+        io << left
+        drawn = 0
+        limit = width - left_width - right_width
+        while drawn < limit && !runes.empty?
+          rune = runes[index]
+          io << rune
+          drawn += Text.width(rune.to_s)
+          index += 1
+          index = 0 if index >= runes.size
+        end
+        io << right
+      end
+    end
+
+    # Applies foreground and background styling to a border, using blending.
+    private def style_border_blend(border : String, fg : Array(Color), bg : Color?) : String
+      String.build do |io|
+        index = 0
+        Ansi.each_grapheme_cluster(border) do |grapheme, _width|
+          codes = [] of Int32
+          color = fg[index]?
+          codes.concat(color.foreground_codes) if color
+          codes.concat(bg.background_codes) if bg
+          io << "\e[#{codes.join(';')}m" unless codes.empty?
+          io << grapheme
+          index += 1
+        end
+        io << "\e[m"
+      end
     end
 
     private def style_border(str : String, fg : Color?, bg : Color?) : String

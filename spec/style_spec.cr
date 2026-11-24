@@ -290,3 +290,61 @@ describe "Lipgloss parity: style rendering" do
     end
   end
 end
+
+describe "Lipgloss parity: border foreground blend" do
+  # Expected strings captured from the Go implementation (vendor/lipgloss @ v2.0.5)
+  # because upstream has BenchmarkBorderBlend but no correctness test.
+  renderer = Lipgloss::StyleRenderer.new
+  renderer.color_profile = Lipgloss::ColorProfile::TrueColor
+  renderer.has_dark_background = true
+
+  blend_style = -> do
+    Lipgloss::Style.new.renderer(renderer)
+      .border(Lipgloss::Border.rounded, true)
+      .border_foreground_blend(
+        Lipgloss::Color.from_hex("#00FA68"),
+        Lipgloss::Color.from_hex("#9900FF"),
+        Lipgloss::Color.from_hex("#ED5353"),
+      )
+  end
+
+  it "renders a per-cell gradient around all four edges" do
+    blend_style.call.render("Hi").should eq(
+      "\e[38;2;0;250;104m╭\e[38;2;103;221;136m─\e[38;2;134;190;163m─\e[38;2;150;158;188m╮\e[m\n" \
+      "\e[38;2;237;83;83m│\e[mHi\e[38;2;153;0;255m│\e[m\n" \
+      "\e[38;2;231;72;112m╰\e[38;2;223;60;140m─\e[38;2;212;48;169m─\e[38;2;198;34;197m╯\e[m"
+    )
+  end
+
+  it "rotates the gradient by a positive offset" do
+    blend_style.call.border_foreground_blend_offset(1).render("Hi").should eq(
+      "\e[38;2;237;83;83m╭\e[38;2;0;250;104m─\e[38;2;103;221;136m─\e[38;2;134;190;163m╮\e[m\n" \
+      "\e[38;2;231;72;112m│\e[mHi\e[38;2;158;84;234m│\e[m\n" \
+      "\e[38;2;223;60;140m╰\e[38;2;212;48;169m─\e[38;2;198;34;197m─\e[38;2;179;19;226m╯\e[m"
+    )
+  end
+
+  it "rotates the gradient by a negative offset" do
+    blend_style.call.border_foreground_blend_offset(-1).render("Hi").should eq(
+      "\e[38;2;103;221;136m╭\e[38;2;134;190;163m─\e[38;2;150;158;188m─\e[38;2;158;124;211m╮\e[m\n" \
+      "\e[38;2;0;250;104m│\e[mHi\e[38;2;153;0;255m│\e[m\n" \
+      "\e[38;2;237;83;83m╰\e[38;2;231;72;112m─\e[38;2;223;60;140m─\e[38;2;212;48;169m╯\e[m"
+    )
+  end
+
+  it "applies the border background alongside the blended foreground" do
+    blend_style.call.border_background(Lipgloss::Color.from_hex("#202020")).render("Hi").should eq(
+      "\e[38;2;0;250;104;48;2;32;32;32m╭\e[38;2;103;221;136;48;2;32;32;32m─\e[38;2;134;190;163;48;2;32;32;32m─\e[38;2;150;158;188;48;2;32;32;32m╮\e[m\n" \
+      "\e[38;2;237;83;83;48;2;32;32;32m│\e[mHi\e[38;2;153;0;255;48;2;32;32;32m│\e[m\n" \
+      "\e[38;2;231;72;112;48;2;32;32;32m╰\e[38;2;223;60;140;48;2;32;32;32m─\e[38;2;212;48;169;48;2;32;32;32m─\e[38;2;198;34;197;48;2;32;32;32m╯\e[m"
+    )
+  end
+
+  it "blends the top and bottom edges when side borders are disabled" do
+    blend_style.call.border(Lipgloss::Border.rounded, true, false, true, false).render("Hi").should eq(
+      "\e[38;2;0;250;104m─\e[38;2;121;205;150m─\e[m\n" \
+      "Hi\n" \
+      "\e[38;2;227;66;126m─\e[38;2;212;48;169m─\e[m"
+    )
+  end
+end

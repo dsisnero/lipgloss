@@ -7,26 +7,24 @@ in `AGENTS.md`.
 
 ## Where we are
 
-- **Current focus:** close the two v2.0.5 gaps the curated ledger exposed —
-  border foreground blend rendering (`borders.go`: `borderBlend`,
-  `Style.borderBlend`, `Style.styleBorderBlend`, `renderHorizontalEdge`) and the
-  generic terminal query loop (`terminal.go`: `queryTerminal`,
-  `queryTerminalFilter`).
+- **Current focus:** the terminal query loop (`terminal.go`: `queryTerminal`,
+  `queryTerminalFilter`) — the last real gap in the ledger.
 - **Next up:**
-  1. Port border foreground blend rendering and add a golden derived from the Go
-     implementation (upstream only has `BenchmarkBorderBlend`, no correctness test).
-  2. Port `queryTerminal`/`queryTerminalFilter`, or record an `intentional_divergence`
-     if the OSC-11-only query is the deliberate surface.
-  3. Re-check `Style.BorderForegroundBlend*` rows (`partial`) once rendering lands.
+  1. Port `queryTerminal`/`queryTerminalFilter`, or record an
+     `intentional_divergence` if the OSC-11-only query is the deliberate surface.
+  2. Revisit `defaultQueryTimeout` (fixed 120 ms per-read timeout vs Go's 2 s
+     deadline) and add a spec for a fragmented OSC 11 response.
+  3. Add a spec for `queryBackgroundColor`'s DA1 terminator (row is `partial`
+     until the parser-based loop exists).
 - **Status by area** (728 curated symbols against `vendor/lipgloss` @ `v2.0.5`):
   - Style core (`style.go`, `set.go`, `get.go`, `unset.go`, `borders.go`,
-    `color.go`): 573 ported, 7 partial (border foreground blend setter/getter/
-    unset wiring), 4 missing (border blend rendering), 27 intentional divergences.
+    `color.go`): 583 ported, 27 intentional divergences (including border
+    foreground blend rendering, ported in Phase 1).
   - Canvas / layer / ranges / runes / whitespace / wrap / writer: ported.
   - List / tree: ported (enumerators, children, renderer, `to_s` for `String()`).
   - Table: ported, including the v2.0.5 in-place resizer and overflow row.
-  - Query: `background_color`/`has_dark_background` ported; terminal query loop
-    missing (above).
+  - Query: `background_color`/`has_dark_background` ported; the generic terminal
+    query loop is the only remaining gap (1 partial + 2 missing rows).
   - Upstream `examples/`: 115 symbols recorded `skipped` — demo programs, not
     ported, and no Crystal examples tree exists.
 - **Scoping notes / gotchas:**
@@ -56,29 +54,35 @@ in `AGENTS.md`.
   - The generated test manifest lists each Go test twice
     (`file::function::TestX` from tree-sitter, `file::test::TestX` from the regex
     pass). It is a generated snapshot: regenerate, do not hand-edit.
-- **Last commit:** `chore(parity): add resumable plan and curated Go ledger`
-  (the parity-scaffolding commit; `git log -1 -- plans/` resolves the hash).
-- **Gates:** `crystal tool format --check src spec` clean; `crystal spec` 161
+- **Last commit:** `feat(style): port border foreground blend rendering`
+  (`git log -1 -- plans/` resolves the hash).
+- **Gates:** `crystal tool format --check src spec` clean; `crystal spec` 166
   examples / 0 failures; `ameba src spec` 47 files / 0 failures; `make inventory`
   clean (728 items tracked, refs validated with `PORT_CRYSTAL_SOURCE=src`).
 
-## Phase 1 — Border foreground blend rendering (v2.0.5 gap)
+## Phase 1 — Border foreground blend rendering (v2.0.5 gap) — done
 
 The public API (`BorderForegroundBlend`, `BorderForegroundBlendOffset` and their
-getters/unsetters) exists and stores its values, but `Style#apply_border` ignores
-them: `border_foreground_blend` has no rendering effect.
+getters/unsetters) stored its values but `Style#apply_border` ignored them; the
+blend had no rendering effect.
 
-- [ ] Port `borderBlend` (per-edge gradient struct): top/right/bottom/left
-      gradients plus the blended backgrounds.
-- [ ] Port `Style#borderBlend` (build gradients from the configured stops and
-      border dimensions).
-- [ ] Port `Style#styleBorderBlend` (apply per-cell foreground/background).
-- [ ] Port `renderHorizontalEdge` (left/middle/right edge assembly).
-- [ ] Extend `apply_border` so configured blends render through those helpers.
-- [ ] Add a golden captured from the Go implementation (no upstream correctness
-      test — only `BenchmarkBorderBlend`), plus a spec for the offset.
-- [ ] Flip the six `BorderForegroundBlend*` ledger rows from `partial` to
-      `ported` and the four `missing` rows to `ported` once verified.
+- [x] Port `borderBlend` (per-edge gradient struct): top/right/bottom/left
+      gradients, `BorderBlend` in `src/style.cr`.
+- [x] Port `Style#borderBlend` (`border_blend`): gradient build from the
+      configured stops and border dimensions, offset rotation, reversed
+      bottom/left gradients.
+- [x] Port `Style#styleBorderBlend` (`style_border_blend`): per-grapheme
+      foreground/background SGR with one reset per edge.
+- [x] Port `renderHorizontalEdge` (`render_horizontal_edge`): left/middle/right
+      assembly cycling the middle rune.
+- [x] Extend `apply_border` to render blends, include side widths in the gradient
+      width, and cycle multi-rune side borders per line.
+- [x] Add specs captured byte-for-byte from the Go implementation
+      (`spec/style_spec.cr`, "border foreground blend"): default gradient,
+      positive/negative offset, blend + border background, top/bottom-only sides.
+      Verified beyond the specs against Go for multi-line widths, offset
+      wrap-around, two stops, hidden borders, and the single-stop override path.
+- [x] Flip the ten `BorderForegroundBlend*` ledger rows to `ported`.
 
 ## Phase 2 — Terminal query loop parity
 

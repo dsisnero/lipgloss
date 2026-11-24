@@ -7,7 +7,7 @@ ansi_windows.go::function::EnableLegacyWindowsANSI	function	ported	src/lipgloss.
 blending.go::function::Blend1D	function	ported	src/lipgloss.cr::method::Lipgloss.blend1d	name match
 blending.go::function::Blend2D	function	ported	src/lipgloss.cr::method::Lipgloss.blend2d	name match
 borders.go::class::Border	class	ported	src/style.cr::class::Border	name match
-borders.go::class::borderBlend	class	missing	-	v2.0.5 border foreground blending: gradient struct/rendering not ported
+borders.go::class::borderBlend	class	ported	src/style.cr::class::BorderBlend	per-edge gradient struct sliced from one rotated gradient
 borders.go::function::ASCIIBorder	function	ported	src/lipgloss.cr::method::Lipgloss.ascii_border	name match
 borders.go::function::BlockBorder	function	ported	src/lipgloss.cr::method::Lipgloss.block_border	name match
 borders.go::function::DoubleBorder	function	ported	src/lipgloss.cr::method::Lipgloss.double_border	name match
@@ -21,15 +21,15 @@ borders.go::function::ThickBorder	function	ported	src/lipgloss.cr::method::Lipgl
 borders.go::function::getBorderEdgeWidth	function	ported	src/style.cr::method::Border.get_border_edge_width	name match
 borders.go::function::getFirstRuneAsString	function	ported	src/lipgloss.cr::method::Lipgloss.get_first_rune_as_string	name match
 borders.go::function::maxRuneWidth	function	ported	src/style.cr::method::Border.max_rune_width	name match
-borders.go::function::renderHorizontalEdge	function	missing	-	v2.0.5 border foreground blending: gradient struct/rendering not ported
+borders.go::function::renderHorizontalEdge	function	ported	src/style.cr::method::Style.render_horizontal_edge	left/middle/right edge assembly cycling the middle rune
 borders.go::method::Border.GetBottomSize	method	ported	src/style.cr::method::Border.get_bottom_size	name match
 borders.go::method::Border.GetLeftSize	method	ported	src/style.cr::method::Border.get_left_size	name match
 borders.go::method::Border.GetRightSize	method	ported	src/style.cr::method::Border.get_right_size	name match
 borders.go::method::Border.GetTopSize	method	ported	src/style.cr::method::Border.get_top_size	name match
 borders.go::method::Style.applyBorder	method	ported	src/style.cr::method::Style.apply_border	name match
-borders.go::method::Style.borderBlend	method	missing	-	v2.0.5 border foreground blending: gradient struct/rendering not ported
+borders.go::method::Style.borderBlend	method	ported	src/style.cr::method::Style.border_blend	gradient build with offset rotation; bottom/left reversed
 borders.go::method::Style.styleBorder	method	ported	src/style.cr::method::Style.style_border	name match
-borders.go::method::Style.styleBorderBlend	method	missing	-	v2.0.5 border foreground blending: gradient struct/rendering not ported
+borders.go::method::Style.styleBorderBlend	method	ported	src/style.cr::method::Style.style_border_blend	per-grapheme foreground/background SGR, single reset per edge
 canvas.go::class::Canvas	class	ported	src/canvas.cr::class::Canvas	name match
 canvas.go::function::NewCanvas	function	ported	src/canvas.cr::method::Lipgloss.new_canvas	name match
 canvas.go::method::Canvas.Bounds	method	ported	src/canvas.cr::method::Canvas.bounds	name match
@@ -211,8 +211,8 @@ get.go::method::Style.GetBorderBottom	method	ported	src/style.cr::method::Style.
 get.go::method::Style.GetBorderBottomBackground	method	ported	src/style.cr::method::Style.get_border_bottom_background	name match
 get.go::method::Style.GetBorderBottomForeground	method	ported	src/style.cr::method::Style.get_border_bottom_foreground	name match
 get.go::method::Style.GetBorderBottomSize	method	ported	src/style.cr::method::Style.get_border_bottom_size	name match
-get.go::method::Style.GetBorderForegroundBlend	method	partial	src/style.cr::method::Style.get_border_foreground_blend	returns the stored gradient; rendering side is unported
-get.go::method::Style.GetBorderForegroundBlendOffset	method	partial	src/style.cr::method::Style.get_border_foreground_blend_offset	returns the stored offset; rendering side is unported
+get.go::method::Style.GetBorderForegroundBlend	method	ported	src/style.cr::method::Style.get_border_foreground_blend	-
+get.go::method::Style.GetBorderForegroundBlendOffset	method	ported	src/style.cr::method::Style.get_border_foreground_blend_offset	-
 get.go::method::Style.GetBorderLeft	method	ported	src/style.cr::method::Style.get_border_left	name match
 get.go::method::Style.GetBorderLeftBackground	method	ported	src/style.cr::method::Style.get_border_left_background	name match
 get.go::method::Style.GetBorderLeftForeground	method	ported	src/style.cr::method::Style.get_border_left_foreground	name match
@@ -376,8 +376,8 @@ set.go::method::Style.BorderBottom	method	ported	src/style.cr::method::Style.bor
 set.go::method::Style.BorderBottomBackground	method	ported	src/style.cr::method::Style.border_bottom_background	name match
 set.go::method::Style.BorderBottomForeground	method	ported	src/style.cr::method::Style.border_bottom_foreground	name match
 set.go::method::Style.BorderForeground	method	ported	src/style.cr::method::Style.border_foreground	name match
-set.go::method::Style.BorderForegroundBlend	method	partial	src/style.cr::method::Style.border_foreground_blend	setter stores the gradient, but apply_border does not render it (borderBlend missing)
-set.go::method::Style.BorderForegroundBlendOffset	method	partial	src/style.cr::method::Style.border_foreground_blend_offset	offset stored, unused while border blending is unported
+set.go::method::Style.BorderForegroundBlend	method	ported	src/style.cr::method::Style.border_foreground_blend	stores the stops; rendered per-edge by Style#border_blend
+set.go::method::Style.BorderForegroundBlendOffset	method	ported	src/style.cr::method::Style.border_foreground_blend_offset	offsets rotate the gradient; rendered by Style#border_blend
 set.go::method::Style.BorderLeft	method	ported	src/style.cr::method::Style.border_left	name match
 set.go::method::Style.BorderLeftBackground	method	ported	src/style.cr::method::Style.border_left_background	name match
 set.go::method::Style.BorderLeftForeground	method	ported	src/style.cr::method::Style.border_left_foreground	name match
@@ -662,8 +662,8 @@ unset.go::method::Style.UnsetBorderBottom	method	ported	src/style.cr::method::St
 unset.go::method::Style.UnsetBorderBottomBackground	method	ported	src/style.cr::method::Style.unset_border_bottom_background	name match
 unset.go::method::Style.UnsetBorderBottomForeground	method	ported	src/style.cr::method::Style.unset_border_bottom_foreground	name match
 unset.go::method::Style.UnsetBorderForeground	method	ported	src/style.cr::method::Style.unset_border_foreground	name match
-unset.go::method::Style.UnsetBorderForegroundBlend	method	partial	src/style.cr::method::Style.unset_border_foreground_blend	clears the stored gradient; rendering side is unported
-unset.go::method::Style.UnsetBorderForegroundBlendOffset	method	partial	src/style.cr::method::Style.unset_border_foreground_blend_offset	clears the stored offset; rendering side is unported
+unset.go::method::Style.UnsetBorderForegroundBlend	method	ported	src/style.cr::method::Style.unset_border_foreground_blend	-
+unset.go::method::Style.UnsetBorderForegroundBlendOffset	method	ported	src/style.cr::method::Style.unset_border_foreground_blend_offset	-
 unset.go::method::Style.UnsetBorderLeft	method	ported	src/style.cr::method::Style.unset_border_left	name match
 unset.go::method::Style.UnsetBorderLeftBackground	method	ported	src/style.cr::method::Style.unset_border_left_background	name match
 unset.go::method::Style.UnsetBorderLeftForeground	method	ported	src/style.cr::method::Style.unset_border_left_foreground	name match

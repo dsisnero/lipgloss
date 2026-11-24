@@ -24,7 +24,7 @@ upstream_submodule_path: "vendor/lipgloss"
 | `plans/inventory/go_test_parity.tsv` | Generated test manifest (refresh on a pin bump) |
 
 The ledger is the authority for parity status; this document only summarizes
-module-level mapping. Ledger statuses: 573 `ported`, 7 `partial`, 6 `missing`,
+module-level mapping. Ledger statuses: 583 `ported`, 1 `partial`, 2 `missing`,
 27 `intentional_divergence`, 115 `skipped` (upstream `examples/`).
 
 ## Parity Scope
@@ -32,7 +32,7 @@ module-level mapping. Ledger statuses: 573 `ported`, 7 `partial`, 6 `missing`,
 | Upstream Module/Path | Crystal Target | Status | Notes |
 |----------------------|----------------|--------|-------|
 | `style.go`, `set.go`, `get.go`, `unset.go` | `src/style.cr` | Ported | `Style` with `Props` bitmask, fluent setters, typed getters |
-| `borders.go` | `src/style.cr`, `src/lipgloss.cr` | Partial | Border rendering ported; foreground **blend** rendering missing |
+| `borders.go` | `src/style.cr`, `src/lipgloss.cr` | Ported | Border rendering incl. per-edge foreground blend gradients |
 | `color.go`, `compat/color.go` | `src/style.cr`, `src/lipgloss.cr`, `src/compat/` | Ported | Color types and blending helpers; no `image/color` RGBA |
 | `align.go`, `size.go`, `position.go`, `whitespace.go` | `src/style.cr`, `src/lipgloss.cr` | Ported | Alignment, sizing, placement, whitespace |
 | `renderer.go` | `src/renderer.cr` | Ported | Terminal rendering and output |
@@ -72,7 +72,7 @@ module-level mapping. Ledger statuses: 573 `ported`, 7 `partial`, 6 `missing`,
 | `table/` tests + goldens | `spec/table_spec.cr`, `spec/table/` | Ported | Golden-driven table rendering |
 | `list/` tests + goldens | `spec/list_spec.cr`, `spec/list/` | Ported | List and enumerator output |
 | `tree/` tests + goldens | `spec/tree_spec.cr`, `spec/tree_example_spec.cr` | Ported | Tree rendering |
-| `BenchmarkBorderBlend` | — | Missing | No upstream correctness test; port needs its own golden |
+| `BenchmarkBorderBlend` / `BorderForegroundBlend` | `spec/style_spec.cr` ("border foreground blend") | Ported | Expected output captured from the Go implementation |
 
 ## v2.0.5 Changes Ported
 
@@ -84,7 +84,7 @@ module-level mapping. Ledger statuses: 573 `ported`, 7 `partial`, 6 `missing`,
 | `table/resizing.go`: 3-return visibleRowIndexes, in-place row heights | `src/style_table.cr` — algorithm rewritten | Ported |
 | `table/table.go`: overflowHeight, constructRow(isOverflow) | `src/style_table.cr` — overflow row rendering | Ported |
 | `terminal.go`: ANSI partial-sequence accumulation | No-op — Crystal reads byte-by-byte (inherently safe) | No change needed |
-| `borders.go`: `borderBlend`, `styleBorderBlend`, `renderHorizontalEdge` | — | **Missing** — API stored, rendering not ported (see `plans/parity.md` Phase 1) |
+| `borders.go`: `borderBlend`, `styleBorderBlend`, `renderHorizontalEdge` | `src/style.cr` — `BorderBlend`, `Style#border_blend`, `Style#style_border_blend`, `Style#render_horizontal_edge` | Ported |
 | `terminal.go`: `queryTerminal`, `queryTerminalFilter` | — | **Missing** — only the OSC 11 query is ported (Phase 2) |
 
 ## Known Deviations

@@ -9,7 +9,9 @@ package lipgloss_test
 import (
 	"bufio"
 	"encoding/json"
+	"image/color"
 	"os"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -40,6 +42,24 @@ func fuzzPosition(name string) lipgloss.Position {
 		return lipgloss.Bottom
 	}
 	panic("unknown position " + name)
+}
+
+func fuzzUnderline(name string) lipgloss.Underline {
+	switch name {
+	case "none":
+		return lipgloss.UnderlineNone
+	case "single":
+		return lipgloss.UnderlineSingle
+	case "double":
+		return lipgloss.UnderlineDouble
+	case "curly":
+		return lipgloss.UnderlineCurly
+	case "dotted":
+		return lipgloss.UnderlineDotted
+	case "dashed":
+		return lipgloss.UnderlineDashed
+	}
+	panic("unknown underline style " + name)
 }
 
 func fuzzBorder(name string) lipgloss.Border {
@@ -99,6 +119,17 @@ func fuzzStyle(ops []string) lipgloss.Style {
 			s = s.BorderForeground(lipgloss.Color(value))
 		case "bbg":
 			s = s.BorderBackground(lipgloss.Color(value))
+		case "blend":
+			parts := strings.Split(value, ",")
+			blend := make([]color.Color, 0, len(parts))
+			for _, p := range parts {
+				blend = append(blend, lipgloss.Color(p))
+			}
+			s = s.BorderForegroundBlend(blend...)
+		case "blendoff":
+			s = s.BorderForegroundBlendOffset(atoi(value))
+		case "ustyle":
+			s = s.UnderlineStyle(fuzzUnderline(value))
 		case "pad":
 			parts := strings.Split(value, ",")
 			if len(parts) == 1 {
@@ -154,9 +185,9 @@ func fuzzStyle(ops []string) lipgloss.Style {
 }
 
 func atoi(s string) int {
-	n := 0
-	for _, r := range s {
-		n = n*10 + int(r-'0')
+	n, err := strconv.Atoi(s)
+	if err != nil {
+		panic("bad integer " + s)
 	}
 	return n
 }

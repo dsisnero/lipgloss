@@ -29,7 +29,19 @@ module FuzzRunner
       when "pchar"            then s = s.padding_char(value[0])
       when "mchar"            then s = s.margin_char(value[0])
       when "bbg"              then s = s.border_background(Lipgloss.color(value))
-      when "link"             then s = s.hyperlink(value)
+      when "blend"
+        # A runtime array cannot be splatted into the typed varargs overload, so
+        # dispatch on the (generator-capped) arity.
+        blend_colors = value.split(',').map { |c| Lipgloss.color(c) }
+        s = case blend_colors.size
+            when 1 then s.border_foreground_blend(blend_colors[0])
+            when 2 then s.border_foreground_blend(blend_colors[0], blend_colors[1])
+            when 3 then s.border_foreground_blend(blend_colors[0], blend_colors[1], blend_colors[2])
+            else        raise "blend arity must be 1..3, got #{blend_colors.size}"
+            end
+      when "blendoff" then s = s.border_foreground_blend_offset(value.to_i32)
+      when "ustyle"   then s = s.underline_style(underline_style(value))
+      when "link"     then s = s.hyperlink(value)
       when "bd"
         side = case value
                when "top"    then Lipgloss::Position::Top
@@ -70,6 +82,18 @@ module FuzzRunner
     when "middle" then Lipgloss::Position::Center
     when "bottom" then Lipgloss::Position::Bottom
     else               raise "unknown position #{name}"
+    end
+  end
+
+  def underline_style(name : String) : Lipgloss::UnderlineStyle
+    case name
+    when "none"   then Lipgloss::UnderlineNone
+    when "single" then Lipgloss::UnderlineSingle
+    when "double" then Lipgloss::UnderlineDouble
+    when "curly"  then Lipgloss::UnderlineCurly
+    when "dotted" then Lipgloss::UnderlineDotted
+    when "dashed" then Lipgloss::UnderlineDashed
+    else               raise "unknown underline style #{name}"
     end
   end
 

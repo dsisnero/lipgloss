@@ -41,7 +41,7 @@ in `AGENTS.md`.
   `list_spec.cr` / `tree_spec.cr` against Go's fixtures. Every expectation in
   the parity specs was captured from the Go implementation. On top of that,
   `tools/parity_fuzz/run.sh` renders random styles with both implementations
-  (Phase 16): 9,300 cases across six seeds after the fixes, zero differences.
+  (Phases 16 and 17): 400,000+ cases across eleven seeds, zero differences.
 - **Scoping notes / gotchas:**
   - Upstream pin: `vendor/lipgloss` submodule @ `v2.0.5` (`5bd778d`); Go module
     path is `charm.land/lipgloss/v2`.
@@ -60,10 +60,10 @@ in `AGENTS.md`.
   - The generated test manifest lists each Go test twice
     (`file::function::TestX` from tree-sitter, `file::test::TestX` from the regex
     pass). It is a generated snapshot: regenerate, do not hand-edit.
-- **Last commit:** `fix(style): match go's whitespace fill, hyperlink scope,
-  inline borders and grapheme widths` (`git log -1 -- plans/` resolves the hash).
+- **Last commit:** `fix(blend): match go-colorful's CIELAB math and ansiHex
+  palette` (`git log -1 -- plans/` resolves the hash).
 - **Gates (all clean):** `crystal tool format --check src spec`;
-  `ameba src spec` (54 files); `crystal spec` (204 examples, 0 failures);
+  `ameba src spec` (55 files); `crystal spec` (208 examples, 0 failures);
   `make inventory` (728 items, symbol-validated refs);
   `crystal build --no-codegen src/lipgloss.cr`; upstream `go test ./...` green
   for root/table/list/tree at the pin; `tools/parity_fuzz/run.sh` clean on
@@ -325,6 +325,49 @@ implementations and compares bytes (`tools/parity_fuzz/`).
 - [ ] Standing rule: run `tools/parity_fuzz/run.sh` on a couple of fresh seeds
       after any change to `Style#render`, `Text.width`, `Text.truncate` or on a
       pin bump.
+
+## Phase 17 — Large sweep, border blend parity — done
+
+The large sweep scaled Phase 16 up and widened the op vocabulary to the two
+render features the generator had never touched: border foreground blends and
+underline styles.
+
+- [x] `gen.cr` gained `blend:` (1-3 stops), `blendoff:` and `ustyle:` ops, so
+      every sweep now covers `BorderForegroundBlend` and `UnderlineStyle`.
+- [x] Ran 25,000 cases each on seeds 101-107 plus the earlier seeds: 400,000+
+      cases total, zero differences after the fixes below.
+- [x] The blends found three real drifts, all in the Phase 1 feature:
+      1. The CIELAB conversion used the classic rounded sRGB matrices
+      (`0.4124564`...) while the pinned stack uses go-colorful's
+      high-precision ones (`0.41239079926595948`...), and Crystal kept L*a*b*
+      in 0..100 where go-colorful uses 0..1. Both shifted individual gradient
+      steps by 1/255. `rgb_to_lab`/`lab_to_rgb` now mirror go-colorful v1.4.0
+      including `lab_f`/`lab_finv`.
+      2. Named colours resolved through the xterm palette (`Color("1")` =
+      #cd0000); Go resolves them through x/ansi's `ansiHex`, the VGA palette
+      (#800000). `Color#to_rgb` and `ansi256_index_to_rgb` now use an
+      `ANSI_HEX_PALETTE` table copied from `ansiHex`.
+      3. x/ansi writes a 16-bit channel with `v > 0xff ? v >> 8 : v`, so a nearly
+      black channel is emitted as its raw 16-bit value (`38;2;210;1;3`).
+      `float_channel_to_u8` mirrors that, which is what makes the darkest
+      blend cells match byte for byte.
+- [x] Found while splitting the palettes: the render-time profile
+      (`StyleRenderer#color_profile`) had its own nearest-neighbour quantiser
+      that disagreed with the shard's faithful `Profile#convert` on 519 of 1458
+      grid colours. It now delegates to the shard, so both Crystal entry points
+      give Go's colours; the approximate `rgb_to_ansi16_index` /
+      `rgb_to_ansi256_index` helpers and their palette are gone.
+- [x] Verified the profile path against Go directly: a 729-colour RGB grid
+      through the `colorprofile` writer matches Go's writer at the ANSI and
+      ANSI256 profiles (1458/1458), and the render-time path now matches the
+      shard (1458/1458).
+- [x] Regression specs: `spec/blend_parity_spec.cr` (gradient + VGA palette +
+      underline style) and a render-time downsampling block in
+      `spec/color_spec.cr`, all expectations dumped from Go.
+- [ ] Standing rule from Phase 16 still applies, and now covers blends: run
+      `tools/parity_fuzz/run.sh` after touching `Style#apply_border`,
+      `Style#render`, `Text.width`, `Text.truncate`, the colour conversions or on
+      a pin bump.
 
 ## Phase 3 — Shard patches (never edit `lib/` without this workflow)
 

@@ -1,14 +1,16 @@
 # parity_fuzz
 
 Differential fuzz sweep for the Go → Crystal port. Random styles (attributes,
-colour kinds, borders and sides, padding/margins, width/height, alignment,
-tabs, transforms, hyperlinks, inline mode, whitespace colouring) and random
-wrap inputs are rendered by the pinned Go implementation and by the Crystal
-port, then compared byte for byte.
+colour kinds, borders and sides, border foreground blends and their offset,
+underline styles, padding/margins, width/height, max sizes, alignment, tabs,
+transforms, hyperlinks, inline mode, whitespace colouring) and random wrap
+inputs are rendered by the pinned Go implementation and by the Crystal port,
+then compared byte for byte.
 
-The sweep in `plans/parity.md` (Phase 16) found seven drift bugs that the
+The sweeps in `plans/parity.md` (Phases 16 and 17) found ten drift bugs that the
 hand-picked corpora missed, so run it whenever the upstream pin moves and after
-touching `Style#render`, measuring or truncation.
+touching `Style#render`, `Style#apply_border`, measuring, truncation or the
+colour conversions.
 
 ## Running
 

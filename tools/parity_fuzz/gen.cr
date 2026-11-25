@@ -49,6 +49,7 @@ style_ops = [
   "underline_spaces", "strike_spaces", "inline", "upper", "lower", "nocolorws",
 ]
 borders = %w[normal rounded double thick hidden]
+underline_styles = %w[none single double curly dotted dashed]
 fills = ["*", "·", ".", "-", "0"]
 
 cases = [] of FuzzCase
@@ -56,8 +57,10 @@ cases = [] of FuzzCase
 build_ops = -> do
   ops = [] of String
   rng.rand(0..8).times do
-    case rng.rand(0..19)
-    when 0 then ops << style_ops.sample(rng)
+    case rng.rand(0..21)
+    when 0
+      ops << style_ops.sample(rng)
+      ops << "ustyle:#{underline_styles.sample(rng)}" if rng.rand(4) == 0
     when 1 then ops << "fg:#{colors.sample(rng)}"
     when 2 then ops << "bg:#{colors.sample(rng)}"
     when 3 then ops << "ul:#{colors.sample(rng)}"
@@ -79,6 +82,8 @@ build_ops = -> do
     when 17 then ops << "bd:#{%w[top right bottom left].sample(rng)}"
     when 18 then ops << "link:https://example.com/#{rng.rand(0..9)}"
     when 19 then ops << "bbg:#{colors.sample(rng)}"
+    when 20 then ops << "blend:#{Array.new(rng.rand(1..3)) { colors.sample(rng) }.join(',')}"
+    when 21 then ops << "blendoff:#{rng.rand(-3..3)}"
     end
   end
   ops
@@ -102,6 +107,9 @@ end
   ops << "bbg:#{colors.sample(rng)}" if rng.rand(4) == 0
   ops << "tab:#{rng.rand(1..4)}" if rng.rand(3) == 0
   ops << "h:#{rng.rand(1..4)}" if rng.rand(4) == 0
+  ops << "blend:#{Array.new(rng.rand(1..3)) { colors.sample(rng) }.join(',')}" if rng.rand(4) == 0
+  ops << "blendoff:#{rng.rand(-3..3)}" if rng.rand(6) == 0
+  ops << "ustyle:#{underline_styles.sample(rng)}" if rng.rand(6) == 0
   cases << {id: "b#{i}", kind: "render", text: texts.sample(rng), ops: ops, width: 0}
 end
 

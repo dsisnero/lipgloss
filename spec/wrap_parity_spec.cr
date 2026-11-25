@@ -66,22 +66,20 @@ describe "Lipgloss parity: word wrapping" do
   end
 
   # Malformed SGR with mixed separators (`;` opening a colon list, or a colon
-  # inside a semicolon list). Go's ansiparser and the upstream `ansi` shard both
-  # misread these, in different ways, so they are deliberate divergences rather
-  # than parity cases. Crystal's expectations below are locked so a shard bump
-  # that changes them shows up here; Go's output is in the comments.
+  # inside a semicolon list). Both implementations now read these the same way:
+  # the pen comes from the parser's parameters, `ReadStyleColor` rejects the
+  # ambiguous colour group, and the remaining numbers are read as attributes.
+  # Before ultraviolet 1.1.10 Crystal re-split the parameter string and drifted
+  # (`38;2::10:20:30` was faint instead of black); see plans/parity.md Phase 18.
   mixed_sgr_cases = [
-    # Go:   "\e[38;2::10:20:30mX\e[m\n\e[30mY"    (black foreground)
-    {"\e[38;2::10:20:30mX\nY", "\e[38;2::10:20:30mX\e[m\n\e[2mY"},
-    # Go:   "\e[38;2;10:20:30mX\e[m\n\e[2;30mY"   (faint + black)
-    {"\e[38;2;10:20:30mX\nY", "\e[38;2;10:20:30mX\e[m\n\e[2mY"},
-    # Go:   "\e[1;31:4mX\e[m\n\e[1;4;31mY"        (keeps the underline)
-    {"\e[1;31:4mX\nY", "\e[1;31:4mX\e[m\n\e[1;31mY"},
-    # Go:   "\e[38;5::196mX\nY"                   (drops the pen entirely)
-    {"\e[38;5::196mX\nY", "\e[38;5::196mX\e[m\n\e[5mY"},
+    {"\e[38;2::10:20:30mX\nY", "\e[38;2::10:20:30mX\e[m\n\e[30mY"},
+    {"\e[38;2;10:20:30mX\nY", "\e[38;2;10:20:30mX\e[m\n\e[2;30mY"},
+    {"\e[1;31:4mX\nY", "\e[1;31:4mX\e[m\n\e[1;4;31mY"},
+    {"\e[38;5::196mX\nY", "\e[38;5::196mX\nY"},
+    {"\e[38:2:10:20:30mX\nY", "\e[38:2:10:20:30mX\e[m\n\e[38;2;10;20;30mY"},
   ]
 
-  it "locks crystal's reading of malformed mixed-separator sgr" do
+  it "matches go on mixed-separator sgr" do
     mixed_sgr_cases.each do |(text, expected)|
       Lipgloss.wrap(text, 40).should eq(expected), "input #{text.inspect}"
     end

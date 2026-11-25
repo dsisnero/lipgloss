@@ -51,17 +51,20 @@ in `AGENTS.md`.
   - `examples/**` scope exclusion is not honored by discovery on this tree, so
     those rows stay in the ledger as `skipped` instead of being filtered.
   - No file under `lib/` is tracked. Installed shards today: ultraviolet
-    `v1.1.7` (`0266370`, byte-identical to upstream `main`, keeps colour kinds)
-    and colorprofile `v0.1.1`. Any future shard fix must go through the
-    shard-patch workflow (disposable clone in `temp/`, failing spec first, fork
-    branch, PR) — never a hand edit under `lib/`, which is git-ignored.
+    `v1.1.10` (`fc2fac7`, carries the Phase 18 SGR pen fix), ansi
+    `4b19c7b` (upstream `main`), and colorprofile `v0.1.1`. Any future shard fix
+    must go through the shard-patch workflow (disposable clone in `temp/`,
+    failing spec first, PR, tag) — never a hand edit under `lib/`, which is
+    git-ignored. When ultraviolet is bumped, refresh its own dependency set too
+    (`shards update ultraviolet ansi`): `shards update <name>` only re-resolves
+    the names you give it, which is how a stale `ansi` lock can survive a bump.
   - Go `*Key` prop constants are realized as the `Style::Props` flag enum, so
     those rows carry file refs rather than symbol refs.
   - The generated test manifest lists each Go test twice
     (`file::function::TestX` from tree-sitter, `file::test::TestX` from the regex
     pass). It is a generated snapshot: regenerate, do not hand-edit.
-- **Last commit:** `fix(blend): match go-colorful's CIELAB math and ansiHex
-  palette` (`git log -1 -- plans/` resolves the hash).
+- **Last commit:** `fix(wrap): read the SGR pen from parser params`
+  (`git log -1 -- plans/` resolves the hash).
 - **Gates (all clean):** `crystal tool format --check src spec`;
   `ameba src spec` (55 files); `crystal spec` (208 examples, 0 failures);
   `make inventory` (728 items, symbol-validated refs);
@@ -244,33 +247,20 @@ Go's remaining table goldens are now asserted directly from
       (27 + 10), profiles (116), layout/place (45 + 4), canvas/layers (12), and
       every table/list/tree golden.
 
-## Phase 15 — Malformed mixed-separator SGR — decided
+## Phase 15 — Malformed mixed-separator SGR — resolved by Phase 18
 
-The corpus left one hole open: SGR sequences that mix `;` and `:` separators.
-Both sides misparse them, so exact parity is not achievable without reproducing
-Go's specific parser bug in the `ansi` shard.
+Phase 15 originally recorded these forms as a deliberate divergence: both sides
+misread SGR that mixes `;` and `:`, so exact parity looked unreachable. Phase 18
+showed the misread was a port bug in ultraviolet, not a Go bug to copy, and fixed
+it. All five forms below are now parity cases in `spec/wrap_parity_spec.cr`.
 
-- [x] Probed both implementations at v2.0.5 (Go `lipgloss.Wrap` vs
-      `Lipgloss.wrap`, width 40):
-
-      | input                       | Go pen        | Crystal pen    |
-      |-----------------------------|---------------|----------------|
-      | `38;2::10:20:30`            | `30`          | `2`            |
-      | `38;2;10:20:30`             | `2;30`        | `2`            |
-      | `1;31:4`                    | `1;4;31`      | `1;31`         |
-      | `38;5::196`                 | (pen dropped) | `5`            |
-      | `38:2:10:20:30` (ITU-T)     | `38;2;10;20;30` | `38;2;10;20;30` |
-
-- [x] Decision: the pure colon form is valid ITU-T T.416 and already matches, so
-      it joined the parity corpus. The malformed mixed forms stay a deliberate
-      divergence — no `ansi` shard patch, since the fix would be to copy a bug.
-
-- [x] `spec/wrap_parity_spec.cr` now locks Crystal's reading of all four
-      malformed forms with Go's output in comments, so a shard bump that changes
-      the parser surfaces immediately instead of silently drifting.
-
-- [ ] Standing note: revisit if `ansi` ever adopts Go's tokenisation (watch its
-      SGR parser on pin bumps).
+| input                       | Go pen          | Crystal pen (before) | Crystal pen (now) |
+|-----------------------------|-----------------|----------------------|-------------------|
+| `38;2::10:20:30`            | `30`            | `2`                  | `30`              |
+| `38;2;10:20:30`             | `2;30`          | `2`                  | `2;30`            |
+| `1;31:4`                    | `1;4;31`        | `1;31`               | `1;4;31`          |
+| `38;5::196`                 | (pen dropped)   | `5`                  | (pen dropped)     |
+| `38:2:10:20:30` (ITU-T)     | `38;2;10;20;30` | `38;2;10;20;30`      | `38;2;10;20;30`   |
 
 ## Phase 16 — Differential fuzz sweep — done
 
@@ -371,6 +361,38 @@ underline styles.
       `Style#render`, `Text.width`, `Text.truncate`, the colour conversions or on
       a pin bump.
 
+## Phase 18 — SGR pen reading (ultraviolet 1.1.10) — done
+
+Phase 15 left mixed-separator SGR as a divergence on the assumption that Go's
+parser was at fault. It was not: Go reads the pen from the parser's parameters,
+and the Crystal port re-split a parameter string, which loses the structure the
+reader depends on.
+
+- [x] Root cause: Go's `WrapWriter` calls `uv.ReadStyle(params, &pen)` with
+      `ansi.Params`, where every parameter carries a `HasMore` flag for
+      sub-parameters and an empty parameter is a real entry. ultraviolet's port
+      took a `String` and re-split it on `;` then `:`, so
+      `ansi.ReadStyleColor` never saw the ambiguous group and the remaining
+      numbers landed on different attributes.
+- [x] Verified `ansi` itself was already correct — its parser produces exactly
+      Go's parameters for all five forms (`[0:38 more=false] [1:2 more=true]
+      [2:0 more=true] …`), and `read_style_color` is a faithful port. The fix
+      belongs one layer up, in ultraviolet; no `ansi` change was needed.
+- [x] Upstream fix: `dsisnero/ultraviolet` PR #5, released as **v1.1.10**
+      (`fc2fac7`). `read_style(params : Ansi::Params, pen)` is now a direct port
+      of Go's `ReadStyle` (same attribute table, same `HasMore` rule for
+      underline styles, `Ansi.read_style_color` for the 38/48/58 groups); the
+      string overload tokenises through the parser and delegates. New
+      `spec/read_style_parity_spec.cr` pins Go's pen field for field; 479 specs
+      green in the shard.
+- [x] lipgloss bumped to ultraviolet **1.1.10** and `WrapWriter`
+      (`src/wrap.cr`) now passes the parser's params straight through; the lossy
+      `params_to_style_string` helper is gone.
+- [x] `spec/wrap_parity_spec.cr`: the four "locked divergence" cases became
+      ordinary parity cases and the ITU-T colon form joined them.
+- [x] Gates after the bump: format, ameba, 208 examples, `make inventory`,
+      `crystal build --no-codegen`, and a 6,000-case fuzz sweep — all clean.
+
 ## Phase 3 — Shard patches (never edit `lib/` without this workflow)
 
 - [x] Ultraviolet StyledString fixes: landed upstream as
@@ -422,7 +444,5 @@ Only language-level differences remain; anything expressible either way is porte
   `RenderStyle`; `isBorderStyleSetWithoutSides` ->
   `border_style_set_without_sides?`; `whichSidesBool` ->
   `which_sides_bool`; `LayerHit` accessors are struct getters.
-- Parser input, not API: malformed SGR that mixes `;` and `:` separators is
-  misread differently by Go's ansiparser and the `ansi` shard. Crystal's reading
-  is locked in `spec/wrap_parity_spec.cr` (Phase 15); reproducing Go's bug would
-  mean patching `ansi` to discard valid colour parameters.
+- None in parsing any more: mixed-separator SGR used to be a divergence and is
+  now a parity case (Phase 18, ultraviolet 1.1.10).

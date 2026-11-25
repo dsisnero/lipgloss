@@ -1105,12 +1105,12 @@ module Lipgloss
     end
 
     # Colors
-    def foreground(c : Color | AdaptiveColor | CompleteColor | CompleteAdaptiveColor | NoColor) : Style
+    def foreground(c : StyleColor) : Style
       # Create a copy with modified foreground color
       result = Style.new
       result.copy_from(
         @props | Props::Foreground, @value, @attrs,
-        c, @bg_color, # Modified fg_color
+        normalize_color(c), @bg_color, # Modified fg_color
         @width, @height, @max_width, @max_height,
         @align_horizontal, @align_vertical,
         @padding_top, @padding_right, @padding_bottom, @padding_left,
@@ -1141,12 +1141,12 @@ module Lipgloss
       foreground(hex)
     end
 
-    def background(c : Color | AdaptiveColor | CompleteColor | CompleteAdaptiveColor | NoColor) : Style
+    def background(c : StyleColor) : Style
       # Create a copy with modified background color
       result = Style.new
       result.copy_from(
         @props | Props::Background, @value, @attrs,
-        @fg_color, c, # Modified bg_color
+        @fg_color, normalize_color(c), # Modified bg_color
         @width, @height, @max_width, @max_height,
         @align_horizontal, @align_vertical,
         @padding_top, @padding_right, @padding_bottom, @padding_left,
@@ -1300,8 +1300,8 @@ module Lipgloss
       with_attrs(margin_left: Math.max(0, i), props: @props | Props::MarginLeft)
     end
 
-    def margin_background(c : Color | AdaptiveColor | CompleteColor | CompleteAdaptiveColor | NoColor) : Style
-      with_attrs(margin_bg_color: c, props: @props | Props::MarginBackground)
+    def margin_background(c : StyleColor) : Style
+      with_attrs(margin_bg_color: normalize_color(c), props: @props | Props::MarginBackground)
     end
 
     # Border
@@ -1381,9 +1381,9 @@ module Lipgloss
       set_bool(Props::BorderLeft, v)
     end
 
-    def border_foreground(*colors : Color | AdaptiveColor | CompleteColor | CompleteAdaptiveColor | NoColor) : Style
+    def border_foreground(*colors : StyleColor) : Style
       return self if colors.empty?
-      top, right, bottom, left, ok = which_sides_color(*colors)
+      top, right, bottom, left, ok = which_sides_color(*colors.map { |color| normalize_color(color) })
       return self unless ok
       with_attrs(
         border_top_fg_color: top,
@@ -1395,23 +1395,23 @@ module Lipgloss
       )
     end
 
-    def border_top_foreground(c : Color | AdaptiveColor | CompleteColor | CompleteAdaptiveColor | NoColor) : Style
-      with_attrs(border_top_fg_color: c, props: @props | Props::BorderTopForeground)
+    def border_top_foreground(c : StyleColor) : Style
+      with_attrs(border_top_fg_color: normalize_color(c), props: @props | Props::BorderTopForeground)
     end
 
-    def border_right_foreground(c : Color | AdaptiveColor | CompleteColor | CompleteAdaptiveColor | NoColor) : Style
-      with_attrs(border_right_fg_color: c, props: @props | Props::BorderRightForeground)
+    def border_right_foreground(c : StyleColor) : Style
+      with_attrs(border_right_fg_color: normalize_color(c), props: @props | Props::BorderRightForeground)
     end
 
-    def border_bottom_foreground(c : Color | AdaptiveColor | CompleteAdaptiveColor | CompleteColor | NoColor) : Style
-      with_attrs(border_bottom_fg_color: c, props: @props | Props::BorderBottomForeground)
+    def border_bottom_foreground(c : StyleColor) : Style
+      with_attrs(border_bottom_fg_color: normalize_color(c), props: @props | Props::BorderBottomForeground)
     end
 
-    def border_left_foreground(c : Color | AdaptiveColor | CompleteAdaptiveColor | CompleteColor | NoColor) : Style
-      with_attrs(border_left_fg_color: c, props: @props | Props::BorderLeftForeground)
+    def border_left_foreground(c : StyleColor) : Style
+      with_attrs(border_left_fg_color: normalize_color(c), props: @props | Props::BorderLeftForeground)
     end
 
-    def border_foreground_blend(*colors : Color | AdaptiveColor | CompleteColor | CompleteAdaptiveColor | NoColor) : Style
+    def border_foreground_blend(*colors : StyleColor) : Style
       # Convert to array first to work around compile-time bounds check issues
       arr = colors.to_a
       case arr.size
@@ -1421,7 +1421,8 @@ module Lipgloss
         border_foreground(arr[0])
       else
         # The array needs to have the full union type for the instance variable
-        blend_array = arr.map { |color| color.as(Color | AdaptiveColor | CompleteColor | CompleteAdaptiveColor | NoColor) }
+        blend_array = Array(Color | AdaptiveColor | CompleteColor | CompleteAdaptiveColor | NoColor).new
+        arr.each { |color| blend_array << normalize_color(color) }
         with_attrs(border_blend_fg_color: blend_array, props: @props | Props::BorderForegroundBlend)
       end
     end
@@ -1438,9 +1439,9 @@ module Lipgloss
       @border_foreground_blend_offset
     end
 
-    def border_background(*colors : Color | AdaptiveColor | CompleteColor | CompleteAdaptiveColor | NoColor) : Style
+    def border_background(*colors : StyleColor) : Style
       return self if colors.empty?
-      top, right, bottom, left, ok = which_sides_color(*colors)
+      top, right, bottom, left, ok = which_sides_color(*colors.map { |color| normalize_color(color) })
       return self unless ok
       with_attrs(
         border_top_bg_color: top,
@@ -1452,20 +1453,20 @@ module Lipgloss
       )
     end
 
-    def border_top_background(c : Color | AdaptiveColor | CompleteColor | CompleteAdaptiveColor | NoColor) : Style
-      with_attrs(border_top_bg_color: c, props: @props | Props::BorderTopBackground)
+    def border_top_background(c : StyleColor) : Style
+      with_attrs(border_top_bg_color: normalize_color(c), props: @props | Props::BorderTopBackground)
     end
 
-    def border_right_background(c : Color | AdaptiveColor | CompleteColor | CompleteAdaptiveColor | NoColor) : Style
-      with_attrs(border_right_bg_color: c, props: @props | Props::BorderRightBackground)
+    def border_right_background(c : StyleColor) : Style
+      with_attrs(border_right_bg_color: normalize_color(c), props: @props | Props::BorderRightBackground)
     end
 
-    def border_bottom_background(c : Color | AdaptiveColor | CompleteColor | CompleteAdaptiveColor | NoColor) : Style
-      with_attrs(border_bottom_bg_color: c, props: @props | Props::BorderBottomBackground)
+    def border_bottom_background(c : StyleColor) : Style
+      with_attrs(border_bottom_bg_color: normalize_color(c), props: @props | Props::BorderBottomBackground)
     end
 
-    def border_left_background(c : Color | AdaptiveColor | CompleteColor | CompleteAdaptiveColor | NoColor) : Style
-      with_attrs(border_left_bg_color: c, props: @props | Props::BorderLeftBackground)
+    def border_left_background(c : StyleColor) : Style
+      with_attrs(border_left_bg_color: normalize_color(c), props: @props | Props::BorderLeftBackground)
     end
 
     # Other
@@ -1493,8 +1494,8 @@ module Lipgloss
       with_attrs(underline_style: style, props: @props | Props::UnderlineStyle)
     end
 
-    def underline_color(c : Color | AdaptiveColor | CompleteColor | CompleteAdaptiveColor | NoColor) : Style
-      with_attrs(underline_color: c, props: @props | Props::UnderlineColor)
+    def underline_color(c : StyleColor) : Style
+      with_attrs(underline_color: normalize_color(c), props: @props | Props::UnderlineColor)
     end
 
     def underline_color(hex : String) : Style
@@ -1635,6 +1636,21 @@ module Lipgloss
         nil
       else
         nil
+      end
+    end
+
+    # Go parity: the colour setters take any `color.Color` (see `StyleColor`).
+    # `RGBAColor` renders as its 8-bit channels, exactly as Go writes the value's
+    # `RGBA()` through the profile writer, and an explicit nil keeps the property
+    # set without a colour (Go's `colorOrNil(nil)`).
+    private def normalize_color(c : StyleColor) : Color | AdaptiveColor | CompleteColor | CompleteAdaptiveColor | NoColor
+      case c
+      when RGBAColor
+        c.to_color
+      when Nil
+        NoColor.new
+      else
+        c
       end
     end
 

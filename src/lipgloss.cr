@@ -198,6 +198,12 @@ module Lipgloss
   alias LightDarkColor = Color | RGBAColor | NoColor | Nil
   alias LightDarkFunc = Proc(LightDarkColor, LightDarkColor, LightDarkColor)
 
+  # Go parity: style colour setters take any `color.Color`. That surface covers
+  # the palette and compat kinds the renderer keeps as-is, plus `RGBAColor`
+  # (what `Lighten`/`Darken` return and what `LightDark` can pick) and an
+  # explicit nil (`Foreground(nil)` sets the property without a colour).
+  alias StyleColor = Color | AdaptiveColor | CompleteColor | CompleteAdaptiveColor | NoColor | RGBAColor | Nil
+
   # Complete returns a function that will return the appropriate color based on
   # the given color profile.
   #

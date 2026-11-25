@@ -149,3 +149,48 @@ describe "Lipgloss parity: render-time profile downsampling" do
     end
   end
 end
+
+# Go's colour setters take any `color.Color`, so a value that is not one of the
+# palette kinds — `Lighten`/`Darken` results, a `LightDark` pick, an explicit nil
+# — can be assigned directly. Expected bytes dumped from Go at the pin.
+describe "Lipgloss parity: any color.Color through the colour setters" do
+  red = Lipgloss::Color.from_hex("#FF0000")
+  light_dark = Lipgloss.light_dark(true)
+
+  it "renders lighten and darken results" do
+    Lipgloss::Style.new.foreground(Lipgloss.lighten(red, 0.35)).render("x").should eq("\e[38;2;255;89;89mx\e[m")
+    Lipgloss::Style.new.background(Lipgloss.darken(red, 0.35)).render("x").should eq("\e[48;2;165;0;0mx\e[m")
+  end
+
+  it "renders a light-dark pick" do
+    pick = light_dark.call(Lipgloss::Color.from_hex("#111111"), Lipgloss::Color.from_hex("#EEEEEE"))
+    Lipgloss::Style.new.foreground(pick).render("x").should eq("\e[38;2;238;238;238mx\e[m")
+  end
+
+  it "sets the property for an explicit nil without a colour" do
+    style = Lipgloss::Style.new.foreground(nil)
+    style.render("x").should eq("x")
+    style.foreground_color.should be_nil
+  end
+
+  it "renders rgba colours through the border and underline setters" do
+    Lipgloss::Style.new.border(Lipgloss::Border.normal)
+      .border_foreground(Lipgloss.lighten(red, 0.35))
+      .render("x")
+      .should eq("\e[38;2;255;89;89m┌─┐\e[m\n\e[38;2;255;89;89m│\e[mx\e[38;2;255;89;89m│\e[m\n\e[38;2;255;89;89m└─┘\e[m")
+
+    Lipgloss::Style.new.border(Lipgloss::Border.normal)
+      .border_foreground_blend(Lipgloss.lighten(red, 0.35), Lipgloss::Color.from_hex("#00FF00"))
+      .render("x")
+      .should eq("\e[38;2;255;89;89m┌\e[38;2;246;113;86m─\e[38;2;237;132;82m┐\e[m\n\e[38;2;0;255;0m│\e[mx\e[38;2;201;180;69m│\e[m\n\e[38;2;91;244;27m└\e[38;2;125;232;40m─\e[38;2;150;219;50m┘\e[m")
+
+    Lipgloss::Style.new.underline.underline_color(Lipgloss.darken(red, 0.35)).render("x").should eq("\e[4;58;2;165;0;0;4mx\e[m")
+  end
+
+  it "renders an rgba margin background" do
+    Lipgloss::Style.new.margin(1)
+      .margin_background(Lipgloss.lighten(red, 0.35))
+      .render("x")
+      .should eq("\e[48;2;255;89;89m   \e[m\n\e[48;2;255;89;89m \e[mx\e[48;2;255;89;89m \e[m\n\e[48;2;255;89;89m   \e[m")
+  end
+end

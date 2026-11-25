@@ -374,20 +374,24 @@ module Lipgloss
       @type == other.type && @value == other.value
     end
 
-    ANSI16_PALETTE = [
+    # Go parity: x/ansi's `ansiHex` table (color.go), which is what a
+    # `color.Color` reports through RGBA(). It is the VGA/system palette, not
+    # the xterm one, so `Color("1")` resolves to #800000 — the border blend
+    # interpolates through these values.
+    ANSI_HEX_PALETTE = [
       {0, 0, 0},       # 0 black
-      {205, 0, 0},     # 1 red
-      {0, 205, 0},     # 2 green
-      {205, 205, 0},   # 3 yellow
-      {0, 0, 238},     # 4 blue
-      {205, 0, 205},   # 5 magenta
-      {0, 205, 205},   # 6 cyan
-      {229, 229, 229}, # 7 white
-      {127, 127, 127}, # 8 bright black
+      {128, 0, 0},     # 1 red
+      {0, 128, 0},     # 2 green
+      {128, 128, 0},   # 3 yellow
+      {0, 0, 128},     # 4 blue
+      {128, 0, 128},   # 5 magenta
+      {0, 128, 128},   # 6 cyan
+      {192, 192, 192}, # 7 white
+      {128, 128, 128}, # 8 bright black
       {255, 0, 0},     # 9 bright red
       {0, 255, 0},     # 10 bright green
       {255, 255, 0},   # 11 bright yellow
-      {92, 92, 255},   # 12 bright blue
+      {0, 0, 255},     # 12 bright blue
       {255, 0, 255},   # 13 bright magenta
       {0, 255, 255},   # 14 bright cyan
       {255, 255, 255}, # 15 bright white
@@ -404,7 +408,7 @@ module Lipgloss
       when Type::RGB
         @value.as(Tuple(Int32, Int32, Int32))
       when Type::Named
-        ANSI16_PALETTE[@value.as(Int32).clamp(0, 15)]
+        ANSI_HEX_PALETTE[@value.as(Int32).clamp(0, 15)]
       when Type::Indexed
         Color.ansi256_index_to_rgb(@value.as(Int32))
       else
@@ -412,29 +416,11 @@ module Lipgloss
       end
     end
 
-    def self.rgb_to_ansi16_index(r : Int32, g : Int32, b : Int32) : Int32
-      best_idx = 0
-      best_dist = Int64::MAX
-
-      ANSI16_PALETTE.each_with_index do |(pr, pg, pb), idx|
-        dr = (r - pr).to_i64
-        dg = (g - pg).to_i64
-        db = (b - pb).to_i64
-        dist = dr * dr + dg * dg + db * db
-        if dist < best_dist
-          best_dist = dist
-          best_idx = idx
-        end
-      end
-
-      best_idx
-    end
-
     def self.ansi256_index_to_rgb(index : Int32) : Tuple(Int32, Int32, Int32)
       idx = index.clamp(0, 255)
 
       if idx < 16
-        return ANSI16_PALETTE[idx]
+        return ANSI_HEX_PALETTE[idx]
       end
 
       # 6x6x6 color cube: 16-231
@@ -450,32 +436,6 @@ module Lipgloss
       # Grayscale ramp: 232-255
       gray = 8 + (idx - 232) * 10
       {gray, gray, gray}
-    end
-
-    def self.rgb_to_ansi256_index(r : Int32, g : Int32, b : Int32) : Int32
-      r = r.clamp(0, 255)
-      g = g.clamp(0, 255)
-      b = b.clamp(0, 255)
-
-      if r == g && g == b
-        if r < 8
-          return 16
-        end
-        if r > 238
-          return 231
-        end
-        return 232 + ((r - 8) / 10.0).round.to_i.clamp(0, 23)
-      end
-
-      steps = [0, 95, 135, 175, 215, 255]
-      rc = steps.min_by { |step| (step - r).abs }
-      gc = steps.min_by { |step| (step - g).abs }
-      bc = steps.min_by { |step| (step - b).abs }
-      ri = steps.index!(rc)
-      gi = steps.index!(gc)
-      bi = steps.index!(bc)
-
-      16 + (36 * ri) + (6 * gi) + bi
     end
   end
 
@@ -3366,27 +3326,43 @@ module Lipgloss
     end
 
     private def apply_color_profile(color : Color) : Color?
-      case @style_renderer.color_profile
-      when ColorProfile::ASCII
+      profile = @style_renderer.color_profile
+      return nil if profile == ColorProfile::ASCII
+
+      # Delegate to the shard's Profile#convert, which is a direct port of
+      # x/ansi's Convert256/Convert16 — the same path Go's colorprofile writer
+      # uses. That keeps the render-time profile and the writer consistent.
+      converted = profile.convert(to_palette_color(color))
+      return nil unless converted
+
+      from_palette_color(converted)
+    end
+
+    private def to_palette_color(color : Color) : Ansi::PaletteColor
+      case color.type
+      in Color::Type::Named
+        Ansi::BasicColor.new(color.value.as(Int32).clamp(0, 15).to_u8)
+      in Color::Type::Indexed
+        Ansi::IndexedColor.new(color.value.as(Int32).clamp(0, 255).to_u8)
+      in Color::Type::RGB
+        r, g, b = color.value.as(Tuple(Int32, Int32, Int32))
+        Ansi::RGBColor.new(r.clamp(0, 255).to_u8, g.clamp(0, 255).to_u8, b.clamp(0, 255).to_u8)
+      end
+    end
+
+    private def from_palette_color(color : Ansi::PaletteColor) : Color?
+      case color
+      when Ansi::BasicColor
+        Color.new(Color::Type::Named, color.value.to_i)
+      when Ansi::IndexedColor
+        Color.indexed(color.value.to_i)
+      when Ansi::RGBColor
+        Color.rgb(color.r.to_i, color.g.to_i, color.b.to_i)
+      when Ansi::TrueColor
+        r, g, b = Ansi.hex_to_rgb(color.value)
+        Color.rgb(r, g, b)
+      else
         nil
-      when ColorProfile::ANSI
-        r, g, b = color.to_rgb
-        Color.new(Color::Type::Named, Color.rgb_to_ansi16_index(r, g, b))
-      when ColorProfile::ANSI256
-        case color.type
-        when Color::Type::Indexed
-          color
-        when Color::Type::Named
-          # Keep ANSI16 colors as-is.
-          color
-        else
-          r, g, b = color.to_rgb
-          Color.indexed(Color.rgb_to_ansi256_index(r, g, b))
-        end
-      else # TrueColor
-        # Go keeps named and indexed colors as-is under a TrueColor profile
-        # (e.g. Color("99") renders as 38;5;99, not an expanded RGB triple).
-        color
       end
     end
 

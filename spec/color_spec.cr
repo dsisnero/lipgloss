@@ -116,3 +116,36 @@ describe "Lipgloss parity: color utilities" do
     Lipgloss.lighten(nil, 0.5).should be_nil
   end
 end
+
+# Expected values captured from Go's colorprofile writer (vendor/lipgloss @
+# v2.0.5) during the large sweep in plans/parity.md (Phase 17). The render-time
+# profile delegates to the shard's Profile#convert (a port of x/ansi
+# Convert256/Convert16), which is the same path Go's writer takes, so both
+# Crystal entry points give Go's colours.
+describe "Lipgloss parity: render-time profile downsampling" do
+  it "matches go's ANSI and ANSI256 colours" do
+    expected = {
+      Lipgloss::ColorProfile::ANSI => {
+        "#5A56E0" => "\e[94mX\e[m", "#123456" => "\e[36mX\e[m",
+        "#FF8800" => "\e[91mX\e[m", "#00FFCC" => "\e[92mX\e[m",
+        "#808080" => "\e[37mX\e[m", "#1E1E1E" => "\e[30mX\e[m",
+        "#7F5F8F" => "\e[35mX\e[m",
+      },
+      Lipgloss::ColorProfile::ANSI256 => {
+        "#5A56E0" => "\e[38;5;62mX\e[m", "#123456" => "\e[38;5;23mX\e[m",
+        "#FF8800" => "\e[38;5;208mX\e[m", "#00FFCC" => "\e[38;5;50mX\e[m",
+        "#808080" => "\e[38;5;244mX\e[m", "#1E1E1E" => "\e[38;5;234mX\e[m",
+        "#7F5F8F" => "\e[38;5;96mX\e[m",
+      },
+    }
+
+    expected.each do |profile, colors|
+      renderer = Lipgloss::StyleRenderer.new
+      renderer.color_profile = profile
+      colors.each do |hex, want|
+        style = Lipgloss::Style.new.renderer(renderer).foreground(Lipgloss::Color.from_hex(hex))
+        style.render("X").should eq(want), "#{hex} under #{profile}"
+      end
+    end
+  end
+end

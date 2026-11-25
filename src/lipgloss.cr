@@ -507,36 +507,37 @@ module Lipgloss
   end
 
   private def self.rgb_to_lab(r : Float64, g : Float64, b : Float64) : LabColor
+    # Go parity: go-colorful v1.4.0 (the version pinned by vendor/lipgloss).
+    # Its sRGB matrices carry more digits than the classic rounded ones, which
+    # is enough to shift individual blend steps by 1/255, and it keeps L*a*b*
+    # in the 0..1 range rather than 0..100.
     r_lin = srgb_to_linear(r)
     g_lin = srgb_to_linear(g)
     b_lin = srgb_to_linear(b)
 
-    x = r_lin * 0.4124564 + g_lin * 0.3575761 + b_lin * 0.1804375
-    y = r_lin * 0.2126729 + g_lin * 0.7151522 + b_lin * 0.0721750
-    z = r_lin * 0.0193339 + g_lin * 0.1191920 + b_lin * 0.9503041
+    x = r_lin * 0.41239079926595948 + g_lin * 0.35758433938387796 + b_lin * 0.18048078840183429
+    y = r_lin * 0.21263900587151036 + g_lin * 0.71516867876775593 + b_lin * 0.072192315360733715
+    z = r_lin * 0.019330818715591851 + g_lin * 0.11919477979462599 + b_lin * 0.95053215224966058
 
-    fx = xyz_pivot(x / 0.95047)
-    fy = xyz_pivot(y / 1.00000)
-    fz = xyz_pivot(z / 1.08883)
+    fx = lab_f(x / 0.95047)
+    fy = lab_f(y / 1.00000)
+    fz = lab_f(z / 1.08883)
 
-    l = (116.0 * fy) - 16.0
-    a = 500.0 * (fx - fy)
-    b_value = 200.0 * (fy - fz)
+    l = 1.16 * fy - 0.16
+    a = 5.0 * (fx - fy)
+    b_value = 2.0 * (fy - fz)
     LabColor.new(l, a, b_value)
   end
 
   private def self.lab_to_rgb(l : Float64, a : Float64, b : Float64) : RGBAColor
-    fy = (l + 16.0) / 116.0
-    fx = (a / 500.0) + fy
-    fz = fy - (b / 200.0)
+    l2 = (l + 0.16) / 1.16
+    x = 0.95047 * lab_finv(l2 + a / 5.0)
+    y = 1.00000 * lab_finv(l2)
+    z = 1.08883 * lab_finv(l2 - b / 2.0)
 
-    x = 0.95047 * xyz_inverse_pivot(fx)
-    y = 1.00000 * xyz_inverse_pivot(fy)
-    z = 1.08883 * xyz_inverse_pivot(fz)
-
-    r_lin = (3.2404542 * x) + (-1.5371385 * y) + (-0.4985314 * z)
-    g_lin = (-0.9692660 * x) + (1.8760108 * y) + (0.0415560 * z)
-    b_lin = (0.0556434 * x) + (-0.2040259 * y) + (1.0572252 * z)
+    r_lin = 3.2409699419045214 * x - 1.5373831775700935 * y - 0.49861076029300328 * z
+    g_lin = -0.96924363628087983 * x + 1.8759675015077207 * y + 0.041555057407175613 * z
+    b_lin = 0.055630079696993609 * x - 0.20397695888897657 * y + 1.0569715142428786 * z
 
     r = linear_to_srgb(r_lin)
     g = linear_to_srgb(g_lin)
@@ -567,30 +568,35 @@ module Lipgloss
     end
   end
 
-  private def self.xyz_pivot(value : Float64) : Float64
-    epsilon = 216.0 / 24389.0
-    kappa = 24389.0 / 27.0
-    if value > epsilon
-      value ** (1.0 / 3.0)
+  # Go parity: go-colorful's lab_f / lab_finv. The thresholds and the formulas
+  # are written the way go-colorful writes them (6/29 cubes, 3*6/29*6/29) so the
+  # floating point results match bit for bit.
+  private def self.lab_f(value : Float64) : Float64
+    if value > 6.0 / 29.0 * 6.0 / 29.0 * 6.0 / 29.0
+      Math.cbrt(value)
     else
-      ((kappa * value) + 16.0) / 116.0
+      value / 3.0 * 29.0 / 6.0 * 29.0 / 6.0 + 4.0 / 29.0
     end
   end
 
-  private def self.xyz_inverse_pivot(value : Float64) : Float64
-    epsilon = 216.0 / 24389.0
-    kappa = 24389.0 / 27.0
-    cube = value ** 3
-    if cube > epsilon
-      cube
+  private def self.lab_finv(value : Float64) : Float64
+    if value > 6.0 / 29.0
+      value * value * value
     else
-      ((116.0 * value) - 16.0) / kappa
+      3.0 * 6.0 / 29.0 * 6.0 / 29.0 * (value - 4.0 / 29.0)
     end
   end
 
+  # Go parity, two layers deep: go-colorful reports a float channel as
+  # `uint32(v*65535 + 0.5)`, and x/ansi then writes that 16-bit value with
+  # `shift(v) = v > 0xff ? v >> 8 : v`. The shift only scales values above 0xff,
+  # so a nearly black channel (16-bit 1..255) is emitted as that raw byte instead
+  # of 0 — visible in border blend output, where channels are floats.
   private def self.float_channel_to_u8(value : Float64) : UInt8
     clamped = clamp(value, 0.0, 1.0)
-    (((clamped * 65535.0) + 0.5).to_i >> 8).clamp(0, 255).to_u8
+    channel16 = ((clamped * 65535.0) + 0.5).to_i
+    byte = channel16 > 0xFF ? channel16 >> 8 : channel16
+    byte.clamp(0, 255).to_u8
   end
 
   # EnableLegacyWindowsANSI enables support for ANSI color sequences in the

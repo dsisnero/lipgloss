@@ -540,8 +540,9 @@ ledger, port the deltas, then re-run every corpus and sweep.
 
 Next-up item 2 from the previous resume block: the 115 `skipped` ledger rows were
 the upstream demo programs under `examples/`. All library-facing programs are now
-ported 1:1 and diffed against Go; the six Bubble Tea programs are the only rows
-left skipped.
+ported 1:1 and diffed against Go; the six Bubble Tea TUI programs (the three
+`blending/*/bubbletea` frame demos, `color/bubbletea`, `compat/bubbletea` and the
+`ssh` wish server) are the only rows left skipped.
 
 - [x] `tools/example_parity/`: a differential harness for programs rather than
       styles. It builds each upstream Go example (from a copy of the pinned
@@ -581,9 +582,10 @@ left skipped.
       `DirNode#to_s`, …); the 42 rows under the six TUI programs stay `skipped`
       with the Bubble Tea rationale. 731 items: 678 `ported`, 42 `skipped`, 11
       `intentional_divergence`.
-- [x] `skip.txt` explains the six TUI programs: the Go side opens `/dev/tty` and
-      exits non-zero under the harness, and the Crystal files there are static
-      one-frame variants with nothing to diff.
+- [x] `skip.txt` explains the five skipped Bubble Tea targets: the Go side opens
+      `/dev/tty` and exits non-zero under the harness, and the Crystal files there
+      are static one-frame variants with nothing to diff. (`ssh` has no Crystal
+      file at all, so it is not discovered.)
 - [x] Harness gotchas: piped stdout strips colour on both sides, so the diff
       covers layout/composition and *not* SGR sequence fidelity (the corpora and
       fuzz sweeps cover that; keep colour kinds faithful anyway). Go's

@@ -114,12 +114,12 @@ tools/example_parity/run.sh             # examples against Go
 - **Last commit:** `test(parity): fuzz compat adaptive and complete colours`
   (`git log -1 -- plans/` resolves the hash).
 - **Gates (all clean):** `crystal tool format --check src spec tools examples`;
-  `ameba src spec examples`; `crystal spec` (225 examples, 0 failures);
-  `make examples` (31 programs); `make inventory` (731 items / 311 tests,
-  symbol-validated refs); `crystal build --no-codegen src/lipgloss.cr`; upstream
-  `go test ./...` green for root/table/list/tree at the pin;
-  `tools/example_parity/run.sh` clean on all 26 targets; all three fuzz sweeps
-  clean on the latest seeds (600/601).
+  `ameba src spec examples` (89 files); `crystal spec` (225 examples,
+  0 failures); `make examples` (31 programs); `make inventory` (731 items /
+  311 tests, symbol-validated refs); `crystal build --no-codegen
+  src/lipgloss.cr`; upstream `go test ./...` green for root/table/list/tree at
+  the pin; `tools/example_parity/run.sh` clean on all 26 targets (5 skipped,
+  ~4 min); fuzz sweeps clean on seed 602 (render 2,000, tables 400, lists 160).
 
 ## Phase 1 — Border foreground blend rendering (v2.0.5 gap) — done
 
@@ -590,10 +590,15 @@ left skipped.
       `os.ReadDir` order is sorted, so `tree/files` sorts `Dir.children`; both
       sides run in the same fixture directory because that example prints its
       working directory.
+- [x] Harness performance: the prepared copy of the examples module is cached
+      under `temp/` with a stamp over the pinned `go.mod`/`go.sum`, and tidied
+      once. A copy per run made every `go build` re-resolve the module graph,
+      which dominated the run: a full pass went from ~12 minutes to ~4.
 - [x] Gates: `crystal tool format --check src spec tools examples`, `ameba src
-      spec examples` (green), `crystal spec` (225 examples), `make examples`
-      (31 programs), `make inventory`, and a full `tools/example_parity/run.sh`
-      pass on all 26 targets.
+      spec examples` (89 files, green), `crystal spec` (225 examples), `make
+      examples` (31 programs), `make inventory`, a full
+      `tools/example_parity/run.sh` pass (26 ok, 5 skipped), and the three fuzz
+      sweeps on seed 602 (2,000 render/wrap, 400 tables, 160 lists/trees).
 
 ## Phase 3 — Shard patches (never edit `lib/` without this workflow)
 

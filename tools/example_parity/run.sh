@@ -16,22 +16,44 @@
 #
 # The upstream examples module is not tidy and `go build` rewrites its go.mod,
 # so the module is copied into temp/ with its `replace` pointing at the absolute
-# pinned checkout: the submodule stays clean and concurrent runs cannot race on
-# it. An example whose Go side is not reproducible byte for byte (map iteration
-# order) can ship a normaliser in normalize/<slug>.py, applied to both outputs.
+# pinned checkout: the submodule stays clean and no run can race on it. The copy
+# is tidied once and reused (a fresh copy per run makes every `go build`
+# re-resolve the module graph, which dominates the run time). An example whose
+# Go side is not reproducible byte for byte (map iteration order) can ship a
+# normaliser in normalize/<slug>.py, applied to both outputs.
 set -uo pipefail
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
 work="$root/temp/example_parity"
-goexamples="$work/goexamples-$$"
 mkdir -p "$work/bin" "$work/out"
 
-# Each run gets its own copy: retarget the local `replace` directive at the
-# absolute path of the pinned checkout so `go build` cannot touch the submodule
-# and parallel runs cannot interfere with each other.
-trap 'rm -rf "$goexamples"' EXIT
-cp -R "$root/vendor/lipgloss/examples" "$goexamples"
-perl -pi -e "s|=> \\.\\./|=> $root/vendor/lipgloss|" "$goexamples/go.mod"
+goexamples="$work/goexamples"
+stamp="$work/goexamples.stamp"
+want=$(cat "$root/vendor/lipgloss/examples/go.mod" "$root/vendor/lipgloss/examples/go.sum" "$0" | shasum | cut -d' ' -f1)
+
+if [ ! -d "$goexamples" ] || [ ! -f "$stamp" ] || [ "$(cat "$stamp")" != "$want" ]; then
+  lock="$work/.goexamples.lock"
+  tries=0
+  until mkdir "$lock" 2>/dev/null; do
+    sleep 0.2
+    tries=$((tries + 1))
+    if [ $tries -gt 900 ]; then
+      echo "could not lock $lock" >&2
+      exit 2
+    fi
+  done
+  if [ ! -d "$goexamples" ] || [ ! -f "$stamp" ] || [ "$(cat "$stamp")" != "$want" ]; then
+    tmp="$work/goexamples.build.$$"
+    rm -rf "$tmp"
+    cp -R "$root/vendor/lipgloss/examples" "$tmp"
+    perl -pi -e "s|=> \\.\\./|=> $root/vendor/lipgloss|" "$tmp/go.mod"
+    ( cd "$tmp" && GOFLAGS=-mod=mod go mod tidy ) >"$work/goexamples.tidy.log" 2>&1 || true
+    rm -rf "$goexamples"
+    mv "$tmp" "$goexamples"
+    printf '%s' "$want" >"$stamp"
+  fi
+  rmdir "$lock"
+fi
 
 # Expand "list" or "list/simple" selectors into concrete example paths.
 declare -a targets=()

@@ -6,7 +6,7 @@ require "../../src/lipgloss"
 # Charmtone hex values, copied from
 # github.com/charmbracelet/x/exp/charmtone (pinned by examples/go.mod).
 CHERRY   = Lipgloss::Color.from_hex("#FF388B") # charmtone.Cherry
-CHARPLE = Lipgloss::Color.from_hex("#6B50FF") # charmtone.Charple
+CHARPLE  = Lipgloss::Color.from_hex("#6B50FF") # charmtone.Charple
 GUAC     = Lipgloss::Color.from_hex("#00b875") # charmtone.Guac
 SRIRACHA = Lipgloss::Color.from_hex("#EB4268") # charmtone.Sriracha
 IRON     = Lipgloss::Color.from_hex("#4D4C57") # charmtone.Iron

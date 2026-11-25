@@ -26,3 +26,6 @@ Notes:
 - `normalize/<slug>.py` is applied to both outputs before the diff, for
   examples whose Go original is not byte-for-byte reproducible (map iteration
   order in `brightness`).
+- `skip.txt` lists the paths with no differential target: the upstream Bubble Tea
+  programs open `/dev/tty` and exit non-zero under the harness, and the Crystal
+  files there are static one-frame variants of the same demo.

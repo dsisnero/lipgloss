@@ -7,16 +7,18 @@ transforms, hyperlinks, inline mode, whitespace colouring) and random wrap
 inputs are rendered by the pinned Go implementation and by the Crystal port,
 then compared byte for byte.
 
-The sweeps in `plans/parity.md` (Phases 16 and 17) found ten drift bugs that the
-hand-picked corpora missed, so run it whenever the upstream pin moves and after
-touching `Style#render`, `Style#apply_border`, measuring, truncation or the
-colour conversions.
+The sweeps in `plans/parity.md` (Phases 16, 17 and 19) found sixteen drift bugs
+that the hand-picked corpora missed, so run them whenever the upstream pin moves
+and after touching `Style#render`, `Style#apply_border`, the table renderer, the
+list/tree renderer, measuring, truncation or the colour conversions.
 
 ## Running
 
 ```bash
-tools/parity_fuzz/run.sh            # seed 1, 1500 cases
+tools/parity_fuzz/run.sh            # styles + wrap: seed 1, 1500 cases
 tools/parity_fuzz/run.sh 7 2500     # another seed, more cases
+tools/parity_fuzz/table_run.sh 1 1200   # tables
+tools/parity_fuzz/list_run.sh 1 400     # lists and trees
 ```
 
 Exit code is non-zero when any case differs. Results land in
@@ -40,8 +42,8 @@ Feed the survivors into `spec/*_parity_spec.cr` with Go's output.
 
 | File | Role |
 |------|------|
-| `gen.cr` | deterministic case generator (seed + count arguments) |
-| `probe_test.go` | Go side: renders each case, writes id → output |
-| `run.cr` | Crystal side: same, via the public API |
+| `gen.cr` / `probe_test.go` / `run.cr` | styles and wrap: generator, Go probe, Crystal runner |
+| `table_gen.cr` / `table_probe_test.go` / `table_run.cr` | tables |
+| `list_gen.cr` / `list_probe_test.go` / `list_run.cr` | lists and trees |
 | `diff.py` | compares both sides and reports mismatches |
-| `reduce.py` | delta-debugger for the mismatches |
+| `reduce.py` | delta-debugger for the render mismatches |

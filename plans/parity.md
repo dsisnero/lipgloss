@@ -40,8 +40,10 @@ in `AGENTS.md`.
   plus `spec/table_spec.cr` / `table_content_wrapping_spec.cr` /
   `list_spec.cr` / `tree_spec.cr` against Go's fixtures. Every expectation in
   the parity specs was captured from the Go implementation. On top of that,
-  `tools/parity_fuzz/run.sh` renders random styles with both implementations
-  (Phases 16 and 17): ~193,000 cases across twelve seeds, zero differences.
+  `tools/parity_fuzz/` renders random styles (Phases 16 and 17: ~193,000 cases
+  across twelve seeds), tables (Phase 19: 10,200 cases across seven seeds) and
+  lists/trees (Phase 19: 1,700 cases across six seeds) with both
+  implementations, zero differences.
 - **Scoping notes / gotchas:**
   - Upstream pin: `vendor/lipgloss` submodule @ `v2.0.5` (`5bd778d`); Go module
     path is `charm.land/lipgloss/v2`.
@@ -63,10 +65,10 @@ in `AGENTS.md`.
   - The generated test manifest lists each Go test twice
     (`file::function::TestX` from tree-sitter, `file::test::TestX` from the regex
     pass). It is a generated snapshot: regenerate, do not hand-edit.
-- **Last commit:** `fix(wrap): read the SGR pen from parser params`
-  (`git log -1 -- plans/` resolves the hash).
+- **Last commit:** `chore(parity): add table and list/tree sweeps to the fuzz
+  harness` (`git log -1 -- plans/` resolves the hash).
 - **Gates (all clean):** `crystal tool format --check src spec`;
-  `ameba src spec` (55 files); `crystal spec` (208 examples, 0 failures);
+  `ameba src spec` (55 files); `crystal spec` (206 examples, 0 failures);
   `make inventory` (728 items, symbol-validated refs);
   `crystal build --no-codegen src/lipgloss.cr`; upstream `go test ./...` green
   for root/table/list/tree at the pin; `tools/parity_fuzz/run.sh` clean on
@@ -392,6 +394,55 @@ reader depends on.
       ordinary parity cases and the ITU-T colon form joined them.
 - [x] Gates after the bump: format, ameba, 208 examples, `make inventory`,
       `crystal build --no-codegen`, and a 6,000-case fuzz sweep — all clean.
+
+## Phase 19 — Table, list and tree sweeps — done
+
+The render sweep never touched the table, list or tree renderers, which were
+pinned only by Go's goldens. This phase gave them the same differential
+treatment: random tables (`table_run.sh`) and random nested lists and trees
+(`list_run.sh`).
+
+- [x] Table sweep found six drifts, all fixed:
+      1. `style(row, col)` ignored the base style. Go returns
+      `styleFunc(row, col).Inherit(baseStyle)`, and without a style function
+      the base style is the cell style.
+      2. `BaseStyle` did not inherit into `BorderStyle`, and `BorderStyle` did
+      not inherit the base, so borders lost the base style's colours.
+      3. The final pass rendered through `@base_style`, applying it twice; Go
+      clamps with a fresh empty style carrying only MaxHeight/MaxWidth, and
+      MaxHeight uses the configured height (0 = off).
+      4. `YOffset` applied even without a manual height. Go's resizer reports
+      every row visible in that case.
+      5. The trailing newline was never trimmed before the clamp, so the last
+      empty line was padded by the alignment pass and appeared as trailing
+      spaces.
+      6. `construct_row` skipped its newline on the last row when the bottom
+      border was off, and the top border/header newlines were conditional.
+      Go writes all of them unconditionally and trims one at the very end.
+- [x] Supporting `Text` work: `sum_width` (ansi.StringWidth semantics, summed
+      across newlines) feeds `Text.truncate`, which now takes a tail, inserts it
+      at the cut point like ansi.Truncate and keeps the keycap-as-one-cell quirk.
+      The table's private grapheme-loop copy delegates to it.
+- [x] List/tree sweep found two drifts, fixed in the tree renderer: Go wraps the
+      parent prefix and the alignment padding in the enumerator's background-only
+      style (`enumBgStyle`), so an empty prefix still emits a styled run, and the
+      padded root line is rendered through the root style twice.
+      `normalize_sgr_reset` (which rewrote input `\e[0m` to `\e[m`) is gone: Go
+      never rewrites resets that came from the input.
+- [x] Specs and fixtures now mirror Go's tests exactly. Every file under
+      `spec/**/testdata` is byte-identical to Go's copy (verified by comparing
+      each against `vendor/lipgloss`); the inner-borders case reads Go's golden
+      with no normaliser, the y-offset case reads `TestTableHeightWithYOffset`,
+      the duplicated width-shrink specs are gone in favour of the existing
+      `TestTableWidthShrink` subtests, and the invented `with_overflow` case (no
+      Go test, stale fixture) is dropped — the randomised sweep covers overflow
+      with row borders continuously.
+- [x] Sweeps after the fixes: tables 1,500 cases each on seeds 7, 9 and 10 plus
+      earlier seeds (10,200 total), lists/trees 300 each on seeds 1-4 and 400
+      each on 3-4 (1,700 total), zero differences. 206 examples green throughout.
+- [ ] Standing rule: run `table_run.sh` and `list_run.sh` after touching
+      `src/style_table.cr`, `src/lipgloss/renderer.cr`, `Text.truncate` or on a
+      pin bump.
 
 ## Phase 3 — Shard patches (never edit `lib/` without this workflow)
 

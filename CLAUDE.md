@@ -62,11 +62,13 @@ Differential fuzz sweep against the pin (random styles and wraps rendered by
 both implementations); needs `go` on PATH and exits non-zero on any difference:
 
 ```bash
-tools/parity_fuzz/run.sh          # seed 1, 1500 cases
+tools/parity_fuzz/run.sh          # styles and wrap: seed 1, 1500 cases
 tools/parity_fuzz/run.sh 7 2500   # other seed, more cases
+tools/parity_fuzz/table_run.sh 1 1200   # tables
+tools/parity_fuzz/list_run.sh 1 400     # lists and trees
 ```
 
-See `tools/parity_fuzz/README.md` and Phase 16 of `plans/parity.md`.
+See `tools/parity_fuzz/README.md` and Phases 16, 17 and 19 of `plans/parity.md`.
 
 ## Definition of done
 
@@ -78,8 +80,8 @@ A feature is done when all of these hold:
 - `ameba src spec` is clean.
 - `crystal spec` passes.
 - `make inventory` passes.
-- Render, measurement or truncation changes: `tools/parity_fuzz/run.sh` is clean
-  on a fresh seed.
+- Render, table, list/tree, measurement or truncation changes: the matching
+  `tools/parity_fuzz/` sweep is clean on a fresh seed.
 - `plans/parity.md` has the feature checked off and its **Where we are** block
   refreshed.
 

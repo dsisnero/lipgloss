@@ -28,8 +28,8 @@ def main():
     print(f"cases={len(cases)} diffs={len(diffs)} missing={len(missing)}")
     for cid in diffs[:limit]:
         case = cases[cid]
-        print(f"\n{cid} kind={case['kind']} text={case['text']!r} "
-              f"ops={case['ops']} width={case['width']}")
+        described = {k: v for k, v in case.items() if k != "id"}
+        print(f"\n{cid} {described}")
         print(f"  go:  {go.get(cid)!r}")
         print(f"  cr:  {crystal.get(cid)!r}")
     if len(diffs) > limit:

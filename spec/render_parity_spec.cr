@@ -30,4 +30,40 @@ describe "Lipgloss parity: render corpus" do
       style.render(text).should eq(expected), "case #{name}"
     end
   end
+
+  # Whitespace fill, captured from Go after the differential fuzz sweep in
+  # plans/parity.md (Phase 16). Go runs the horizontal alignment pass on every
+  # multi-line block, pads each line to max(widest, width) - empty lines
+  # included, which is what fills the bare newlines left by vertical padding,
+  # height and top/bottom margins - and wraps the fill in the whitespace pen
+  # (reverse always, plus colours per color_whitespace/style_whitespace).
+  fill_cases = [
+    {"padding_fills", s.call.padding(1), "  padded  ", "            \n   padded   \n            "},
+    {"padding_fills_fg", s.call.padding(1).foreground(Lipgloss.color("196")), "  padded  ", "            \n \e[38;5;196m  padded  \e[m \n            "},
+    {"margin_padding_fills", s.call.margin(2).padding(1), "  padded  ", "                \n                \n                \n     padded     \n                \n                \n                "},
+    {"bg_height", s.call.background(Lipgloss.color("0")).height(2), "text", "\e[40mtext\e[m\n\e[40m    \e[m"},
+    {"bg_padding", s.call.background(Lipgloss.color("0")).padding(1), "text", "\e[40m      \e[m\n\e[40m \e[m\e[40mtext\e[m\e[40m \e[m\n\e[40m      \e[m"},
+    {"bg_width", s.call.background(Lipgloss.color("0")).width(6), "abc", "\e[40mabc\e[m\e[40m   \e[m"},
+    {"ul_width", s.call.underline_color(Lipgloss.color("196")).width(6), "abc", "\e[58;5;196mabc\e[m\e[58;5;196m   \e[m"},
+    {"bg_height_width", s.call.background(Lipgloss.color("0")).height(2).width(6), "abc", "\e[40mabc\e[m\e[40m   \e[m\n\e[40m      \e[m"},
+    {"bg_center", s.call.background(Lipgloss.color("0")).width(9).align_horizontal(Lipgloss::Position::Center), "abc", "\e[40m   \e[m\e[40mabc\e[m\e[40m   \e[m"},
+    {"nocolorws", s.call.background(Lipgloss.color("0")).width(6).color_whitespace(false), "abc", "\e[40mabc\e[m   "},
+    {"reverse_width", s.call.reverse.width(6), "abc", "\e[7mabc\e[m\e[7m   \e[m"},
+    {"empty_styled", s.call.foreground(Lipgloss.color("1")).italic.width(15), "", "\e[3;31m\e[m               "},
+    {"blank_line_pen", s.call.background(Lipgloss.color("0")), "a\n\nb", "\e[40ma\e[m\n\e[40m\e[m\e[40m \e[m\n\e[40mb\e[m"},
+    # Inline mode still subtracts the border size from width/height; it only
+    # skips drawing the border, so the block fits inside the requested size.
+    {"inline_border_size", s.call.inline.height(3).width(11).border(Lipgloss::Border.double), "wide ＡＢＣ fullwidth", "wide ＡＢＣ fullwidth"},
+    # Go wraps only the rendered text in a hyperlink, so padding, margins and
+    # borders stay outside the link.
+    {"hyperlink_padding", s.call.hyperlink("https://example.com").padding(1), "hi", "    \n \e]8;;https://example.com\ahi\e]8;;\a \n    "},
+    {"hyperlink_margin", s.call.hyperlink("https://example.com").margin(1), "hi", "    \n \e]8;;https://example.com\ahi\e]8;;\a \n    "},
+    {"hyperlink_border", s.call.hyperlink("https://example.com/9", "id=1").border(Lipgloss::Border.normal, true), "hi", "┌──┐\n│\e]8;id=1;https://example.com/9\ahi\e]8;;\a│\n└──┘"},
+  ]
+
+  it "matches go's whitespace fill and hyperlink placement" do
+    fill_cases.each do |(name, style, text, expected)|
+      style.render(text).should eq(expected), "case #{name}"
+    end
+  end
 end

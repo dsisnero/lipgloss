@@ -29,6 +29,9 @@ module Lipgloss
 
   # Go parity: get.go getLines: splits on newlines and reports the widest line.
   def self.get_lines(str : String) : {Array(String), Int32}
+    # Go parity: get.go#getLines expands tabs before splitting, so widths and
+    # the emitted lines agree with Go when a style keeps tabs (tab_width -1).
+    str = str.gsub("\t", "    ").gsub("\r\n", "\n")
     lines = str.split('\n')
     widest = 0
     lines.each do |line|
@@ -496,7 +499,14 @@ module Lipgloss
       end
     end
 
-    # Calculate the display width of text (ignoring ANSI codes)
+    # Calculate the display width of text (ignoring ANSI codes).
+    #
+    # Go measures with x/ansi, which widths grapheme clusters rather than code
+    # points: a ZWJ sequence (👨‍👩‍👧‍👦, 👩‍💻) is one 2-cell cluster, VS16 makes the
+    # preceding base an emoji presentation (☺️ = 2), a flag is one cluster
+    # (🇺🇸 = 2) and emoji modifiers/keycaps add nothing (👍🏽 = 2, 1️⃣ = 2).
+    # Escape sequences also end a cluster, because ansi.StringWidth parses them
+    # as it meets them.
     def self.width(text : String) : Int32
       bytes = text.to_slice
       return 0 if bytes.empty?
@@ -526,13 +536,72 @@ module Lipgloss
           next
         end
 
-        cp, len = decode_utf8(bytes, i)
-        cur_width += cell_width_codepoint(cp)
-        i += len
+        end_i, cluster_width, _base_width, _keycap = cluster_at(bytes, i)
+        cur_width += cluster_width
+        i = end_i
       end
 
       max_width = cur_width if cur_width > max_width
       max_width
+    end
+
+    # Byte range and display width of the grapheme cluster starting at `i`.
+    #
+    # The cluster is the base rune plus everything that attaches to it: emoji
+    # presentation selectors (which force 2 cells), combining marks, emoji
+    # modifiers, keycaps, tag sequences, a regional-indicator pair (one flag),
+    # and the members of a ZWJ sequence (which keep the base width). An escape
+    # sequence or newline always ends the cluster.
+    private def self.cluster_at(bytes : Bytes, i : Int32) : {Int32, Int32, Int32, Bool}
+      cp, len = decode_utf8(bytes, i)
+      j = i + len
+      base_width = cell_width_codepoint(cp)
+      cluster_width = base_width
+      regional = regional_indicator?(cp)
+      paired = false
+      keycap = false
+
+      while j < bytes.size
+        b = bytes[j]
+        break if b == 0x1b_u8 || b == '\n'.ord.to_u8 || b == '\r'.ord.to_u8
+
+        next_cp, next_len = decode_utf8(bytes, j)
+
+        if next_cp == 0x200D # zero-width joiner joins the next base rune
+          j += next_len
+          break if j >= bytes.size || bytes[j] == 0x1b_u8
+          _joined_cp, joined_len = decode_utf8(bytes, j)
+          j += joined_len
+          next
+        end
+
+        if next_cp == 0xFE0F # emoji presentation selector
+          cluster_width = 2 if cluster_width < 2
+          j += next_len
+          next
+        end
+
+        if next_cp == 0x20E3 # combining enclosing keycap
+          keycap = true
+          j += next_len
+          next
+        end
+
+        if extending_codepoint?(next_cp)
+          j += next_len
+          next
+        end
+
+        if regional && !paired && regional_indicator?(next_cp)
+          paired = true
+          j += next_len
+          next
+        end
+
+        break
+      end
+
+      {j, cluster_width, base_width, keycap}
     end
 
     # Calculate text height based on newline count.
@@ -562,11 +631,18 @@ module Lipgloss
       UnicodeCharWidth.width(c)
     end
 
-    # Truncate text to width, respecting ANSI codes.
+    # Truncate text to width, respecting ANSI codes and grapheme clusters.
+    #
+    # Go parity with ansi.Truncate (tail ""): a string that already fits comes
+    # back untouched; otherwise whole clusters are kept up to `width` cells and
+    # every escape sequence is passed through, including the ones after the cut
+    # point (so a trailing reset survives and the output stays well formed).
     def self.truncate(text : String, width : Int32) : String
       return text if width <= 0
+      return text if self.width(text) <= width
 
-      visible_width = 0
+      cur_width = 0
+      ignoring = false
 
       String.build do |io|
         bytes = text.to_slice
@@ -581,12 +657,21 @@ module Lipgloss
             next
           end
 
-          cp, len = decode_utf8(bytes, i)
-          cw = cell_width_codepoint(cp)
-          break if visible_width + cw > width
-          io.write(bytes[i, len])
-          visible_width += cw
-          i += len
+          end_i, cluster_width, base_width, keycap = cluster_at(bytes, i)
+          # x/ansi's truncate counts a keycap sequence (base + VS16 + U+20E3) as
+          # one cell even though StringWidth reports two, so mirror that here to
+          # keep the cut points identical to Go's.
+          measured = keycap ? base_width : cluster_width
+          ignoring = true if !ignoring && cur_width + measured > width
+
+          if ignoring
+            i = end_i
+            next
+          end
+
+          io.write(bytes[i, end_i - i])
+          cur_width += measured
+          i = end_i
         end
       end
     end
@@ -622,7 +707,11 @@ module Lipgloss
         return j
       end
 
-      # Other single-char escape sequence
+      # Other single-char escape sequence. A bare ESC followed by another ESC
+      # consumes only itself, so the following escape still parses (Go's parser
+      # behaves the same way when ESC appears as content).
+      return i + 1 if second == 0x1b_u8
+
       i + 2
     end
 
@@ -663,7 +752,6 @@ module Lipgloss
     end
 
     private def self.cell_width_codepoint(cp : Int32) : Int32
-      return 0 if cp == 0x200D
       return 0 if cp == 0xFE0E || cp == 0xFE0F
       return 0 if (0x1F3FB..0x1F3FF).includes?(cp)
       return 0 if combining_mark_codepoint?(cp)
@@ -691,6 +779,24 @@ module Lipgloss
       return true if (0x0E34..0x0E3A).includes?(cp)
       return true if (0x0E47..0x0E4E).includes?(cp)
       false
+    end
+
+    # Extending marks that join the preceding grapheme cluster and add no
+    # width of their own: combining marks, the text presentation selector,
+    # emoji modifiers (skin tones), the enclosing keycap and emoji tag
+    # sequences. ZWJ and VS16 are handled before this check because they
+    # change the cluster rather than just extending it.
+    private def self.extending_codepoint?(cp : Int32) : Bool
+      return true if cp == 0xFE0E
+      return true if (0x1F3FB..0x1F3FF).includes?(cp)
+      return true if cp == 0x20E3
+      return true if (0xE0020..0xE007F).includes?(cp)
+      combining_mark_codepoint?(cp)
+    end
+
+    # Regional indicators (U+1F1E6..U+1F1FF) pair up into flag clusters.
+    private def self.regional_indicator?(cp : Int32) : Bool
+      (0x1F1E6..0x1F1FF).includes?(cp)
     end
   end
 
@@ -2867,11 +2973,15 @@ module Lipgloss
 
       border_width = 0
       border_height = 0
-      if !inline_val && set?(Props::BorderStyle)
-        border_width += 1 if border_left?
-        border_width += 1 if border_right?
-        border_height += 1 if border_top?
-        border_height += 1 if border_bottom?
+      # Go subtracts the border size from width/height even in inline mode (it
+      # only skips drawing the border), and uses 1 per side when a border style
+      # is set without explicit sides.
+      if set?(Props::BorderStyle)
+        implicit = border_style_set_without_sides?
+        border_width += implicit ? 1 : border_left_size
+        border_width += implicit ? 1 : border_right_size
+        border_height += implicit ? 1 : border_top_size
+        border_height += implicit ? 1 : border_bottom_size
       end
 
       content_width_val = width_val > 0 ? Math.max(width_val - border_width, 0) : 0
@@ -2948,14 +3058,22 @@ module Lipgloss
           end
         end.join('\n')
       elsif !pen_codes.empty?
+        # Go wraps every line in the pen, empty lines included, so a blank line
+        # inside a styled block still emits open/reset sequences.
+        pen = "\e[#{pen_codes.join(';')}m"
         lines = str.split('\n')
-        str = lines.map do |line|
-          if line.empty?
-            line
-          else
-            "\e[#{pen_codes.join(';')}m#{line}\e[m"
-          end
-        end.join('\n')
+        str = lines.map { |line| "#{pen}#{line}\e[m" }.join('\n')
+      end
+
+      # Go wraps only the rendered text in the hyperlink, before padding,
+      # alignment, borders and margins, so those stay outside the link.
+      if set?(Props::Hyperlink) && (url = @hyperlink_url)
+        link_open = if @hyperlink_params.empty?
+                      "\e]8;;#{url}\a"
+                    else
+                      "\e]8;#{@hyperlink_params};#{url}\a"
+                    end
+        str = "#{link_open}#{str}\e]8;;\a"
       end
 
       whitespace_codes = [] of String
@@ -2966,7 +3084,7 @@ module Lipgloss
       if color_whitespace && bg
         whitespace_codes.concat(bg.background_codes.map(&.to_s))
       end
-      if style_whitespace && ul
+      if color_whitespace && ul
         whitespace_codes.concat(ul_codes_strings)
       end
       whitespace_open = whitespace_codes.empty? ? "" : "\e[#{whitespace_codes.join(';')}m"
@@ -3003,9 +3121,12 @@ module Lipgloss
         str = align_text_vertical(str, @align_vertical, content_height_val)
       end
 
-      # Apply width/alignment
-      if content_width_val > 0 || (str.includes?('\n') && !str.ends_with?('\n'))
-        str = align_text_horizontal(str, @align_horizontal, content_width_val)
+      # Apply width/alignment. Go runs this on every multi-line block (not only
+      # when a width is set), which is what fills the bare newlines left by
+      # vertical padding, height and margins.
+      if str.includes?('\n') || content_width_val != 0
+        str = align_text_horizontal(str, @align_horizontal, content_width_val,
+          whitespace_open, whitespace_close)
       end
 
       # Apply border
@@ -3030,15 +3151,6 @@ module Lipgloss
         if lines.size > max_height_val
           str = lines[0, max_height_val].join('\n')
         end
-      end
-
-      if set?(Props::Hyperlink) && (url = @hyperlink_url)
-        open = if @hyperlink_params.empty?
-                 "\e]8;;#{url}\a"
-               else
-                 "\e]8;#{@hyperlink_params};#{url}\a"
-               end
-        str = "#{open}#{str}\e]8;;\a"
       end
 
       str
@@ -3353,29 +3465,36 @@ module Lipgloss
       Lipgloss.wrap(str, width)
     end
 
-    private def align_text_horizontal(str : String, pos : Position, width : Int32) : String
-      lines = str.split('\n')
+    # Go parity: align.go#alignTextHorizontal. Every line is padded to
+    # max(widest line, width) - including empty lines, which is how Go fills
+    # the bare newlines left by vertical padding, height and top/bottom
+    # margins. The added spaces are wrapped in the whitespace pen when one is
+    # active (`teWhitespace` in Go: reverse plus, depending on
+    # color_whitespace/style_whitespace, the colours).
+    private def align_text_horizontal(str : String, pos : Position, width : Int32,
+                                      whitespace_open : String = "", whitespace_close : String = "") : String
+      lines, widest = Lipgloss.get_lines(str)
+      target = Math.max(widest, width)
 
-      # Calculate actual width needed
-      actual_width = width > 0 ? width : (lines.max_of? { |line| Text.width(line) } || 0)
+      style_spaces = ->(count : Int32) do
+        spaces = " " * count
+        whitespace_open.empty? ? spaces : "#{whitespace_open}#{spaces}#{whitespace_close}"
+      end
 
       lines.map do |line|
-        line_width = Text.width(line)
-        gap = actual_width - line_width
+        short_amount = target - Text.width(line)
+        next line if short_amount <= 0
 
-        if gap <= 0
-          line
-        else
-          case pos
-          when Position::Right
-            " " * gap + line
-          when Position::Center
-            left = gap // 2
-            right = gap - left
-            " " * left + line + " " * right
-          else # Left
-            line + " " * gap
-          end
+        case pos
+        when Position::Right
+          style_spaces.call(short_amount) + line
+        when Position::Center
+          # Go puts the remainder on the right and styles each side separately.
+          left = short_amount // 2
+          right = left + short_amount % 2
+          style_spaces.call(left) + line + style_spaces.call(right)
+        else # Left
+          line + style_spaces.call(short_amount)
         end
       end.join('\n')
     end

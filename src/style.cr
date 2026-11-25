@@ -8,8 +8,35 @@ require "ansi"
 require "./initialize_with"
 
 module Lipgloss
-  # Global setting for adaptive colors
-  class_property? has_dark_background : Bool = true
+  # Go parity: compat/color.go's `HasDarkBackground`. Go sets it in the compat
+  # package's `init`, querying OSC 11 unless NO_COLOR is set. Crystal has a
+  # single require graph, so an init-time query would run for every consumer of
+  # the library (including `crystal spec`); the query is deferred to first use
+  # and memoized instead. The value, the NO_COLOR short-circuit and the
+  # "query failed means dark" rule are Go's.
+  @@has_dark_background : Bool? = nil
+
+  def self.has_dark_background? : Bool
+    # Explicit nil check: `false` is a real value here, not "unset".
+    value = @@has_dark_background
+    return value unless value.nil?
+
+    detected = detect_dark_background
+    @@has_dark_background = detected
+    detected
+  end
+
+  def self.has_dark_background=(value : Bool) : Bool
+    @@has_dark_background = value
+  end
+
+  # NO_COLOR disables colour behaviour, so the background is treated as light
+  # and no query is attempted (Go v2.1.1, lipgloss#692).
+  private def self.detect_dark_background : Bool
+    no_color = ENV["NO_COLOR"]?
+    return false if no_color && !no_color.empty?
+    has_dark_background(STDIN, STDOUT)
+  end
 
   # Go parity: style.go abs.
   def self.abs(value : Int32) : Int32
@@ -824,11 +851,17 @@ module Lipgloss
       @true_color || @ansi256 || @ansi
     end
 
-    # Go parity: compat/color.go CompleteColor.RGBA (zero when unset).
+    # Go parity: compat/color.go CompleteColor.RGBA. The variant is chosen by
+    # the compat profile (the detected terminal profile), and profiles outside
+    # TrueColor/ANSI256/ANSI fall back to NoColor's opaque black.
     def rgba : {UInt32, UInt32, UInt32, UInt32}
-      color = resolve
-      return {0_u32, 0_u32, 0_u32, 0_u32} unless color
-      color.rgba
+      chosen = case Compat.profile
+               when ColorProfile::TrueColor then @true_color
+               when ColorProfile::ANSI256   then @ansi256
+               when ColorProfile::ANSI      then @ansi
+               else                              nil
+               end
+      chosen ? chosen.rgba : {0_u32, 0_u32, 0_u32, 0xFFFF_u32}
     end
   end
 
@@ -3338,12 +3371,11 @@ module Lipgloss
       case c
       when Color
         apply_color_profile(c)
-      when AdaptiveColor
-        apply_color_profile(c.resolve)
-      when CompleteColor
-        resolve_complete_color(c)
-      when CompleteAdaptiveColor
-        resolve_complete_color(c.resolve)
+      when AdaptiveColor, CompleteColor, CompleteAdaptiveColor
+        # Go parity: compat colours satisfy color.Color through RGBA, so the
+        # renderer writes their resolved 16-bit channels as a truecolor SGR
+        # instead of keeping the palette kind of the colour they pick.
+        rgba_to_color(c.rgba)
       when NoColor
         nil
       else
@@ -3351,31 +3383,15 @@ module Lipgloss
       end
     end
 
-    private def resolve_complete_color(c : CompleteColor) : Color?
-      case @style_renderer.color_profile
-      when ColorProfile::ASCII
-        nil
-      when ColorProfile::ANSI
-        if cc = c.ansi
-          apply_color_profile(cc)
-        elsif cc = c.ansi256
-          apply_color_profile(cc)
-        elsif cc = c.true_color
-          apply_color_profile(cc)
-        end
-      when ColorProfile::ANSI256
-        if cc = c.ansi256
-          apply_color_profile(cc)
-        elsif cc = c.true_color
-          apply_color_profile(cc)
-        elsif cc = c.ansi
-          apply_color_profile(cc)
-        end
-      else # TrueColor
-        c.true_color || c.ansi256 || c.ansi
-      end
+    # Expands a compat colour's 16-bit channels back into an RGB colour.
+    private def rgba_to_color(rgba : {UInt32, UInt32, UInt32, UInt32}) : Color
+      r, g, b, _a = rgba
+      Color.rgb((r >> 8).to_i, (g >> 8).to_i, (b >> 8).to_i)
     end
 
+    # Go parity: compat/color.go CompleteColor.RGBA switches on the compat
+    # `Profile` global, which is the detected terminal profile, not a
+    # per-style render-time setting.
     private def apply_color_profile(color : Color) : Color?
       profile = @style_renderer.color_profile
       return nil if profile == ColorProfile::ASCII

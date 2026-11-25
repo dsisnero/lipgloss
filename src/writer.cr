@@ -19,7 +19,7 @@ module Lipgloss
   end
 
   # Get the color profile from the writer (if it's a Colorprofile::Writer)
-  private def self.writer_profile : Colorprofile::Profile
+  def self.writer_profile : Colorprofile::Profile
     w = writer
     case w
     when Colorprofile::Writer

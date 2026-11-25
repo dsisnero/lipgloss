@@ -83,7 +83,7 @@ compat/color.go::class::CompleteColor	class	ported	src/style.cr::class::Complete
 compat/color.go::method::AdaptiveColor.RGBA	method	ported	src/style.cr::method::AdaptiveColor.rgba	resolves light/dark then rgba
 compat/color.go::method::CompleteAdaptiveColor.RGBA	method	ported	src/style.cr::method::CompleteAdaptiveColor.rgba	resolves light/dark then rgba
 compat/color.go::method::CompleteColor.RGBA	method	ported	src/style.cr::method::CompleteColor.rgba	zero value when unset
-compat/color.go::function::init	function	intentional_divergence	src/compat/color.cr	package init has no Crystal counterpart: Compat initializes on demand, and the library does no init-time terminal query (see plans/parity.md Phase 2/20)
+compat/color.go::function::init	function	ported	src/compat/color.cr	detection deferred to first use and memoized because Crystal has one require graph; the value, the NO_COLOR short-circuit and query-failure-means-dark are Go's
 examples/blending/border-blend-rotation/bubbletea/main.go::class::borderRotationTickMsg	class	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
 examples/blending/border-blend-rotation/bubbletea/main.go::class::model	class	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
 examples/blending/border-blend-rotation/bubbletea/main.go::const::borderRotationFPS	const	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree

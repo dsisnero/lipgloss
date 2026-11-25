@@ -6,12 +6,10 @@ module Lipgloss
     alias CompleteColor = Lipgloss::CompleteColor
     alias CompleteAdaptiveColor = Lipgloss::CompleteAdaptiveColor
 
-    # Go parity (v2.1.1, lipgloss#692): with NO_COLOR set (any non-empty value)
-    # the background is reported as light and no query is attempted. Crystal has
-    # no init-time terminal query at all, so there is nothing to skip.
+    # Go parity: compat/color.go's HasDarkBackground, including the NO_COLOR
+    # short-circuit (v2.1.1, lipgloss#692). The value is shared with the root
+    # module, which is where the memoized query lives.
     def self.has_dark_background : Bool
-      no_color = ENV["NO_COLOR"]?
-      return false if no_color && !no_color.empty?
       Lipgloss.has_dark_background?
     end
 
@@ -19,16 +17,26 @@ module Lipgloss
       Lipgloss.has_dark_background = value
     end
 
+    # Go parity: compat/color.go's `Profile` is whatever colorprofile.Detect
+    # resolved for the terminal. Crystal's writer already runs that detection, so
+    # the default is the writer's profile; an explicit assignment (as specs and
+    # callers do) overrides it.
+    @@profile : ColorProfile? = nil
+
     def self.profile : ColorProfile
-      StyleRenderer.default.color_profile
+      value = @@profile
+      return value unless value.nil?
+      detected = Lipgloss.writer_profile
+      @@profile = detected
+      detected
     end
 
-    def self.profile=(value : ColorProfile)
-      StyleRenderer.default.color_profile = value
+    def self.profile=(value : ColorProfile) : ColorProfile
+      @@profile = value
     end
 
-    # Initialize defaults from current runtime state.
-    self.has_dark_background = Lipgloss.has_dark_background?
-    self.profile = StyleRenderer.default.color_profile
+    # Go runs both detections in `init`; Crystal defers them to first use (see
+    # `Lipgloss.has_dark_background?` and `Compat.profile`), which keeps requiring
+    # the library free of terminal side effects without changing the values.
   end
 end

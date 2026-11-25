@@ -585,12 +585,16 @@ module Lipgloss
         self
       end
 
+      # Go parity: table.go#style. The style function's result inherits the base
+      # style, and without a style function the base style itself is the cell
+      # style.
       def style(row : Int32, col : Int32) : Style
-        if func = @style_func
-          func.call(row, col)
-        else
-          Style.new
-        end
+        cell_style = if func = @style_func
+                       func.call(row, col)
+                     else
+                       Style.new
+                     end
+        cell_style.inherit(@base_style)
       end
 
       def data(data : Data) : self
@@ -650,12 +654,13 @@ module Lipgloss
       end
 
       def border_style(style : Style) : self
-        @border_style = style
+        @border_style = style.inherit(@base_style)
         self
       end
 
       def base_style(style : Style) : self
         @base_style = style
+        @border_style = @border_style.inherit(style)
         self
       end
 
@@ -695,41 +700,39 @@ module Lipgloss
 
         resize
 
-        prefix_parts = [] of String
-        prefix_parts << construct_top_border if @border_top
-        prefix_parts << construct_headers if has_headers
-        prefix = prefix_parts.join("\n")
-        prefix += "\n" unless prefix.empty?
-
         io = String::Builder.new
-        io << prefix
+        # Go writes the newline after the top border unconditionally, even when
+        # the border itself renders as an empty string.
+        if @border_top
+          io << construct_top_border
+          io << "\n"
+        end
+        io << construct_headers if has_headers
 
         bottom = @border_bottom ? construct_bottom_border : ""
 
         if @data.rows > 0
-          if @use_manual_height
-            (@first_visible_row_index...@data.rows).each do |row_index|
-              break if @last_visible_row_index != -2 && row_index > @last_visible_row_index
-              io << construct_row(row_index, false)
-            end
-            if @last_visible_row_index != -2
-              io << construct_row(@last_visible_row_index + 1, true)
-            end
-          else
-            (@offset...@data.rows).each do |row_index|
-              io << construct_row(row_index, false)
-            end
+          (@first_visible_row_index...@data.rows).each do |row_index|
+            break if @last_visible_row_index != -2 && row_index > @last_visible_row_index
+            io << construct_row(row_index, false)
+          end
+          if @last_visible_row_index != -2
+            io << construct_row(@last_visible_row_index + 1, true)
           end
         end
 
         io << bottom
 
-        max_h = @use_manual_height ? Math.min(@height, compute_height) : compute_height
+        # Go trims one trailing newline before the final clamp; without that the
+        # last empty line gets padded by the alignment pass and shows up as
+        # trailing spaces.
+        body = io.to_s
+        body = body[0, body.size - 1] if body.ends_with?('\n')
 
-        @base_style
-          .max_height(max_h)
+        Style.new
+          .max_height(Math.min(@height, compute_height))
           .max_width(@width)
-          .render(io.to_s)
+          .render(body)
       end
 
       # Expose resize for debugging/testing
@@ -863,9 +866,9 @@ module Lipgloss
         cells.map!(&.rstrip('\n'))
         s = String::Builder.new
         s << Lipgloss.join_horizontal(Lipgloss::Position::Top, cells)
+        s << "\n"
 
         if @border_header
-          s << "\n"
           if @border_left
             s << @border_style.render(@border.middle_left)
           end
@@ -878,6 +881,7 @@ module Lipgloss
           if @border_right
             s << @border_style.render(@border.middle_right)
           end
+          s << "\n"
         end
 
         s.to_s
@@ -943,7 +947,9 @@ module Lipgloss
 
         cells.map!(&.rstrip('\n'))
         sb << Lipgloss.join_horizontal(Lipgloss::Position::Top, cells)
-        sb << "\n" if index < @data.rows - 1 || @border_bottom
+        # Go appends the newline unconditionally; the caller trims one trailing
+        # newline from the whole table.
+        sb << "\n"
 
         if @border_row && index < @data.rows - 1 && !is_overflow
           sb << @border_style.render(@border.middle_left) if @border_left
@@ -1010,21 +1016,9 @@ module Lipgloss
       end
     end
 
+    # Go parity: the table calls ansi.Truncate with an ellipsis tail.
     def self.truncate(text : String, width : Int32, tail : String = "") : String
-      return "" if width <= 0
-      return text if Lipgloss::Text.width(text) <= width
-
-      target = [width - Lipgloss::Text.width(tail), 0].max
-      visible = String::Builder.new
-      current = 0
-      text.each_grapheme do |grapheme|
-        g_width = Lipgloss::Text.width(grapheme.to_s)
-        break if current + g_width > target
-        visible << grapheme
-        current += g_width
-      end
-      visible << tail
-      visible.to_s
+      Lipgloss::Text.truncate(text, width, tail)
     end
   end
 end

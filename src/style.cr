@@ -505,6 +505,29 @@ module Lipgloss
       max_width
     end
 
+    # Go parity: ansi.StringWidth. Same cluster widths as `width`, but it sums
+    # across newlines instead of reporting the widest line, which is what
+    # ansi.Truncate measures with (lipgloss.Width is `width`).
+    def self.sum_width(text : String) : Int32
+      bytes = text.to_slice
+      total = 0
+      i = 0
+
+      while i < bytes.size
+        b = bytes[i]
+        if b == 0x1b_u8
+          i = consume_escape_sequence(bytes, i)
+          next
+        end
+
+        end_i, cluster_width = cluster_at(bytes, i)
+        total += cluster_width
+        i = end_i
+      end
+
+      total
+    end
+
     # Byte range and display width of the grapheme cluster starting at `i`.
     #
     # The cluster is the base rune plus everything that attaches to it: emoji
@@ -593,13 +616,16 @@ module Lipgloss
 
     # Truncate text to width, respecting ANSI codes and grapheme clusters.
     #
-    # Go parity with ansi.Truncate (tail ""): a string that already fits comes
-    # back untouched; otherwise whole clusters are kept up to `width` cells and
-    # every escape sequence is passed through, including the ones after the cut
-    # point (so a trailing reset survives and the output stays well formed).
-    def self.truncate(text : String, width : Int32) : String
-      return text if width <= 0
-      return text if self.width(text) <= width
+    # Go parity with ansi.Truncate: measured with ansi.StringWidth (summed
+    # across newlines), a string that already fits comes back untouched,
+    # otherwise whole clusters are kept up to `width` cells, the tail is written
+    # at the cut point, and every escape sequence is passed through - including
+    # the ones after the cut, so a trailing reset survives.
+    def self.truncate(text : String, width : Int32, tail : String = "") : String
+      return text if sum_width(text) <= width
+
+      length = width - sum_width(tail)
+      return "" if length < 0
 
       cur_width = 0
       ignoring = false
@@ -622,7 +648,10 @@ module Lipgloss
           # one cell even though StringWidth reports two, so mirror that here to
           # keep the cut points identical to Go's.
           measured = keycap ? base_width : cluster_width
-          ignoring = true if !ignoring && cur_width + measured > width
+          if !ignoring && cur_width + measured > length
+            ignoring = true
+            io << tail
+          end
 
           if ignoring
             i = end_i

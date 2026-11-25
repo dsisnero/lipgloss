@@ -41,11 +41,13 @@ module Lipgloss::Tree
 
       lines = [] of String
       if root && !node.value.empty?
+        # Go parity: the padded root line is built from the raw name plus the
+        # styled padding, then rendered through the root style again.
         line = @style.root.render(node.value)
         if (pad = @width - Lipgloss::Text.width(line)) > 0
-          line = line + @style.root.render(" " * pad)
+          line = node.value + @style.root.render(" " * pad)
         end
-        lines << line
+        lines << @style.root.render(line)
       end
 
       max_prefix_width = 0
@@ -69,12 +71,16 @@ module Lipgloss::Tree
         indent = indent_style.render(@indenter.call(visible_children, i))
         node_prefix = enum_style.render(@enumerator.call(visible_children, i))
 
+        # Go keeps the enumerator's background on the alignment padding and on
+        # the parent prefix, so an empty prefix still produces a styled run.
+        enum_bg_style = Lipgloss::Style.new.background(enum_style.get_background)
+
         if (pad = max_prefix_width - Lipgloss::Text.width(node_prefix)) > 0
-          node_prefix = (" " * pad) + node_prefix
+          node_prefix = enum_bg_style.render(" " * pad) + node_prefix
         end
 
         item = item_style.render(child.value)
-        multiline_prefix = prefix
+        multiline_prefix = enum_bg_style.render(prefix)
 
         while render_height(item) > render_height(node_prefix)
           node_prefix = Lipgloss.join_vertical(Lipgloss::Position::Left, node_prefix, indent)
@@ -107,16 +113,14 @@ module Lipgloss::Tree
         i += 1
       end
 
-      normalize_sgr_reset(lines.join('\n'))
+      # Go does not rewrite the SGR resets that appear in item text: an input
+      # "\e[0m" stays "\e[0m" and only its own resets are "\e[m".
+      lines.join('\n')
     end
 
     private def render_height(value : String) : Int32
       h = Lipgloss::Text.height(value)
       h == 0 ? 1 : h
-    end
-
-    private def normalize_sgr_reset(value : String) : String
-      value.gsub("\e[0m", "\e[m")
     end
   end
 end

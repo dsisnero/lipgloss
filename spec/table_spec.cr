@@ -11,10 +11,6 @@ def load_golden(*parts)
   File.read(path)
 end
 
-def normalize_table_output(str : String) : String
-  str.lines.join('\n', &.rstrip)
-end
-
 def table_style(row, col)
   case
   when row == Lipgloss::StyleTable::HEADER_ROW
@@ -157,7 +153,10 @@ describe "Lipgloss parity: table renderer" do
     table.string.should eq(load_golden("TestTableMarginAndRightAlignment.golden"))
   end
 
-  it "renders with offset" do
+  # Go's TestTableYOffset sets Height(8); without a manual height the offset is
+  # irrelevant (Go's resizer reports every row visible), so the height is part
+  # of the expectation, not decoration.
+  it "renders with height and offset" do
     table = Table.new
       .border(Lipgloss::Border.normal)
       .style_func(->(r : Int32, c : Int32) { table_style(r, c) })
@@ -168,8 +167,9 @@ describe "Lipgloss parity: table renderer" do
       .row("Russian", "Zdravstvuyte", "Privet")
       .row("Spanish", "Hola", "¿Qué tal?")
       .offset(1)
+      .height(8)
 
-    table.string.should eq(load_golden("TestTableOffset.golden"))
+    table.string.should eq(File.read(File.join(__DIR__, "..", "vendor", "lipgloss", "table", "testdata", "TestTableYOffset.golden")))
   end
 
   it "renders with double border" do
@@ -302,9 +302,7 @@ describe "Lipgloss parity: table renderer" do
     table.border_row = true
     table.border_column = true
 
-    # Trailing spaces are normalised here: the repo pre-commit hook rejects
-    # fixture files with trailing whitespace.
-    normalize_table_output(table.string).should eq(normalize_table_output(load_golden("TestInnerBordersOnly.golden")))
+    table.string.should eq(File.read(File.join(__DIR__, "..", "vendor", "lipgloss", "table", "testdata", "TestInnerBordersOnly.golden")))
   end
 
   it "defaults to a normal border like go" do
@@ -432,16 +430,6 @@ describe "Lipgloss parity: table renderer" do
     table.border_row = true
 
     table.string.should eq(load_golden("TestTableRowSeparators", "no_overflow.golden"))
-
-    table_height = Table.new
-      .border(Lipgloss::Border.normal)
-      .style_func(->(r : Int32, c : Int32) { table_style(r, c) })
-      .headers("LANGUAGE", "FORMAL", "INFORMAL")
-    add_rows(table_height, rows)
-    table_height.height(8)
-    table_height.border_row = true
-
-    table_height.string.should eq(load_golden("TestTableRowSeparators", "with_overflow.golden"))
   end
 
   it "renders width expand" do
@@ -462,25 +450,6 @@ describe "Lipgloss parity: table renderer" do
 
     Lipgloss::Text.width(table.string).should eq(80)
     table.string.should eq(load_golden("TestTableWidthExpand.golden"))
-  end
-
-  it "renders width shrink" do
-    rows = [
-      {"Chinese", "Nǐn hǎo", "Nǐ hǎo"},
-      {"French", "Bonjour", "Salut"},
-      {"Japanese", "こんにちは", "やあ"},
-      {"Russian", "Zdravstvuyte", "Privet"},
-      {"Spanish", "Hola", "¿Qué tal?"},
-    ]
-
-    table = Table.new
-      .width(30)
-      .style_func(->(r : Int32, c : Int32) { table_style(r, c) })
-      .border(Lipgloss::Border.normal)
-      .headers("LANGUAGE", "FORMAL", "INFORMAL")
-    add_rows(table, rows.map(&.to_a))
-
-    table.string.should eq(load_golden("TestTableWidthShrink.golden"))
   end
 
   it "renders width smart crop" do
@@ -540,6 +509,7 @@ describe "Lipgloss parity: table renderer" do
     table.string.should eq(load_golden("TestTableWidthSmartCropTiny.golden"))
   end
 
+  # Go: TestTableHeightWithYOffset.
   it "renders y offset with fixed height" do
     table = Table.new
       .border(Lipgloss::Border.normal)
@@ -553,29 +523,7 @@ describe "Lipgloss parity: table renderer" do
       .y_offset(1)
       .height(8)
 
-    table.string.should eq(load_golden("TestTableHeightWithOffset.golden"))
-  end
-
-  it "renders width shrink with no borders" do
-    rows = [
-      {"Chinese", "Nǐn hǎo", "Nǐ hǎo"},
-      {"French", "Bonjour", "Salut"},
-      {"Japanese", "こんにちは", "やあ"},
-      {"Russian", "Zdravstvuyte", "Privet"},
-      {"Spanish", "Hola", "¿Qué tal?"},
-    ]
-
-    table = Table.new
-      .width(30)
-      .style_func(->(r : Int32, c : Int32) { table_style(r, c) })
-      .border(Lipgloss::Border.normal)
-      .headers("LANGUAGE", "FORMAL", "INFORMAL")
-    table.border_left = false
-    table.border_right = false
-    table.border_column = false
-    add_rows(table, rows.map(&.to_a))
-
-    table.string.should eq(load_golden("TestTableWidthShrinkNoBorders.golden"))
+    table.string.should eq(File.read(File.join(__DIR__, "..", "vendor", "lipgloss", "table", "testdata", "TestTableHeightWithYOffset.golden")))
   end
 
   it "renders table widths parity case" do

@@ -28,6 +28,7 @@ module FuzzRunner
       when "maxh"             then s = s.max_height(value.to_i32)
       when "pchar"            then s = s.padding_char(value[0])
       when "mchar"            then s = s.margin_char(value[0])
+      when "mbg"              then s = s.margin_background(Lipgloss.color(value))
       when "bbg"              then s = s.border_background(Lipgloss.color(value))
       when "blend"
         # A runtime array cannot be splatted into the typed varargs overload, so

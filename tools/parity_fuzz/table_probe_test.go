@@ -189,6 +189,8 @@ func TestParityFuzzTableProbe(t *testing.T) {
 				tbl = tbl.YOffset(atoi(value))
 			case "wrap":
 				tbl = tbl.Wrap(value == "1")
+			case "fitc":
+				tbl = tbl.FitContent()
 			default:
 				panic("unknown op " + op)
 			}

@@ -57,13 +57,14 @@ cases = [] of FuzzCase
 build_ops = -> do
   ops = [] of String
   rng.rand(0..8).times do
-    case rng.rand(0..21)
+    case rng.rand(0..22)
     when 0
       ops << style_ops.sample(rng)
       ops << "ustyle:#{underline_styles.sample(rng)}" if rng.rand(4) == 0
-    when 1 then ops << "fg:#{colors.sample(rng)}"
-    when 2 then ops << "bg:#{colors.sample(rng)}"
-    when 3 then ops << "ul:#{colors.sample(rng)}"
+    when  1 then ops << "fg:#{colors.sample(rng)}"
+    when  2 then ops << "bg:#{colors.sample(rng)}"
+    when  3 then ops << "ul:#{colors.sample(rng)}"
+    when 22 then ops << "mbg:#{colors.sample(rng)}"
     when 4
       ops << (rng.rand(2) == 0 ? "pad:#{rng.rand(0..3)}" : "pad:#{rng.rand(0..2)},#{rng.rand(0..3)}")
     when 5

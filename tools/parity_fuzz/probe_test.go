@@ -117,6 +117,8 @@ func fuzzStyle(ops []string) lipgloss.Style {
 			s = s.UnderlineColor(lipgloss.Color(value))
 		case "bfg":
 			s = s.BorderForeground(lipgloss.Color(value))
+		case "mbg":
+			s = s.MarginBackground(lipgloss.Color(value))
 		case "bbg":
 			s = s.BorderBackground(lipgloss.Color(value))
 		case "blend":

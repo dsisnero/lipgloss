@@ -103,6 +103,7 @@ module TableFuzzRunner
         when "h"      then tbl = tbl.height(value.to_i32)
         when "y"      then tbl = tbl.y_offset(value.to_i32)
         when "wrap"   then tbl = tbl.wrap(value == "1")
+        when "fitc"   then tbl = tbl.fit_content
         else
           raise "unknown op #{op}"
         end

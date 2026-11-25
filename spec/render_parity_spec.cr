@@ -15,7 +15,7 @@ describe "Lipgloss parity: render corpus" do
     {"attrs", s.call.bold(true).italic(true).faint(true).reverse(true).blink(true).strikethrough(true).strikethrough_spaces(true), "hi", "\e[1;3;7;5;2;9mh\e[m\e[1;3;7;5;2;9mi\e[m"},
     {"border_fg_named", s.call.border(Lipgloss::Border.normal, true).border_foreground(Lipgloss::Color.new(Lipgloss::Color::Type::Named, 2)), "hi", "\e[32m┌──┐\e[m\n\e[32m│\e[mhi\e[32m│\e[m\n\e[32m└──┘\e[m"},
     {"border_padding_char", s.call.border(Lipgloss::Border.normal, true).padding(1, 2).padding_char('*'), "hi", "┌──────┐\n│      │\n│**hi**│\n│      │\n└──────┘"},
-    {"margin_char_bg", s.call.margin(1, 2).margin_char('.').margin_background(Lipgloss::Color.new(Lipgloss::Color::Type::Named, 4)), "hi", "\e[44m      \n\e[m\e[44m..\e[mhi\e[44m..\e[m\e[44m\n      \e[m"},
+    {"margin_char_bg", s.call.margin(1, 2).margin_char('.').margin_background(Lipgloss::Color.new(Lipgloss::Color::Type::Named, 4)), "hi", "\e[44m      \e[m\n\e[44m..\e[mhi\e[44m..\e[m\n\e[44m      \e[m"},
     {"width_align", s.call.width(10).align(Lipgloss::Position::Center), "hi", "    hi    "},
     {"height_align", s.call.height(3).align_vertical(Lipgloss::Position::Bottom), "hi", "  \n  \nhi"},
     {"inline_padding", s.call.inline(true).padding(1, 2), "hi", "hi"},

@@ -45,6 +45,7 @@ count.times do |i|
   ops << "h:#{rng.rand(1..6)}" if rng.rand(5) == 0
   ops << "y:#{rng.rand(0..3)}" if rng.rand(6) == 0
   ops << "wrap:#{rng.rand(2)}" if rng.rand(3) == 0
+  ops << "fitc" if rng.rand(4) == 0
 
   cases << {id: "t#{i}", headers: headers, rows: rows, ops: ops}
 end

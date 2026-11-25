@@ -44,19 +44,19 @@ describe "Lipgloss parity: word wrapping" do
   # kind, and partial resets clear only their own attribute/color. Expected
   # values captured from Go's lipgloss.Wrap.
   style_cases = [
-    {"\e[31;1mX\nY", "\e[31;1mX\e[m\n\e[1;31mY"},
-    {"\e[1m\e[31mX\nY", "\e[1m\e[31mX\e[m\n\e[1;31mY"},
-    {"\e[31m\e[1mX\nY", "\e[31m\e[1mX\e[m\n\e[1;31mY"},
-    {"\e[31;4;1mX\nY", "\e[31;4;1mX\e[m\n\e[1;4;31mY"},
-    {"\e[38;5;196mX\nY", "\e[38;5;196mX\e[m\n\e[38;5;196mY"},
-    {"\e[38;2;10;20;30;1mX\nY", "\e[38;2;10;20;30;1mX\e[m\n\e[1;38;2;10;20;30mY"},
+    {"\e[31;1mX\nY", "\e[31;1mX\e[m\n\e[1;31mY\e[m"},
+    {"\e[1m\e[31mX\nY", "\e[1m\e[31mX\e[m\n\e[1;31mY\e[m"},
+    {"\e[31m\e[1mX\nY", "\e[31m\e[1mX\e[m\n\e[1;31mY\e[m"},
+    {"\e[31;4;1mX\nY", "\e[31;4;1mX\e[m\n\e[1;4;31mY\e[m"},
+    {"\e[38;5;196mX\nY", "\e[38;5;196mX\e[m\n\e[38;5;196mY\e[m"},
+    {"\e[38;2;10;20;30;1mX\nY", "\e[38;2;10;20;30;1mX\e[m\n\e[1;38;2;10;20;30mY\e[m"},
     # ITU-T T.416 colon form: both implementations read it as a truecolor SGR
     # and re-emit the pen with semicolons on the continuation line.
-    {"\e[38:2:10:20:30mX\nY", "\e[38:2:10:20:30mX\e[m\n\e[38;2;10;20;30mY"},
+    {"\e[38:2:10:20:30mX\nY", "\e[38:2:10:20:30mX\e[m\n\e[38;2;10;20;30mY\e[m"},
     {"\e[1mX\e[22m\nY", "\e[1mX\e[22m\nY"},
     {"\e[31mX\e[39m\nY", "\e[31mX\e[39m\nY"},
     {"\e[4mX\e[24m\nY", "\e[4mX\e[24m\nY"},
-    {"\e[31;48;5;33mX\nY", "\e[31;48;5;33mX\e[m\n\e[31;48;5;33mY"},
+    {"\e[31;48;5;33mX\nY", "\e[31;48;5;33mX\e[m\n\e[31;48;5;33mY\e[m"},
   ]
 
   it "re-emits the pen like go across wrapped lines" do
@@ -72,11 +72,11 @@ describe "Lipgloss parity: word wrapping" do
   # Before ultraviolet 1.1.10 Crystal re-split the parameter string and drifted
   # (`38;2::10:20:30` was faint instead of black); see plans/parity.md Phase 18.
   mixed_sgr_cases = [
-    {"\e[38;2::10:20:30mX\nY", "\e[38;2::10:20:30mX\e[m\n\e[30mY"},
-    {"\e[38;2;10:20:30mX\nY", "\e[38;2;10:20:30mX\e[m\n\e[2;30mY"},
-    {"\e[1;31:4mX\nY", "\e[1;31:4mX\e[m\n\e[1;4;31mY"},
+    {"\e[38;2::10:20:30mX\nY", "\e[38;2::10:20:30mX\e[m\n\e[30mY\e[m"},
+    {"\e[38;2;10:20:30mX\nY", "\e[38;2;10:20:30mX\e[m\n\e[2;30mY\e[m"},
+    {"\e[1;31:4mX\nY", "\e[1;31:4mX\e[m\n\e[1;4;31mY\e[m"},
     {"\e[38;5::196mX\nY", "\e[38;5::196mX\nY"},
-    {"\e[38:2:10:20:30mX\nY", "\e[38:2:10:20:30mX\e[m\n\e[38;2;10;20;30mY"},
+    {"\e[38:2:10:20:30mX\nY", "\e[38:2:10:20:30mX\e[m\n\e[38;2;10;20;30mY\e[m"},
   ]
 
   it "matches go on mixed-separator sgr" do

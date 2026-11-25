@@ -21,8 +21,11 @@ crystal run "$root/tools/parity_fuzz/gen.cr" -- "$work/cases.ndjson" "$seed" "$c
 cp "$root/tools/parity_fuzz/probe_test.go" "$probe"
 (
   cd "$root/vendor/lipgloss"
+  # -count=1 disables the test cache: the case file is passed through the
+  # environment, which Go does not hash, so a cached PASS would leave a stale
+  # result file behind.
   FUZZ_CASES="$work/cases.ndjson" FUZZ_OUT="$work/go.json" \
-    go test -run TestParityFuzzProbe ./ >/dev/null
+    go test -count=1 -run TestParityFuzzProbe ./ >/dev/null
 )
 crystal run "$root/tools/parity_fuzz/run.cr" -- "$work/cases.ndjson" "$work/crystal.json"
 python3 "$root/tools/parity_fuzz/diff.py" "$work/cases.ndjson" "$work/go.json" "$work/crystal.json"

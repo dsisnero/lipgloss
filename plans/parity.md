@@ -41,7 +41,7 @@ in `AGENTS.md`.
   `list_spec.cr` / `tree_spec.cr` against Go's fixtures. Every expectation in
   the parity specs was captured from the Go implementation. On top of that,
   `tools/parity_fuzz/run.sh` renders random styles with both implementations
-  (Phase 16): 4,810 cases across three seeds, zero differences.
+  (Phase 16): 9,300 cases across six seeds after the fixes, zero differences.
 - **Scoping notes / gotchas:**
   - Upstream pin: `vendor/lipgloss` submodule @ `v2.0.5` (`5bd778d`); Go module
     path is `charm.land/lipgloss/v2`.
@@ -314,9 +314,14 @@ implementations and compares bytes (`tools/parity_fuzz/`).
 - [x] Regression specs: 17 whitespace-fill/hyperlink render cases and
       `spec/grapheme_width_parity_spec.cr` (widths, truncation, block sizing) —
       all expectations dumped from Go at the pin.
-- [x] Re-ran the sweep after the fixes: 510 (seed 1), 1,800 (seed 2) and 2,500
-      (seed 7) cases, zero differences. `crystal spec` stayed green throughout,
-      so none of the fixes regressed an existing expectation.
+- [x] Re-ran the sweep after the fixes: 1,800 (seed 2), 2,500 (seed 7), 1,200
+      each on seeds 1, 3, 21 and 42, and 800 on seed 11 — 9,300 cases, zero
+      differences. `crystal spec` stayed green throughout, so none of the fixes
+      regressed an existing expectation.
+- [x] Harness gotcha: the Go probe must run with `go test -count=1`. The case
+      file arrives through the environment, which the test cache does not hash,
+      so a cached PASS leaves the previous run's result file in place and every
+      case looks like a difference.
 - [ ] Standing rule: run `tools/parity_fuzz/run.sh` on a couple of fresh seeds
       after any change to `Style#render`, `Text.width`, `Text.truncate` or on a
       pin bump.

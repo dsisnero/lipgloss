@@ -41,7 +41,7 @@ in `AGENTS.md`.
   `list_spec.cr` / `tree_spec.cr` against Go's fixtures. Every expectation in
   the parity specs was captured from the Go implementation. On top of that,
   `tools/parity_fuzz/run.sh` renders random styles with both implementations
-  (Phases 16 and 17): 400,000+ cases across eleven seeds, zero differences.
+  (Phases 16 and 17): ~193,000 cases across twelve seeds, zero differences.
 - **Scoping notes / gotchas:**
   - Upstream pin: `vendor/lipgloss` submodule @ `v2.0.5` (`5bd778d`); Go module
     path is `charm.land/lipgloss/v2`.
@@ -334,8 +334,10 @@ underline styles.
 
 - [x] `gen.cr` gained `blend:` (1-3 stops), `blendoff:` and `ustyle:` ops, so
       every sweep now covers `BorderForegroundBlend` and `UnderlineStyle`.
-- [x] Ran 25,000 cases each on seeds 101-107 plus the earlier seeds: 400,000+
-      cases total, zero differences after the fixes below.
+- [x] Ran 25,000 cases each on seeds 101-107 (175,000) and 4,000 on seed 201,
+      then re-ran seeds 101 and 107 after the profile refactor: 179,000 cases
+      with the extended vocabulary, zero differences. With Phase 16 that is
+      ~193,000 rendered cases in total.
 - [x] The blends found three real drifts, all in the Phase 1 feature:
       1. The CIELAB conversion used the classic rounded sRGB matrices
       (`0.4124564`...) while the pinned stack uses go-colorful's

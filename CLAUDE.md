@@ -20,6 +20,7 @@ make format       # Format Crystal files
 make docs         # Generate documentation
 make clean        # Clean temp/, log/, cache, and built examples
 make examples     # Build every ported program under examples/
+make tui-parity   # Diff the Bubble Tea example views against Go's models
 make help         # Show available targets
 ```
 
@@ -84,6 +85,25 @@ tools/example_parity/run.sh list table   # groups, or a single target
 
 See `tools/example_parity/README.md` and Phase 21 of `plans/parity.md`.
 
+Bubble Tea examples cannot be diffed as programs (they need a TTY). They are
+ported as `model.cr` + `main.cr` and checked at the model level instead: the Go
+model and the Crystal model are driven through the same scripted messages
+(window size, background colour, keys) and their views are compared, with
+`golden` snapshots so `crystal spec` covers them without `go`:
+
+```bash
+make tui-parity                          # views against the pinned Go model
+make tui-capture                         # verify, then re-capture the goldens
+```
+
+`shard.override.yml` maps the `lipgloss` dependency that `bubbletea` pulls in to
+this checkout, which is why TUI code and `spec/spec_helper.cr` use
+`require "lipgloss"`. Never mix that with a relative `require "../src/lipgloss"`
+in the same program: Crystal expands the paths differently and loads the
+library twice.
+
+See `tools/tui_parity/README.md` and Phase 22 of `plans/parity.md`.
+
 ## Definition of done
 
 A feature is done when all of these hold:
@@ -91,11 +111,13 @@ A feature is done when all of these hold:
 - Mapped ledger rows are closed (`ported`, or `skipped` /
   `intentional_divergence` with a rationale in `notes`).
 - `crystal tool format --check src spec` is clean.
-- `ameba src spec examples` is clean.
+- `ameba src spec examples tools` is clean.
 - `crystal spec` passes.
 - `make inventory` passes.
 - `make examples` compiles, and `tools/example_parity/run.sh <target>` is clean
   for any example touched.
+- Bubble Tea example changes: `tools/tui_parity/run.sh <target>` is clean and
+  the golden is re-captured with `make tui-capture`.
 - Render, table, list/tree, measurement or truncation changes: the matching
   `tools/parity_fuzz/` sweep is clean on a fresh seed.
 - `plans/parity.md` has the feature checked off and its **Where we are** block
@@ -127,9 +149,10 @@ test(color): add tests for hex color parsing
 
 ```bash
 crystal tool format src spec tools examples
-ameba src spec examples
+ameba src spec examples tools
 crystal spec
 make examples
+make tui-parity
 rumdl fmt docs/ *.md
 ```
 

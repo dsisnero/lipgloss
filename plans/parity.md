@@ -16,7 +16,7 @@ the ledger has no `missing` or `partial` rows, and every differential sweep
 **Resume in three commands** (each must be clean before touching anything):
 
 ```bash
-make install && crystal spec            # 225 examples
+make install && crystal spec            # 226 examples
 make inventory                          # ledger + both manifests
 tools/parity_fuzz/run.sh 1 1500         # plus table_run.sh / list_run.sh
 tools/example_parity/run.sh             # examples against Go
@@ -29,11 +29,12 @@ tools/example_parity/run.sh             # examples against Go
      behavioural delta, re-capture any corpus that encodes Go output **from the
      new pin** (never edit an expectation to fit Crystal), then run every sweep
      plus the 729-colour profile grid. Phase 20 is the worked example.
-  2. **The six Bubble Tea examples.** Everything library-facing is ported (Phase
-     21); what is left under `examples/` is event-driven TUI code
-     (`blending/*/bubbletea`, `color/bubbletea`, `compat/bubbletea`, `ssh`, 42
-     ledger rows). Those need a Bubble Tea port plus a way to diff a TUI run, so
-     the cost is a product decision, not a parity gap.
+  2. **The remaining Bubble Tea examples.** Phase 21 ported every library-facing
+     program; Phase 22 started on the TUIs with `color/bubbletea` (model-level
+     views diffed against Go, snapshotted with `golden`). Left: the four
+     `blending/*/bubbletea` and `compat/bubbletea` demos plus the `ssh` model, 35
+     ledger rows. The recipe and the harness already exist — this is now
+     mechanical, target by target (see Phase 22).
   3. **Re-audit the 11 `intentional_divergence` rows** only if Crystal gains a
      closer mechanism. They are the Go `any`-plumbing shapes (`getAs*`, `set`,
      `setFrom`, `colorOrNil`, `props.set`); static types, unions, the
@@ -44,8 +45,9 @@ tools/example_parity/run.sh             # examples against Go
      and the compat colour types all became covered only after their knobs were
      added (Phases 19 and 20).
 - **Status by area** (731 curated symbols against `vendor/lipgloss` @ `v2.1.1`):
-  - 678 `ported`, 42 `skipped` (all `examples/`), 11 `intentional_divergence`
-    (all language-level, listed under **Intentional divergences**).
+  - 692 `ported`, 35 `skipped` (all `examples/` Bubble Tea/SSH programs), 11
+    `intentional_divergence` (all language-level, listed under **Intentional
+    divergences**).
   - Style core (`style.go`, `set.go`, `get.go`, `unset.go`, `borders.go`,
     `color.go`, `wrap.go`, `query.go`): ported, including the v2.1.1 render
     deltas (inline spaces, ANSI-aware space styling, per-line margin resets,
@@ -61,15 +63,18 @@ tools/example_parity/run.sh             # examples against Go
     ported (Go-captured specs).
   - Query: ported — OSC 11 + DA1 loop with a 2 s deadline.
   - Examples: 26 of the 32 upstream programs ported 1:1 under `examples/` and
-    diffed against Go (Phase 21). The six Bubble Tea programs stay skipped.
-- **Verification suite (all green, 225 examples):**
+    diffed against Go (Phase 21), plus `color/bubbletea` ported as a real TUI and
+    checked at the model level (Phase 22). Five Bubble Tea/SSH programs remain.
+- **Verification suite (all green, 226 examples):**
   - `spec/render_parity_spec.cr` 16 + 17 whitespace-fill/hyperlink cases,
     `spec/grapheme_width_parity_spec.cr` 4, `spec/wrap_parity_spec.cr` 27 + 16
     pen cases, `spec/profile_parity_spec.cr` 116, `spec/layout_parity_spec.cr`
     45 + 4, `spec/canvas_layer_parity_spec.cr` 12, `spec/blend_parity_spec.cr` 3,
     `spec/v2_1_1_upstream_spec.cr` 13 (the tests upstream added with the pin),
     `spec/compat_color_spec.cr` 3, `spec/color_spec.cr` 14 (including the
-    `color.Color` surface of the colour setters), plus `spec/table_spec.cr`,
+    `color.Color` surface of the colour setters),
+    `spec/tui_example_parity_spec.cr` 1 (Bubble Tea views from goldens), plus
+    `spec/table_spec.cr`,
     `table_content_wrapping_spec.cr`, `list_spec.cr` and `tree_spec.cr` against
     Go's fixtures. Every 113 local golden copy is byte-identical to Go's.
   - `tools/parity_fuzz/`: three sweeps (styles/wrap, tables, lists/trees) that
@@ -77,6 +82,9 @@ tools/example_parity/run.sh             # examples against Go
     across all phases; the largest single runs are 25,000 per seed.
   - `tools/example_parity/`: builds each ported example next to its upstream Go
     program and diffs stdout; 26 targets, five TUI programs explicitly skipped.
+  - `tools/tui_parity/`: drives a Bubble Tea model and the Go model through the
+    same scripted messages and diffs the views; `spec/tui_example_parity_spec.cr`
+    snapshots them with `golden`.
   - A 729-colour RGB grid through the `colorprofile` writer matches Go at ANSI
     and ANSI256 (1458/1458), and the render-time profile agrees with the writer
     (1458/1458).
@@ -97,14 +105,15 @@ tools/example_parity/run.sh             # examples against Go
     re-resolves the names you give it.
   - Dev dependencies `golden` and `bubbletea` (`dsisnero/bubbletea.cr`) track
     `main`, so `shard.lock` records their branch commits. `bubbletea` depends on
-    `dsisnero/lipgloss`, so `shards install` also drops a GitHub copy of this
-    library under `lib/lipgloss` (pinned there at 2.0.4). That copy is inert
-    here: every internal require in `src/`, `spec/` and `examples/` is relative,
-    so the working tree is what compiles. Keep it that way — a file that does
-    `require "lipgloss"` *and* a relative require would define the constants
-    twice. Anything written against `bubbletea` needs the working tree, so it
-    belongs in a sibling checkout or a subproject module rather than a spec
-    here until the cycle is broken upstream.
+    `dsisnero/lipgloss`, so that dependency has to resolve to this checkout:
+    `shard.override.yml` (committed) maps it to `.` and `shards install` makes
+    `lib/lipgloss` a symlink to the repository root. Consequence: **never mix**
+    `require "lipgloss"` with a relative `require "../src/lipgloss"` in the same
+    program — Crystal expands the two paths differently and loads the library
+    twice (`alias ColorProfile is already defined`). The rule: `spec_helper` and
+    TUI examples use `require "lipgloss"`; plain examples stay relative and
+    self-contained. `spec/spec_helper.cr` checks `File.realpath` and refuses to
+    run against a stale installed copy.
   - `golden`'s `shard.yml` on `main` still says `0.2.0` even though `main` is
     past the `v0.3.0` tag; the lock's commit is the truth (specs pass either
     way).
@@ -127,7 +136,7 @@ tools/example_parity/run.sh             # examples against Go
 - **Last commit:** `test(parity): fuzz compat adaptive and complete colours`
   (`git log -1 -- plans/` resolves the hash).
 - **Gates (all clean):** `crystal tool format --check src spec tools examples`;
-  `ameba src spec examples` (89 files); `crystal spec` (225 examples,
+  `ameba src spec examples tools` (100 files); `crystal spec` (226 examples,
   0 failures); `make examples` (31 programs); `make inventory` (731 items /
   311 tests, symbol-validated refs); `crystal build --no-codegen
   src/lipgloss.cr`; upstream `go test ./...` green for root/table/list/tree at
@@ -614,6 +623,55 @@ ported 1:1 and diffed against Go; the six Bubble Tea TUI programs (the three
       examples` (31 programs), `make inventory`, a full
       `tools/example_parity/run.sh` pass (26 ok, 5 skipped), and the three fuzz
       sweeps on seed 602 (2,000 render/wrap, 400 tables, 160 lists/trees).
+
+## Phase 22 — Bubble Tea examples (model-level parity) — started
+
+Phase 21 left the six Bubble Tea programs skipped: they read terminal events, need
+a TTY and exit non-zero under a pipe, so a program run cannot be diffed. With
+`bubbletea` and `golden` available as dev dependencies, the approach is to test
+the layer lipgloss actually owns — the model's `view` — against the Go model,
+scripted and headless. `color/bubbletea` is the worked spike; the other four
+Bubble Tea demos (and the `ssh` model) follow the same recipe.
+
+- [x] `shard.override.yml` maps the `lipgloss` dependency (pulled in by
+      `bubbletea`) to the repository root, so `require "lipgloss"` in TUI code
+      resolves to this checkout rather than the published shard. The override is
+      committed; `shards install` turns `lib/lipgloss` into a symlink to the repo.
+- [x] `spec/spec_helper.cr` now loads the library by shard name for the same
+      reason, and fails loudly (`File.realpath` check) if `lib/lipgloss` does not
+      point at the checkout, instead of silently testing an installed copy.
+- [x] `examples/color/bubbletea` is a real port: `model.cr` (Styles, Model with
+      `init`/`update`/`view`, 1:1 with `main.go`) and `main.cr` (program wiring,
+      including the exit message). The old static one-frame variant is gone.
+      Go's `Init` sets `m.yes = true` through a value receiver, so the store is
+      lost; the port keeps that behaviour and says so in a comment.
+- [x] `tools/tui_parity/`: per target a Go probe (`package main` test that sees
+      the unexported model, injected into the cached examples module and removed
+      after the run) and a Crystal frames module (`-Dtui_probe`), both printing
+      the same report: state flags, returned `cmd`, `alt_screen` and the view
+      content, one block per scripted message. The script is window size,
+      background colour and keys — no timers, no TTY, no profile detection — so
+      the frames are deterministic. It diffs the views, not a Program run: the
+      renderer belongs to bubbletea, so a Program byte diff would test that port.
+- [x] `spec/tui_example_parity_spec.cr` + `spec/testdata/tui/color_bubbletea.golden`
+      (captured with `make tui-capture`, which verifies against Go first) so
+      `crystal spec` covers the frames without `go` on PATH. `Golden.init` is
+      required for `GOLDEN_UPDATE=1` to take effect; `*.golden.meta` is
+      gitignored (capture timestamp).
+- [x] Shared module preparation: `tools/example_parity/prepare_go_module.sh`
+      holds the cached, tidied `goexamples` copy used by both harnesses.
+- [x] Ledger: the seven `examples/color/bubbletea` rows flipped to `ported`
+      (`class Model`, `class Styles`, `Model#init/update/view`, `main.cr`).
+      731 items: 692 `ported`, 35 `skipped`, 11 `intentional_divergence`.
+- [ ] Next: the remaining four Bubble Tea demos (`blending/border-blend-rotation`,
+      `blending/linear-1d`, `blending/linear-2d`, `compat/bubbletea`) and the
+      `ssh` model, each with a probe, frames module and golden. `linear-*` need
+      `WindowSizeMsg` to drive the gradient width; `compat/bubbletea` also
+      exercises compat colours under both backgrounds.
+- [ ] Optional, after views match: one whole-Program smoke through
+      `with_input`/`with_output` for `color/bubbletea`. A mismatch there is a
+      bubbletea.cr bug to upstream with the shard-patch workflow, not a lipgloss
+      one.
 
 ## Phase 3 — Shard patches (never edit `lib/` without this workflow)
 

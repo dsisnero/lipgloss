@@ -111,7 +111,8 @@ root package). Behavioural changes and their Crystal targets:
 | `borders.go`: zero-width border rune advances the loop | `src/style.cr` — `render_horizontal_edge` | Ported |
 | `color.go`: `RGBColor.RGBA` duplicates the 8-bit channel | `src/style.cr` — `Color#rgba` (`r*0x101`) | Ported |
 | `color.go`: `isDarkColor` uses CIELAB lightness (#752) | `src/query.cr` — `dark_color?`, `has_dark_background` | Ported |
-| `compat/color.go`: skip the background query under `NO_COLOR` (#692) | `src/compat/color.cr` — honors `NO_COLOR`; no init-time query by design | Ported (divergence noted) |
+| `compat/color.go`: background query, skipped under `NO_COLOR` (#692) | `src/style.cr` — `Lipgloss.has_dark_background?` memoizes the query; `src/compat/color.cr` proxies it | Ported (query deferred to first use) |
+| `compat/color.go`: `AdaptiveColor`/`CompleteColor`/`CompleteAdaptiveColor` satisfy `color.Color` through RGBA | `src/style.cr` — compat colours resolve to truecolor channels, `CompleteColor` picks by the compat profile | Ported |
 | `list/enumerator.go`: `Alphabet` is bijective base-26 (#715) | `src/lipgloss/list.cr` — `List.alphabet` | Ported |
 | `tree/tree.go`: `Offset` skips from both ends, no swap (#676) | `src/lipgloss/tree.cr` — `Tree#offset` | Ported |
 | `tree/tree.go`: nil values become "" (#738) | `src/lipgloss/tree.cr` — nil accepted where Go takes `any` | Ported |

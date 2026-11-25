@@ -16,6 +16,7 @@ import (
 	"testing"
 
 	"charm.land/lipgloss/v2"
+	"charm.land/lipgloss/v2/compat"
 )
 
 type fuzzCase struct {
@@ -117,6 +118,16 @@ func fuzzStyle(ops []string) lipgloss.Style {
 			s = s.UnderlineColor(lipgloss.Color(value))
 		case "bfg":
 			s = s.BorderForeground(lipgloss.Color(value))
+		case "afg":
+			parts := strings.Split(value, ",")
+			s = s.Foreground(compat.AdaptiveColor{Light: lipgloss.Color(parts[0]), Dark: lipgloss.Color(parts[1])})
+		case "cfg":
+			parts := strings.Split(value, ",")
+			s = s.Foreground(compat.CompleteColor{
+				TrueColor: lipgloss.Color(parts[0]),
+				ANSI256:   lipgloss.Color(parts[1]),
+				ANSI:      lipgloss.Color(parts[2]),
+			})
 		case "mbg":
 			s = s.MarginBackground(lipgloss.Color(value))
 		case "bbg":

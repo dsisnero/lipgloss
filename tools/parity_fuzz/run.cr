@@ -28,8 +28,17 @@ module FuzzRunner
       when "maxh"             then s = s.max_height(value.to_i32)
       when "pchar"            then s = s.padding_char(value[0])
       when "mchar"            then s = s.margin_char(value[0])
-      when "mbg"              then s = s.margin_background(Lipgloss.color(value))
-      when "bbg"              then s = s.border_background(Lipgloss.color(value))
+      when "afg"
+        light, dark = value.split(',')
+        s = s.foreground(Lipgloss::AdaptiveColor.new(Lipgloss.color(light).as(Lipgloss::Color), Lipgloss.color(dark).as(Lipgloss::Color)))
+      when "cfg"
+        tc, a256, ansi = value.split(',')
+        s = s.foreground(Lipgloss::CompleteColor.new(
+          ansi: Lipgloss.color(ansi).as(Lipgloss::Color),
+          ansi256: Lipgloss.color(a256).as(Lipgloss::Color),
+          true_color: Lipgloss.color(tc).as(Lipgloss::Color)))
+      when "mbg" then s = s.margin_background(Lipgloss.color(value))
+      when "bbg" then s = s.border_background(Lipgloss.color(value))
       when "blend"
         # A runtime array cannot be splatted into the typed varargs overload, so
         # dispatch on the (generator-capped) arity.

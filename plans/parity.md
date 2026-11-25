@@ -460,7 +460,15 @@ ledger, port the deltas, then re-run every corpus and sweep.
 - [x] Ledger: three new upstream symbols recorded (`Table.FitContent`,
       `isSpaceSequence`, `resizer.minWidth`) and one removed row dropped
       (`color.go::const::shift`, which v2.1.1 inlines). 731 items, 311 tests.
-- [x] Ported behaviour (details in `docs/porting-parity.md`): inline newlines
+- [x] Ported behaviour (details in `docs/porting-parity.md`): the compat
+      background query now really runs (`Lipgloss.has_dark_background?` queries
+      OSC 11 once, honours `NO_COLOR`, and treats a failed query as dark, exactly
+      like Go's compat `init`) — it previously returned the static default, so
+      `AdaptiveColor` always resolved to its dark variant. The compat colour
+      types now also render the way Go does: through RGBA, so the chosen colour's
+      channels are written as a truecolor SGR, and `CompleteColor` selects its
+      variant from the compat profile (the detected terminal profile) instead of
+      the per-style renderer; inline newlines
       become spaces; the space styler walks ANSI sequences and passes escapes
       through; margin backgrounds terminate per line; `UnsetUnderline` unsets the
       rule; `Wrap` closes before reading the buffer; zero-width border runes
@@ -476,9 +484,10 @@ ledger, port the deltas, then re-run every corpus and sweep.
 - [x] Ported the 11 tests Go added for these changes
       (`spec/v2_1_1_upstream_spec.cr`), each mirroring its Go test including
       `TestFitContent`'s four goldens, which are read from the vendor tree.
-- [x] Sweeps on the new pin: 12,000 render/wrap cases, 2,500 tables, 600
-      lists/trees, zero differences. The harness grew `mbg:` (margin
-      background) and `fitc` (FitContent) ops so the new features stay covered.
+- [x] Sweeps on the new pin: 12,000 + 8,000 render/wrap cases, 2,500 tables,
+      600 lists/trees, zero differences. The harness grew `mbg:` (margin
+      background), `fitc` (FitContent) and `afg:`/`cfg:` (compat adaptive and
+      complete colours) ops so the new features stay covered.
 - [x] Gates: format, ameba (56 files), 219 examples, whole inventory set, build.
 - [ ] Standing note: the next bump follows the same flow; the corpora that
       encode Go output must be re-captured from the new pin rather than edited

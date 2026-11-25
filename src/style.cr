@@ -398,9 +398,11 @@ module Lipgloss
     ]
 
     # Go parity: color.go RGBA (16-bit channels, image/color convention).
+    # v2.1.1 delegates to color.RGBA, which duplicates the 8-bit channel
+    # (`r | r<<8`, i.e. r*0x101) rather than shifting it left by 8.
     def rgba : {UInt32, UInt32, UInt32, UInt32}
       r, g, b = to_rgb
-      {r.to_u32 << 8, g.to_u32 << 8, b.to_u32 << 8, 0xFFFF_u32}
+      {r.to_u32 * 0x101_u32, g.to_u32 * 0x101_u32, b.to_u32 * 0x101_u32, 0xFFFF_u32}
     end
 
     def to_rgb : Tuple(Int32, Int32, Int32)
@@ -2214,8 +2216,12 @@ module Lipgloss
       unset(Props::Italic)
     end
 
+    # Go parity (v2.1.1, lipgloss#686): unset the rule rather than setting it to
+    # false, and reset the underline style with it. Crystal keeps underline in
+    # `Props::UnderlineStyle`, so that is the prop to clear.
     def unset_underline : Style
-      underline(false)
+      @underline_style = UnderlineStyle::None
+      unset(Props::UnderlineStyle)
     end
 
     def unset_strikethrough : Style
@@ -2955,9 +2961,10 @@ module Lipgloss
       # Strip carriage returns
       str = str.gsub("\r\n", "\n")
 
-      # Strip newlines in inline mode
+      # Strip newlines in inline mode. Go replaces them with a space so words on
+      # separate lines stay separated ("hello\nworld" -> "hello world").
       if inline_val
-        str = str.gsub("\n", "")
+        str = str.gsub("\n", " ")
       end
 
       border_width = 0
@@ -3033,16 +3040,31 @@ module Lipgloss
       space_codes << "9" if strikethrough_spaces
 
       if use_space_styler
+        # Go parity (v2.1.1, lipgloss#233): walk the line as ANSI sequences, not
+        # runes, so escape sequences already in the text pass through verbatim
+        # instead of being wrapped in the pen.
         lines = str.split('\n')
         str = lines.map do |line|
           String.build do |io|
-            line.each_char do |char|
-              codes = char.whitespace? ? space_codes : pen_codes
-              if codes.empty?
-                io << char
+            state = 0_u8
+            rest = line
+            until rest.empty?
+              seq, seq_width, consumed, new_state = Ansi.decode_sequence(rest, state)
+              break if consumed == 0
+
+              if seq_width == 0
+                io << seq
               else
-                io << "\e[#{codes.join(';')}m" << char << "\e[m"
+                codes = space_sequence?(seq) ? space_codes : pen_codes
+                if codes.empty?
+                  io << seq
+                else
+                  io << "\e[#{codes.join(';')}m" << seq << "\e[m"
+                end
               end
+
+              rest = rest.byte_slice(consumed)
+              state = new_state
             end
           end
         end.join('\n')
@@ -3395,6 +3417,14 @@ module Lipgloss
       end
     end
 
+    # Go parity (v2.1.1): isSpaceSequence reports whether a grapheme consists
+    # solely of whitespace runes.
+    private def space_sequence?(seq : String) : Bool
+      return false if seq.empty?
+      seq.each_char { |char| return false unless char.whitespace? }
+      true
+    end
+
     # Go parity: get.go isBorderStyleSetWithoutSides.
     private def border_style_set_without_sides? : Bool
       border = @border_style
@@ -3702,7 +3732,10 @@ module Lipgloss
         while drawn < limit && !runes.empty?
           rune = runes[index]
           io << rune
-          drawn += Text.width(rune.to_s)
+          # Go parity (v2.1.1): a zero-width border rune still advances the
+          # loop, or a combining-only middle would spin forever.
+          rune_width = Text.width(rune.to_s)
+          drawn += rune_width < 1 ? 1 : rune_width
           index += 1
           index = 0 if index >= runes.size
         end
@@ -3754,11 +3787,15 @@ module Lipgloss
       if @margin_top > 0 || @margin_bottom > 0
         _lines, width = Lipgloss.get_lines(str)
         spaces = " " * width
+        # Each margin line is styled on its own so the reset lands before the
+        # newline (Go v2.1.1, lipgloss#115).
         if @margin_top > 0
-          str = style_margin_block((spaces + "\n") * @margin_top) + str
+          line = style_margin_block(spaces)
+          str = (line + "\n") * @margin_top + str
         end
         if @margin_bottom > 0
-          str = str + style_margin_block(("\n" + spaces) * @margin_bottom)
+          line = style_margin_block(spaces)
+          str = str + ("\n" + line) * @margin_bottom
         end
       end
 

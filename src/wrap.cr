@@ -101,10 +101,9 @@ module Lipgloss
     io = IO::Memory.new
     w = WrapWriter.new(io)
     w.write(wrapped)
-    # Go captures the buffer before `defer w.Close()` runs, so the reset written
-    # by Close is not part of the returned string.
-    output = io.to_s
+    # Go v2.1.1 calls Close before reading the buffer, so whatever Close writes
+    # (the final reset) is part of the returned string.
     w.close
-    output
+    io.to_s
   end
 end

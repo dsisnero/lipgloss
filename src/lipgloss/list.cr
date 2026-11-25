@@ -105,21 +105,21 @@ module Lipgloss::List
 
   ABC_LEN = 26
 
+  # Go parity (v2.1.1, lipgloss#715): alphabetic labels are bijective base-26
+  # (A..Z, AA..ZZ, AAA..), so there is no zero digit: decrement before each
+  # division and build the label digit by digit.
   def self.alphabet(_items : Items, index : Int32) : String
-    if index >= ABC_LEN * ABC_LEN + ABC_LEN
-      one = ('A'.ord + index // ABC_LEN // ABC_LEN - 1).chr
-      two = ('A'.ord + (index // ABC_LEN) % ABC_LEN - 1).chr
-      three = ('A'.ord + index % ABC_LEN).chr
-      return "#{one}#{two}#{three}."
+    letters = [] of Char
+    n = index + 1
+    while n > 0
+      n -= 1
+      letters << 'A'.ord.+(n % ABC_LEN).chr
+      n //= ABC_LEN
     end
-
-    if index >= ABC_LEN
-      one = ('A'.ord + index // ABC_LEN - 1).chr
-      two = ('A'.ord + index % ABC_LEN).chr
-      return "#{one}#{two}."
+    String.build do |io|
+      letters.reverse_each { |letter| io << letter }
+      io << '.'
     end
-
-    "#{('A'.ord + index % ABC_LEN).chr}."
   end
 
   def self.arabic(_items : Items, index : Int32) : String

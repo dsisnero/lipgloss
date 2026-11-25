@@ -192,10 +192,17 @@ module Lipgloss
         col_widths
       end
 
+      # Go parity (v2.1.1): the minimum width floor for a column is its
+      # horizontal padding plus at least one cell, so the "…" marker or one
+      # character always fits.
+      private def min_width(idx : Int32) : Int32
+        x_padding_for_col(idx) + Math.max(@columns[idx].min, 1)
+      end
+
       private def shrink_table_width : Array(Int32)
         col_widths = max_column_widths
 
-        shrink_big_columns = ->(very_big_only : Bool) do
+        shrink_big_columns = ->(very_big_only : Bool, use_floor : Bool) do
           loop do
             total = StyleTable.sum(col_widths) + total_horizontal_border
             break if total <= @table_width
@@ -204,6 +211,7 @@ module Lipgloss
             big_width = -Int32::MAX
             col_widths.each_with_index do |col_width, idx|
               next if col_width == @columns[idx].fixed_width
+              next if use_floor && col_width <= min_width(idx)
               if very_big_only
                 next unless col_width >= (@table_width // 2)
               end
@@ -217,7 +225,7 @@ module Lipgloss
           end
         end
 
-        shrink_to_median = -> {
+        shrink_to_median = ->(use_floor : Bool) {
           loop do
             total = StyleTable.sum(col_widths) + total_horizontal_border
             break if total <= @table_width
@@ -226,6 +234,7 @@ module Lipgloss
             big_idx = -Int32::MAX
             col_widths.each_with_index do |col_width, idx|
               next if col_width == @columns[idx].fixed_width
+              next if use_floor && col_width <= min_width(idx)
               diff = col_width - @columns[idx].median
               if diff > 0 && diff > big_diff
                 big_diff = diff
@@ -237,9 +246,17 @@ module Lipgloss
           end
         }
 
-        shrink_big_columns.call(true)
-        shrink_to_median.call
-        shrink_big_columns.call(false)
+        # First pass respects column minimums; if the budget is still exceeded
+        # (e.g. Width(1)), fall back to shrinking without a floor.
+        shrink_big_columns.call(true, true)
+        shrink_to_median.call(true)
+        shrink_big_columns.call(false, true)
+
+        if StyleTable.sum(col_widths) + total_horizontal_border > @table_width
+          shrink_big_columns.call(true, false)
+          shrink_to_median.call(false)
+          shrink_big_columns.call(false, false)
+        end
 
         expand_row_heights(col_widths)
         col_widths
@@ -414,6 +431,7 @@ module Lipgloss
       property? border_header : Bool = true
       property? border_column : Bool = true
       property? border_row : Bool = false
+      property? fit_content : Bool = false
 
       # Fluent setters
       def border_header(v : Bool) : self
@@ -680,8 +698,18 @@ module Lipgloss
         self
       end
 
+      # Go v2.1.1 guards negative offsets instead of panicking in the resizer.
       def y_offset(o : Int32) : self
-        offset(o)
+        @offset = o < 0 ? 0 : o
+        self
+      end
+
+      # Go parity (v2.1.1, lipgloss#697): render at the content width instead of
+      # expanding to fill the configured width. Combined with `width`, the
+      # configured width acts as a maximum.
+      def fit_content : self
+        @fit_content = true
+        self
       end
 
       def wrap(v : Bool) : self
@@ -792,7 +820,16 @@ module Lipgloss
           end
         end
 
-        resizer.table_width = @width <= 0 ? resizer.detect_table_width : @width
+        # Go v2.1.1: without an explicit width, fit the content; with
+        # FitContent, the explicit width is a maximum.
+        if @width <= 0
+          resizer.table_width = resizer.detect_table_width
+        elsif @fit_content
+          content_width = resizer.detect_table_width
+          resizer.table_width = content_width < @width ? content_width : @width
+        else
+          resizer.table_width = @width
+        end
         @widths, @heights = resizer.optimized_widths
         @first_visible_row_index, @last_visible_row_index, @overflow_height = resizer.visible_row_indexes
       end

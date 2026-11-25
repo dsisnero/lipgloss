@@ -22,6 +22,11 @@ module Lipgloss::Tree
     property value : String
     property? hidden : Bool
 
+    # Go parity (v2.1.1, lipgloss#738): assigning nil clears the value.
+    def value=(value : Nil)
+      @value = ""
+    end
+
     def initialize(value = nil, hidden : Bool = false)
       @value = ""
       @hidden = hidden
@@ -66,6 +71,12 @@ module Lipgloss::Tree
     include Node
 
     property value : String
+
+    # Go parity (v2.1.1, lipgloss#738): assigning nil clears the value.
+    def value=(value : Nil)
+      @value = ""
+    end
+
     property? hidden : Bool
 
     @children : Children
@@ -101,18 +112,20 @@ module Lipgloss::Tree
       root(value)
     end
 
+    # Go parity (v2.1.1, lipgloss#535): `start` is the number of children to
+    # skip from the beginning and `end` the number to skip from the end, so
+    # Offset(2, 1) on five children renders indices 2 and 3. The parameters are
+    # not swapped and both are clamped to the child count.
     def offset(start_idx : Int32, end_idx : Int32) : Tree
       start_pos = start_idx
       end_pos = end_idx
 
-      if start_pos > end_pos
-        start_pos, end_pos = end_pos, start_pos
-      end
-
       start_pos = 0 if start_pos < 0
-      if end_pos < 0 || end_pos > @children.length
-        end_pos = @children.length
-      end
+      end_pos = 0 if end_pos < 0
+
+      length = @children.length
+      start_pos = length if start_pos > length
+      end_pos = length if end_pos > length
 
       @offset_start = start_pos
       @offset_end = end_pos

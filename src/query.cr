@@ -23,10 +23,22 @@ module Lipgloss
     has_dark_background? ? Color.new(Color::Type::Named, 0) : Color.new(Color::Type::Named, 15)
   end
 
+  # Go parity (v2.1.1): a failed query means "dark", otherwise the answer comes
+  # from the background colour's CIELAB lightness.
   def self.has_dark_background(input : IO = STDIN, output : IO = STDOUT) : Bool
-    bg = background_color(input, output)
-    r, g, b = bg.to_rgb
-    ((0.299 * r) + (0.587 * g) + (0.114 * b)) < 128.0
+    bg = query_background_color(input, output)
+    return true unless bg
+    dark_color?(bg)
+  end
+
+  # Go parity: color.go isDarkColor (v2.1.1 measures the CIELAB lightness, not
+  # the HSL lightness). go-colorful keeps L in 0..1. Crystal naming drops the
+  # `is_` prefix for predicates.
+  def self.dark_color?(color : Color?) : Bool
+    return true unless color
+    r, g, b = color.to_rgb
+    lab = rgb_to_lab(r / 255.0, g / 255.0, b / 255.0)
+    lab.l < 0.5
   end
 
   # Go parity: terminal.go queryBackgroundColor.

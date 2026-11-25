@@ -8,7 +8,7 @@ in `AGENTS.md`.
 ## Where we are
 
 - **Current focus:** none — parity is green and idle. Ledger has no `missing` or
-  `partial` rows; every differential corpus and golden matches Go.
+  `partial` rows; every differential corpus, golden and fuzz sweep matches Go.
 - **Next up (pick one):**
   1. Re-audit the 11 `intentional_divergence` rows if Crystal gains a closer
      analog for any of them (today: seven `getAs*` dispatchers, `Style.set`,
@@ -16,9 +16,12 @@ in `AGENTS.md`.
      static types, unions, the `InitializeWith` macro, or the `@[Flags]` enum).
      Re-audited after Phase 15: still language-level, no Crystal analog exists.
   2. Port the upstream `examples/` tree if a Crystal examples tree is ever
-     wanted (115 ledger rows are `skipped` for that reason).
-  3. On an upstream pin bump, follow the vendor-refresh flow in `AGENTS.md`
-     ("Parity tooling") and re-run every corpus below.
+     wanted (115 ledger rows are `skipped` for that reason). It is 32 files /
+     ~3k lines and most of them need a bubbletea port, so this is a scope
+     decision rather than a parity gap.
+  3. On an upstream pin bump: follow the vendor-refresh flow in `AGENTS.md`
+     ("Parity tooling"), re-run every corpus below, then
+     `tools/parity_fuzz/run.sh` on two or three fresh seeds.
 - **Status by area** (728 curated symbols against `vendor/lipgloss` @ `v2.0.5`):
   - Style core (`style.go`, `set.go`, `get.go`, `unset.go`, `borders.go`,
     `color.go`): 602 ported, 11 intentional divergences (all language-level).
@@ -29,13 +32,16 @@ in `AGENTS.md`.
     full golden families (39 goldens asserted).
   - Query: ported — OSC 11 + DA1 loop with a 2 s deadline.
   - Upstream `examples/`: 115 symbols recorded `skipped`.
-- **Verification suite (all green):** `spec/render_parity_spec.cr` (16),
+- **Verification suite (all green):** `spec/render_parity_spec.cr` (16 + 17
+  whitespace-fill/hyperlink cases), `spec/grapheme_width_parity_spec.cr` (4),
   `spec/wrap_parity_spec.cr` (27 + 11, plus 4 locked mixed-SGR divergence
   cases), `spec/profile_parity_spec.cr` (116),
   `spec/layout_parity_spec.cr` (45 + 4), `spec/canvas_layer_parity_spec.cr` (12),
   plus `spec/table_spec.cr` / `table_content_wrapping_spec.cr` /
   `list_spec.cr` / `tree_spec.cr` against Go's fixtures. Every expectation in
-  the parity specs was captured from the Go implementation.
+  the parity specs was captured from the Go implementation. On top of that,
+  `tools/parity_fuzz/run.sh` renders random styles with both implementations
+  (Phase 16): 4,810 cases across three seeds, zero differences.
 - **Scoping notes / gotchas:**
   - Upstream pin: `vendor/lipgloss` submodule @ `v2.0.5` (`5bd778d`); Go module
     path is `charm.land/lipgloss/v2`.
@@ -54,13 +60,14 @@ in `AGENTS.md`.
   - The generated test manifest lists each Go test twice
     (`file::function::TestX` from tree-sitter, `file::test::TestX` from the regex
     pass). It is a generated snapshot: regenerate, do not hand-edit.
-- **Last commit:** `chore(deps): ultraviolet 1.1.7, drop the manual SGR pen`
-  (`git log -1 -- plans/` resolves the hash).
+- **Last commit:** `fix(style): match go's whitespace fill, hyperlink scope,
+  inline borders and grapheme widths` (`git log -1 -- plans/` resolves the hash).
 - **Gates (all clean):** `crystal tool format --check src spec`;
-  `ameba src spec` (53 files); `crystal spec` (199 examples, 0 failures);
+  `ameba src spec` (54 files); `crystal spec` (204 examples, 0 failures);
   `make inventory` (728 items, symbol-validated refs);
   `crystal build --no-codegen src/lipgloss.cr`; upstream `go test ./...` green
-  for root/table/list/tree at the pin.
+  for root/table/list/tree at the pin; `tools/parity_fuzz/run.sh` clean on
+  seeds 1, 3, 7.
 
 ## Phase 1 — Border foreground blend rendering (v2.0.5 gap) — done
 
@@ -257,11 +264,62 @@ Go's specific parser bug in the `ansi` shard.
 - [x] Decision: the pure colon form is valid ITU-T T.416 and already matches, so
       it joined the parity corpus. The malformed mixed forms stay a deliberate
       divergence — no `ansi` shard patch, since the fix would be to copy a bug.
+
 - [x] `spec/wrap_parity_spec.cr` now locks Crystal's reading of all four
       malformed forms with Go's output in comments, so a shard bump that changes
       the parser surfaces immediately instead of silently drifting.
+
 - [ ] Standing note: revisit if `ansi` ever adopts Go's tokenisation (watch its
       SGR parser on pin bumps).
+
+## Phase 16 — Differential fuzz sweep — done
+
+The hand-picked corpora were all green, so this phase attacked the gap from the
+other side: a differential fuzzer that renders random styles with both
+implementations and compares bytes (`tools/parity_fuzz/`).
+
+- [x] Harness: `gen.cr` (seeded cases over attributes, colour kinds, borders and
+      sides, padding/margins, width/height, max sizes, alignment, tabs,
+      transforms, hyperlinks, inline mode, whitespace colouring, unicode text
+      pool) → Go probe → Crystal runner → `diff.py`, with `reduce.py` to shrink
+      failures. The Go probe is injected into `vendor/lipgloss` for the run and
+      removed afterwards, so the submodule stays clean.
+- [x] First sweep (510 cases) found 98 differences; the reducer collapsed them
+      to seven distinct bugs, all now fixed:
+      1. The horizontal alignment pass only ran when a width was set and the
+      block did not end in a newline, and it never styled the fill. Go runs
+      it on every multi-line block, pads every line (empty ones included) to
+      `max(widest, width)` and wraps the fill in the whitespace pen. This is
+      why padding-only, height and margin blocks lost their fill entirely.
+      2. The underline colour joined the whitespace pen on `style_whitespace`
+      instead of `color_whitespace`, so `UnderlineColor` + `Width` left the
+      fill unstyled.
+      3. Empty lines inside a styled block skipped the pen; Go emits
+      open/reset for them (`\e[40m\e[m`).
+      4. Inline mode skipped the border-size subtraction from width/height; Go
+      subtracts it and only skips drawing the border. Sizes now come from the
+      glyph sizes and the "style set without sides" default.
+      5. Hyperlinks wrapped the whole rendered block; Go links only the text,
+      before padding, alignment, borders and margins.
+      6. Width was summed per code point, so a ZWJ sequence measured 8 cells
+      instead of 2, VS16 emoji 1 instead of 2, and flags 4 instead of 2.
+      `Text.width` now widths grapheme clusters (ZWJ chains, VS16, regional
+      indicator pairs, modifiers, keycaps) and ends a cluster at an escape,
+      like `ansi.StringWidth`.
+      7. `MaxWidth` truncation cut mid-cluster and dropped the closing reset.
+      `Text.truncate` now follows `ansi.Truncate`: whole clusters, escapes
+      passed through after the cut, and keycap sequences measured as one cell
+      (an inconsistency inside x/ansi that is mirrored deliberately so the
+      cut points match).
+- [x] Regression specs: 17 whitespace-fill/hyperlink render cases and
+      `spec/grapheme_width_parity_spec.cr` (widths, truncation, block sizing) —
+      all expectations dumped from Go at the pin.
+- [x] Re-ran the sweep after the fixes: 510 (seed 1), 1,800 (seed 2) and 2,500
+      (seed 7) cases, zero differences. `crystal spec` stayed green throughout,
+      so none of the fixes regressed an existing expectation.
+- [ ] Standing rule: run `tools/parity_fuzz/run.sh` on a couple of fresh seeds
+      after any change to `Style#render`, `Text.width`, `Text.truncate` or on a
+      pin bump.
 
 ## Phase 3 — Shard patches (never edit `lib/` without this workflow)
 

@@ -58,6 +58,16 @@ PORT_PARSER=tree-sitter "$PARITY_SKILL_DIR/scripts/ensure_parity_plan.sh" \
   . vendor/lipgloss go tree-sitter 1 "" "examples/**"
 ```
 
+Differential fuzz sweep against the pin (random styles and wraps rendered by
+both implementations); needs `go` on PATH and exits non-zero on any difference:
+
+```bash
+tools/parity_fuzz/run.sh          # seed 1, 1500 cases
+tools/parity_fuzz/run.sh 7 2500   # other seed, more cases
+```
+
+See `tools/parity_fuzz/README.md` and Phase 16 of `plans/parity.md`.
+
 ## Definition of done
 
 A feature is done when all of these hold:
@@ -68,6 +78,8 @@ A feature is done when all of these hold:
 - `ameba src spec` is clean.
 - `crystal spec` passes.
 - `make inventory` passes.
+- Render, measurement or truncation changes: `tools/parity_fuzz/run.sh` is clean
+  on a fresh seed.
 - `plans/parity.md` has the feature checked off and its **Where we are** block
   refreshed.
 

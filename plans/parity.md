@@ -95,6 +95,19 @@ tools/example_parity/run.sh             # examples against Go
     edit under `lib/`. When ultraviolet is bumped, refresh its own dependency set
     too (`shards update ultraviolet ansi`): `shards update <name>` only
     re-resolves the names you give it.
+  - Dev dependencies `golden` and `bubbletea` (`dsisnero/bubbletea.cr`) track
+    `main`, so `shard.lock` records their branch commits. `bubbletea` depends on
+    `dsisnero/lipgloss`, so `shards install` also drops a GitHub copy of this
+    library under `lib/lipgloss` (pinned there at 2.0.4). That copy is inert
+    here: every internal require in `src/`, `spec/` and `examples/` is relative,
+    so the working tree is what compiles. Keep it that way — a file that does
+    `require "lipgloss"` *and* a relative require would define the constants
+    twice. Anything written against `bubbletea` needs the working tree, so it
+    belongs in a sibling checkout or a subproject module rather than a spec
+    here until the cycle is broken upstream.
+  - `golden`'s `shard.yml` on `main` still says `0.2.0` even though `main` is
+    past the `v0.3.0` tag; the lock's commit is the truth (specs pass either
+    way).
   - Go `*Key` prop constants are realized as the `Style::Props` flag enum, so
     those rows carry file refs rather than symbol refs.
   - The generated test manifest lists each Go test twice

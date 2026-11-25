@@ -23,6 +23,10 @@ dependencies:
 development_dependencies:
   golden:
     github: dsisnero/golden
+    branch: main
+  bubbletea:
+    github: dsisnero/bubbletea.cr
+    branch: main
   ameba:
     github: crystal-ameba/ameba
 

@@ -1,4 +1,4 @@
-.PHONY: build install spec spec-all spec-provider spec-provider-record spec-interactive clean format docs build-examples update_lrama update_racc update_submodules samples-crystal-gen samples-crystal-build samples-crystal-run samples-crystal samples-ruby-gen samples-ruby-build samples-ruby-run samples-ruby samples-all run_benchmark inventory
+.PHONY: build install spec spec-all spec-provider spec-provider-record spec-interactive clean format docs build-examples examples examples-parity update_lrama update_racc update_submodules samples-crystal-gen samples-crystal-build samples-crystal-run samples-crystal samples-ruby-gen samples-ruby-build samples-ruby-run samples-ruby samples-all run_benchmark inventory
 
 # Crystal cache for faster builds
 export CRYSTAL_CACHE_DIR := $(PWD)/.crystal-cache
@@ -48,6 +48,18 @@ inventory:
 		$(PARITY_SKILL_DIR)/scripts/check_test_parity.sh . \
 		plans/inventory/$(PARITY_LANGUAGE)_test_parity.tsv $(PARITY_SOURCE) $(PARITY_LANGUAGE)
 
+# Build every ported example (compile check; examples are programs, not specs)
+examples:
+	@set -e; for file in $$(find examples -name main.cr | sort); do \
+		echo "  build $$file"; \
+		crystal build --no-codegen "$$file"; \
+	done
+
+# Differential check: run each ported example next to its upstream Go program
+# and compare stdout byte for byte (needs go on PATH, see tools/example_parity)
+examples-parity:
+	tools/example_parity/run.sh
+
 # Clean temporary files, logs, and build artifacts
 clean:
 	rm -rf temp/*
@@ -66,6 +78,8 @@ help:
 	@echo "  update             - Update dependencies"
 	@echo "  spec               - Run tests (excluding interactive)"
 	@echo "  inventory          - Check parity drift against vendor/lipgloss"
+	@echo "  examples           - Build every ported example"
+	@echo "  examples-parity    - Diff each example's output against Go's"
 	@echo "  format             - Format Crystal files"
 	@echo "  docs               - Generate documentation"
 	@echo "  clean              - Clean temp/, log/, cache, and built examples"

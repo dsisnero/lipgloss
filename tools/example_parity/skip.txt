@@ -1,0 +1,11 @@
+# Examples with no differential target.
+#
+# The upstream programs drive Bubble Tea: they read terminal events, need a TTY
+# and exit non-zero when stdin is a pipe. The Crystal files under these paths are
+# static variants of the same demo (they render one frame), so there is nothing
+# to diff against a Go run in this harness.
+blending/border-blend-rotation/bubbletea
+blending/linear-1d/bubbletea
+blending/linear-2d/bubbletea
+color/bubbletea
+compat/bubbletea

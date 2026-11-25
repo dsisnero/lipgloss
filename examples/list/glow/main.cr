@@ -23,4 +23,4 @@ list = Lipgloss::List.new
   .enumerator_style_func(->(_items : Lipgloss::List::Items, i : Int32) { i == selected ? Lipgloss::Style.new.foreground(highlight_color) : Lipgloss::Style.new.foreground(dim_color) })
 
 docs.each { |doc| list.item(doc.to_s) }
-puts "\n#{list}\n"
+Lipgloss.print("\n", list, "\n")

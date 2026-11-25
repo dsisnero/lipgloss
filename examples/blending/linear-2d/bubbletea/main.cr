@@ -18,7 +18,7 @@ if gradient
       width.times do |x|
         index = y * width + x
         c = gradient[index]
-        io << Lipgloss::Style.new.background(Lipgloss::Color.rgb(c.r, c.g, c.b)).render(" ")
+        io << Lipgloss::Style.new.background(c).render(" ")
       end
       io << '\n' if y < height - 1
     end

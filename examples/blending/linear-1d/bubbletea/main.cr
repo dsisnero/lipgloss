@@ -17,7 +17,7 @@ gradients.each do |gradient|
   blended = Lipgloss.blend1d(60, gradient.stops[0], gradient.stops[1], gradient.stops[2])
   next unless blended
   blended.each do |color|
-    print Lipgloss::Style.new.background(Lipgloss::Color.rgb(color.r, color.g, color.b)).render(" ")
+    print Lipgloss::Style.new.background(color).render(" ")
   end
   puts
 end

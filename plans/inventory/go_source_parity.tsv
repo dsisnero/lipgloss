@@ -61,7 +61,6 @@ color.go::const::Magenta	missing	-	baseline
 color.go::const::Red	missing	-	baseline
 color.go::const::White	missing	-	baseline
 color.go::const::Yellow	missing	-	baseline
-color.go::const::shift	missing	-	baseline
 color.go::function::Alpha	missing	-	baseline
 color.go::function::Color	missing	-	baseline
 color.go::function::Complementary	missing	-	baseline
@@ -81,6 +80,7 @@ color.go::type::LightDarkFunc	missing	-	baseline
 compat/color.go::class::AdaptiveColor	missing	-	baseline
 compat/color.go::class::CompleteAdaptiveColor	missing	-	baseline
 compat/color.go::class::CompleteColor	missing	-	baseline
+compat/color.go::function::init	missing	-	baseline
 compat/color.go::method::AdaptiveColor.RGBA	missing	-	baseline
 compat/color.go::method::CompleteAdaptiveColor.RGBA	missing	-	baseline
 compat/color.go::method::CompleteColor.RGBA	missing	-	baseline
@@ -486,6 +486,7 @@ style.go::const::underlineSpacesKey	missing	-	baseline
 style.go::const::widthKey	missing	-	baseline
 style.go::function::NewStyle	missing	-	baseline
 style.go::function::abs	missing	-	baseline
+style.go::function::isSpaceSequence	missing	-	baseline
 style.go::function::joinString	missing	-	baseline
 style.go::function::pad	missing	-	baseline
 style.go::function::padLeft	missing	-	baseline
@@ -517,6 +518,7 @@ table/resizing.go::method::resizer.expandTableWidth	missing	-	baseline
 table/resizing.go::method::resizer.maxCharCount	missing	-	baseline
 table/resizing.go::method::resizer.maxColumnWidths	missing	-	baseline
 table/resizing.go::method::resizer.maxTotal	missing	-	baseline
+table/resizing.go::method::resizer.minWidth	missing	-	baseline
 table/resizing.go::method::resizer.optimizedWidths	missing	-	baseline
 table/resizing.go::method::resizer.shrinkTableWidth	missing	-	baseline
 table/resizing.go::method::resizer.totalHorizontalBorder	missing	-	baseline
@@ -556,6 +558,7 @@ table/table.go::method::Table.BorderTop	missing	-	baseline
 table/table.go::method::Table.ClearRows	missing	-	baseline
 table/table.go::method::Table.Data	missing	-	baseline
 table/table.go::method::Table.FirstVisibleRowIndex	missing	-	baseline
+table/table.go::method::Table.FitContent	missing	-	baseline
 table/table.go::method::Table.GetBorderBottom	missing	-	baseline
 table/table.go::method::Table.GetBorderColumn	missing	-	baseline
 table/table.go::method::Table.GetBorderHeader	missing	-	baseline

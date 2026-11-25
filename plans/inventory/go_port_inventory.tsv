@@ -61,7 +61,6 @@ color.go::const::Magenta	const	ported	src/style.cr::const::MAGENTA	name match
 color.go::const::Red	const	ported	src/style.cr::const::RED	name match
 color.go::const::White	const	ported	src/style.cr::const::WHITE	name match
 color.go::const::Yellow	const	ported	src/style.cr::const::YELLOW	name match
-color.go::const::shift	const	ported	src/lipgloss.cr::const::SHIFT	16-bit channel shift used by RGBColor#rgba
 color.go::function::Alpha	function	ported	src/lipgloss.cr::method::Lipgloss.alpha	name match
 color.go::function::Color	function	ported	src/lipgloss.cr::method::Lipgloss.color	name match
 color.go::function::Complementary	function	ported	src/lipgloss.cr::method::Lipgloss.complementary	name match
@@ -84,6 +83,7 @@ compat/color.go::class::CompleteColor	class	ported	src/style.cr::class::Complete
 compat/color.go::method::AdaptiveColor.RGBA	method	ported	src/style.cr::method::AdaptiveColor.rgba	resolves light/dark then rgba
 compat/color.go::method::CompleteAdaptiveColor.RGBA	method	ported	src/style.cr::method::CompleteAdaptiveColor.rgba	resolves light/dark then rgba
 compat/color.go::method::CompleteColor.RGBA	method	ported	src/style.cr::method::CompleteColor.rgba	zero value when unset
+compat/color.go::function::init	function	intentional_divergence	src/compat/color.cr	package init has no Crystal counterpart: Compat initializes on demand, and the library does no init-time terminal query (see plans/parity.md Phase 2/20)
 examples/blending/border-blend-rotation/bubbletea/main.go::class::borderRotationTickMsg	class	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
 examples/blending/border-blend-rotation/bubbletea/main.go::class::model	class	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
 examples/blending/border-blend-rotation/bubbletea/main.go::const::borderRotationFPS	const	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
@@ -487,6 +487,7 @@ style.go::const::widthKey	const	ported	src/style.cr	Style::Props::Width
 style.go::function::NewStyle	function	ported	src/style.cr::method::Lipgloss.new_style	-
 style.go::function::abs	function	ported	src/style.cr::method::Lipgloss.abs	-
 style.go::function::joinString	function	ported	src/style.cr::method::Lipgloss.join_string	-
+style.go::function::isSpaceSequence	function	ported	src/style.cr::method::Style.space_sequence?	Go v2.1.1 helper for the space styler; private in Crystal
 style.go::function::pad	function	ported	src/style.cr::method::Lipgloss.pad	takes the pre-styled padding run
 style.go::function::padLeft	function	ported	src/style.cr::method::Lipgloss.pad_left	-
 style.go::function::padRight	function	ported	src/style.cr::method::Lipgloss.pad_right	-
@@ -516,6 +517,7 @@ table/resizing.go::method::resizer.expandRowHeights	method	ported	src/style_tabl
 table/resizing.go::method::resizer.expandTableWidth	method	ported	src/style_table.cr::method::Resizer.expand_table_width	name match
 table/resizing.go::method::resizer.maxCharCount	method	ported	src/style_table.cr::method::Resizer.max_char_count	name match
 table/resizing.go::method::resizer.maxColumnWidths	method	ported	src/style_table.cr::method::Resizer.max_column_widths	name match
+table/resizing.go::method::resizer.minWidth	method	ported	src/style_table.cr::method::Resizer.min_width	Go v2.1.1 column width floor (padding + max(min,1))
 table/resizing.go::method::resizer.maxTotal	method	ported	src/style_table.cr::method::Resizer.max_total	name match
 table/resizing.go::method::resizer.optimizedWidths	method	ported	src/style_table.cr::method::Resizer.optimized_widths	name match
 table/resizing.go::method::resizer.shrinkTableWidth	method	ported	src/style_table.cr::method::Resizer.shrink_table_width	name match
@@ -556,6 +558,7 @@ table/table.go::method::Table.BorderTop	method	ported	src/style_table.cr::method
 table/table.go::method::Table.ClearRows	method	ported	src/style_table.cr::method::Table.clear_rows	name match
 table/table.go::method::Table.Data	method	ported	src/style_table.cr::method::Table.data	name match
 table/table.go::method::Table.FirstVisibleRowIndex	method	ported	src/style_table.cr::method::Table.first_visible_row_index	name match
+table/table.go::method::Table.FitContent	method	ported	src/style_table.cr::method::Table.fit_content	name match
 table/table.go::method::Table.GetBorderBottom	method	ported	src/style_table.cr::method::Table.get_border_bottom	name match
 table/table.go::method::Table.GetBorderColumn	method	ported	src/style_table.cr::method::Table.get_border_column	name match
 table/table.go::method::Table.GetBorderHeader	method	ported	src/style_table.cr::method::Table.get_border_header	name match

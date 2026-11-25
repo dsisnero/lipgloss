@@ -1,6 +1,8 @@
 # source_test_id	status	crystal_refs	notes
 align_test.go::function::TestAlignTextVertical	missing	-	baseline
 align_test.go::test::TestAlignTextVertical	missing	-	baseline
+attrs_test.go::function::TestBoolPropsBeyond32Bits	missing	-	baseline
+attrs_test.go::test::TestBoolPropsBeyond32Bits	missing	-	baseline
 blending_test.go::function::BenchmarkBlend1D	missing	-	baseline
 blending_test.go::function::BenchmarkBlend2D	missing	-	baseline
 blending_test.go::function::TestBlend1D	missing	-	baseline
@@ -26,9 +28,12 @@ color_test.go::function::TestAlpha	missing	-	baseline
 color_test.go::function::TestComplementary	missing	-	baseline
 color_test.go::function::TestDarken	missing	-	baseline
 color_test.go::function::TestHexToColor	missing	-	baseline
+color_test.go::function::TestIsDarkColor	missing	-	baseline
 color_test.go::function::TestLighten	missing	-	baseline
 color_test.go::function::TestParseHex	missing	-	baseline
 color_test.go::function::TestRGBA	missing	-	baseline
+color_test.go::function::TestRGBColorNormalizedWhite	missing	-	baseline
+color_test.go::function::TestRGBColorRGBA	missing	-	baseline
 color_test.go::function::expectColorMatches	missing	-	baseline
 color_test.go::function::hex	missing	-	baseline
 color_test.go::function::rgbaString	missing	-	baseline
@@ -36,9 +41,14 @@ color_test.go::test::TestAlpha	missing	-	baseline
 color_test.go::test::TestComplementary	missing	-	baseline
 color_test.go::test::TestDarken	missing	-	baseline
 color_test.go::test::TestHexToColor	missing	-	baseline
+color_test.go::test::TestIsDarkColor	missing	-	baseline
 color_test.go::test::TestLighten	missing	-	baseline
 color_test.go::test::TestParseHex	missing	-	baseline
 color_test.go::test::TestRGBA	missing	-	baseline
+color_test.go::test::TestRGBColorNormalizedWhite	missing	-	baseline
+color_test.go::test::TestRGBColorRGBA	missing	-	baseline
+embedded_ansi_test.go::function::TestSpaceStylerPreservesEmbeddedANSI	missing	-	baseline
+embedded_ansi_test.go::test::TestSpaceStylerPreservesEmbeddedANSI	missing	-	baseline
 join_test.go::class::test	missing	-	baseline
 join_test.go::function::TestJoinHorizontal	missing	-	baseline
 join_test.go::function::TestJoinVertical	missing	-	baseline
@@ -83,6 +93,8 @@ style_test.go::function::TestCustomPaddingChar	missing	-	baseline
 style_test.go::function::TestGetUnderlineColor	missing	-	baseline
 style_test.go::function::TestHeight	missing	-	baseline
 style_test.go::function::TestHyperlink	missing	-	baseline
+style_test.go::function::TestInlinePreservesWordBoundaries	missing	-	baseline
+style_test.go::function::TestMarginBackground	missing	-	baseline
 style_test.go::function::TestStrikethrough	missing	-	baseline
 style_test.go::function::TestStringTransform	missing	-	baseline
 style_test.go::function::TestStyleCopy	missing	-	baseline
@@ -93,6 +105,7 @@ style_test.go::function::TestStyleValue	missing	-	baseline
 style_test.go::function::TestTabConversion	missing	-	baseline
 style_test.go::function::TestUnderline	missing	-	baseline
 style_test.go::function::TestUnsetHyperlink	missing	-	baseline
+style_test.go::function::TestUnsetUnderlineAllowsInheritance	missing	-	baseline
 style_test.go::function::TestValueCopy	missing	-	baseline
 style_test.go::function::TestWidth	missing	-	baseline
 style_test.go::function::requireEqual	missing	-	baseline
@@ -104,6 +117,8 @@ style_test.go::test::TestCustomPaddingChar	missing	-	baseline
 style_test.go::test::TestGetUnderlineColor	missing	-	baseline
 style_test.go::test::TestHeight	missing	-	baseline
 style_test.go::test::TestHyperlink	missing	-	baseline
+style_test.go::test::TestInlinePreservesWordBoundaries	missing	-	baseline
+style_test.go::test::TestMarginBackground	missing	-	baseline
 style_test.go::test::TestStrikethrough	missing	-	baseline
 style_test.go::test::TestStringTransform	missing	-	baseline
 style_test.go::test::TestStyleCopy	missing	-	baseline
@@ -114,9 +129,11 @@ style_test.go::test::TestStyleValue	missing	-	baseline
 style_test.go::test::TestTabConversion	missing	-	baseline
 style_test.go::test::TestUnderline	missing	-	baseline
 style_test.go::test::TestUnsetHyperlink	missing	-	baseline
+style_test.go::test::TestUnsetUnderlineAllowsInheritance	missing	-	baseline
 style_test.go::test::TestValueCopy	missing	-	baseline
 style_test.go::test::TestWidth	missing	-	baseline
 table/table_test.go::const::code	missing	-	baseline
+table/table_test.go::const::maxWidth	missing	-	baseline
 table/table_test.go::function::ExampleTable_Wrap	missing	-	baseline
 table/table_test.go::function::TestBorderColumnsWithExtraRows	missing	-	baseline
 table/table_test.go::function::TestBorderStyles	missing	-	baseline
@@ -132,6 +149,7 @@ table/table_test.go::function::TestExtraPaddingHeading	missing	-	baseline
 table/table_test.go::function::TestExtraPaddingHeadingLong	missing	-	baseline
 table/table_test.go::function::TestFilter	missing	-	baseline
 table/table_test.go::function::TestFilterInverse	missing	-	baseline
+table/table_test.go::function::TestFitContent	missing	-	baseline
 table/table_test.go::function::TestInnerBordersOnly	missing	-	baseline
 table/table_test.go::function::TestMoreCellsThanHeaders	missing	-	baseline
 table/table_test.go::function::TestMoreCellsThanHeadersExtra	missing	-	baseline
@@ -184,6 +202,7 @@ table/table_test.go::test::TestExtraPaddingHeading	missing	-	baseline
 table/table_test.go::test::TestExtraPaddingHeadingLong	missing	-	baseline
 table/table_test.go::test::TestFilter	missing	-	baseline
 table/table_test.go::test::TestFilterInverse	missing	-	baseline
+table/table_test.go::test::TestFitContent	missing	-	baseline
 table/table_test.go::test::TestInnerBordersOnly	missing	-	baseline
 table/table_test.go::test::TestMoreCellsThanHeaders	missing	-	baseline
 table/table_test.go::test::TestMoreCellsThanHeadersExtra	missing	-	baseline
@@ -234,6 +253,7 @@ tree/tree_test.go::function::TestFilter	missing	-	baseline
 tree/tree_test.go::function::TestMultilinePrefix	missing	-	baseline
 tree/tree_test.go::function::TestMultilinePrefixInception	missing	-	baseline
 tree/tree_test.go::function::TestMultilinePrefixSubtree	missing	-	baseline
+tree/tree_test.go::function::TestNilValues	missing	-	baseline
 tree/tree_test.go::function::TestNodeDataRemoveOutOfBounds	missing	-	baseline
 tree/tree_test.go::function::TestRootStyle	missing	-	baseline
 tree/tree_test.go::function::TestTree	missing	-	baseline
@@ -245,6 +265,8 @@ tree/tree_test.go::function::TestTreeLastNodeIsSubTree	missing	-	baseline
 tree/tree_test.go::function::TestTreeMixedEnumeratorSize	missing	-	baseline
 tree/tree_test.go::function::TestTreeMultilineNode	missing	-	baseline
 tree/tree_test.go::function::TestTreeNil	missing	-	baseline
+tree/tree_test.go::function::TestTreeOffsetAsymmetric	missing	-	baseline
+tree/tree_test.go::function::TestTreeOffsetClampsNegative	missing	-	baseline
 tree/tree_test.go::function::TestTreeRoot	missing	-	baseline
 tree/tree_test.go::function::TestTreeStartsWithSubtree	missing	-	baseline
 tree/tree_test.go::function::TestTreeStyleAt	missing	-	baseline
@@ -259,6 +281,7 @@ tree/tree_test.go::test::TestFilter	missing	-	baseline
 tree/tree_test.go::test::TestMultilinePrefix	missing	-	baseline
 tree/tree_test.go::test::TestMultilinePrefixInception	missing	-	baseline
 tree/tree_test.go::test::TestMultilinePrefixSubtree	missing	-	baseline
+tree/tree_test.go::test::TestNilValues	missing	-	baseline
 tree/tree_test.go::test::TestNodeDataRemoveOutOfBounds	missing	-	baseline
 tree/tree_test.go::test::TestRootStyle	missing	-	baseline
 tree/tree_test.go::test::TestTree	missing	-	baseline
@@ -270,6 +293,8 @@ tree/tree_test.go::test::TestTreeLastNodeIsSubTree	missing	-	baseline
 tree/tree_test.go::test::TestTreeMixedEnumeratorSize	missing	-	baseline
 tree/tree_test.go::test::TestTreeMultilineNode	missing	-	baseline
 tree/tree_test.go::test::TestTreeNil	missing	-	baseline
+tree/tree_test.go::test::TestTreeOffsetAsymmetric	missing	-	baseline
+tree/tree_test.go::test::TestTreeOffsetClampsNegative	missing	-	baseline
 tree/tree_test.go::test::TestTreeRoot	missing	-	baseline
 tree/tree_test.go::test::TestTreeStartsWithSubtree	missing	-	baseline
 tree/tree_test.go::test::TestTreeStyleAt	missing	-	baseline

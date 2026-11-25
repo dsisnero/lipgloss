@@ -1,6 +1,6 @@
 ---
 upstream_repo: "https://github.com/charmbracelet/lipgloss.git"
-pinned_revision: "v2.0.5"
+pinned_revision: "v2.1.1"
 import_mode: "submodule"
 upstream_submodule_path: "vendor/lipgloss"
 ---
@@ -10,7 +10,7 @@ upstream_submodule_path: "vendor/lipgloss"
 ## Upstream Source of Truth
 
 - **Repository**: `https://github.com/charmbracelet/lipgloss.git`
-- **Pinned revision**: `v2.0.5` (`vendor/lipgloss` @ `5bd778d`)
+- **Pinned revision**: `v2.1.1` (`vendor/lipgloss` @ `a79c946`)
 - **Import mode**: `submodule`
 - **Upstream path**: `vendor/lipgloss`
 
@@ -77,12 +77,11 @@ module-level mapping. Ledger statuses: 602 `ported`, 0 `partial`, 0 `missing`,
 
 Table, list, and tree golden specs read the fixtures directly from
 `vendor/lipgloss/*/testdata`, so those assertions track the pin instead of
-drifting. 113 of the 115 locally copied goldens are byte-identical to the
-upstream copies. `TestTableRowSeparators/with_overflow.golden` is a stale Go
-fixture that no upstream test writes, and `TestInnerBordersOnly.golden` is
-normalised for trailing spaces because the repo's pre-commit hook rejects
-whitespace in fixtures. Table golden specs run with an ASCII profile so they
-assert geometry, with dedicated truecolor cases for colour output.
+drifting. All 113 local golden copies are byte-identical to the upstream copies
+(checked file by file); the fixtures that used to differ were deleted in Phase
+19, and the specs that used them now read Go's files directly. Table golden
+specs run with an ASCII profile so they assert geometry, with dedicated
+truecolor cases for colour output.
 
 ## v2.0.5 Changes Ported
 
@@ -96,6 +95,31 @@ assert geometry, with dedicated truecolor cases for colour output.
 | `terminal.go`: ANSI partial-sequence accumulation | No-op — Crystal reads byte-by-byte (inherently safe) | No change needed |
 | `borders.go`: `borderBlend`, `styleBorderBlend`, `renderHorizontalEdge` | `src/style.cr` — `BorderBlend`, `Style#border_blend`, `Style#style_border_blend`, `Style#render_horizontal_edge` | Ported |
 | `terminal.go`: `queryTerminal`, `queryTerminalFilter`, `defaultQueryTimeout` | `src/query.cr` — `query_terminal`, `QueryTerminalFilter`, `DEFAULT_QUERY_TIMEOUT` | Ported |
+
+## v2.1.1 Changes Ported
+
+The pin moved from `v2.0.5` to `v2.1.1` (28 commits, 13 non-test files in the
+root package). Behavioural changes and their Crystal targets:
+
+| Go Change | Crystal Target | Status |
+|-----------|----------------|--------|
+| `style.go`: inline mode replaces newlines with a space (#665) | `src/style.cr` — `render_string` | Ported |
+| `style.go`: space styler walks ANSI sequences, passes escapes through (#708) | `src/style.cr` — `Ansi.decode_sequence` loop plus `space_sequence?` | Ported |
+| `style.go`: margin background terminates per line (#711) | `src/style.cr` — `apply_margins` | Ported |
+| `unset.go`: `UnsetUnderline` unsets the rule (#686) | `src/style.cr` — `unset_underline` clears `Props::UnderlineStyle` | Ported |
+| `wrap.go`: `Close` before reading the buffer, run-based writes | `src/wrap.cr` — `Lipgloss.wrap` | Ported |
+| `borders.go`: zero-width border rune advances the loop | `src/style.cr` — `render_horizontal_edge` | Ported |
+| `color.go`: `RGBColor.RGBA` duplicates the 8-bit channel | `src/style.cr` — `Color#rgba` (`r*0x101`) | Ported |
+| `color.go`: `isDarkColor` uses CIELAB lightness (#752) | `src/query.cr` — `dark_color?`, `has_dark_background` | Ported |
+| `compat/color.go`: skip the background query under `NO_COLOR` (#692) | `src/compat/color.cr` — honors `NO_COLOR`; no init-time query by design | Ported (divergence noted) |
+| `list/enumerator.go`: `Alphabet` is bijective base-26 (#715) | `src/lipgloss/list.cr` — `List.alphabet` | Ported |
+| `tree/tree.go`: `Offset` skips from both ends, no swap (#676) | `src/lipgloss/tree.cr` — `Tree#offset` | Ported |
+| `tree/tree.go`: nil values become "" (#738) | `src/lipgloss/tree.cr` — nil accepted where Go takes `any` | Ported |
+| `table/table.go`: `FitContent` (#697) | `src/style_table.cr` — `Table#fit_content` | Ported |
+| `table/table.go`: negative `YOffset` clamps to 0 (#727) | `src/style_table.cr` — `Table#y_offset` | Ported |
+| `table/resizing.go`: column width floor, fallback passes | `src/style_table.cr` — `Resizer#min_width` and the shrink passes | Ported |
+| `canvas.go`: `Render` trims trailing spaces | `src/canvas.cr` — already used `Ultraviolet.trim_space` | Already matched |
+| `style.go`/`set.go`/`get.go`: bool attrs `int` → `int64` | `src/style.cr` — `@[Flags] enum Props : UInt64` | Already matched |
 
 ## Known Deviations
 

@@ -50,7 +50,7 @@ count.times do |i|
   cases << {id: "t#{i}", headers: headers, rows: rows, ops: ops}
 end
 
-File.open(path, "w") do |f|
-  cases.each { |c| f.puts c.to_json }
+File.open(path, "w") do |file|
+  cases.each { |case_data| file.puts case_data.to_json }
 end
 puts "wrote #{cases.size} table cases to #{path}"

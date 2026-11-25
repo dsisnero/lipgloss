@@ -1,0 +1,44 @@
+== initial
+styles=false yes=false chosen=false aborted=false cmd=nil
+alt_screen=false
+content=""
+== window 80x24
+styles=false yes=false chosen=false aborted=false cmd=nil
+alt_screen=false
+content=""
+== bg dark
+styles=true yes=false chosen=false aborted=false cmd=nil
+alt_screen=false
+content="                                                      \n   \e[38;2;134;78;255m╭──────────────────────────────────────────────╮\e[m   \n   \e[38;2;134;78;255m│\e[m                                              \e[38;2;134;78;255m│\e[m   \n   \e[38;2;134;78;255m│\e[m      \e[38;2;189;189;189mAre you sure you want to eat that\e[m       \e[38;2;134;78;255m│\e[m   \n   \e[38;2;134;78;255m│\e[m            \e[38;2;189;189;189m\e[m\e[1;38;2;34;199;138mmoderatly ripe\e[m\e[38;2;189;189;189m banana?\e[m            \e[38;2;134;78;255m│\e[m   \n   \e[38;2;134;78;255m│\e[m                                              \e[38;2;134;78;255m│\e[m   \n   \e[38;2;134;78;255m│\e[m              \e[48;2;151;134;146m   \e[m\e[38;2;251;250;231;48;2;151;134;146mYes\e[m\e[48;2;151;134;146m   \e[m  \e[48;2;255;106;210m   \e[m\e[38;2;255;252;194;48;2;255;106;210mNo\e[m\e[48;2;255;106;210m   \e[m             \e[38;2;134;78;255m│\e[m   \n   \e[38;2;134;78;255m│\e[m                                              \e[38;2;134;78;255m│\e[m   \n   \e[38;2;134;78;255m╰──────────────────────────────────────────────╯\e[m   \n                                                      "
+== key left
+styles=true yes=true chosen=false aborted=false cmd=nil
+alt_screen=false
+content="                                                      \n   \e[38;2;134;78;255m╭──────────────────────────────────────────────╮\e[m   \n   \e[38;2;134;78;255m│\e[m                                              \e[38;2;134;78;255m│\e[m   \n   \e[38;2;134;78;255m│\e[m      \e[38;2;189;189;189mAre you sure you want to eat that\e[m       \e[38;2;134;78;255m│\e[m   \n   \e[38;2;134;78;255m│\e[m            \e[38;2;189;189;189m\e[m\e[1;38;2;34;199;138mmoderatly ripe\e[m\e[38;2;189;189;189m banana?\e[m            \e[38;2;134;78;255m│\e[m   \n   \e[38;2;134;78;255m│\e[m                                              \e[38;2;134;78;255m│\e[m   \n   \e[38;2;134;78;255m│\e[m              \e[48;2;255;106;210m   \e[m\e[38;2;255;252;194;48;2;255;106;210mYes\e[m\e[48;2;255;106;210m   \e[m  \e[48;2;151;134;146m   \e[m\e[38;2;251;250;231;48;2;151;134;146mNo\e[m\e[48;2;151;134;146m   \e[m             \e[38;2;134;78;255m│\e[m   \n   \e[38;2;134;78;255m│\e[m                                              \e[38;2;134;78;255m│\e[m   \n   \e[38;2;134;78;255m╰──────────────────────────────────────────────╯\e[m   \n                                                      "
+== key left again
+styles=true yes=false chosen=false aborted=false cmd=nil
+alt_screen=false
+content="                                                      \n   \e[38;2;134;78;255m╭──────────────────────────────────────────────╮\e[m   \n   \e[38;2;134;78;255m│\e[m                                              \e[38;2;134;78;255m│\e[m   \n   \e[38;2;134;78;255m│\e[m      \e[38;2;189;189;189mAre you sure you want to eat that\e[m       \e[38;2;134;78;255m│\e[m   \n   \e[38;2;134;78;255m│\e[m            \e[38;2;189;189;189m\e[m\e[1;38;2;34;199;138mmoderatly ripe\e[m\e[38;2;189;189;189m banana?\e[m            \e[38;2;134;78;255m│\e[m   \n   \e[38;2;134;78;255m│\e[m                                              \e[38;2;134;78;255m│\e[m   \n   \e[38;2;134;78;255m│\e[m              \e[48;2;151;134;146m   \e[m\e[38;2;251;250;231;48;2;151;134;146mYes\e[m\e[48;2;151;134;146m   \e[m  \e[48;2;255;106;210m   \e[m\e[38;2;255;252;194;48;2;255;106;210mNo\e[m\e[48;2;255;106;210m   \e[m             \e[38;2;134;78;255m│\e[m   \n   \e[38;2;134;78;255m│\e[m                                              \e[38;2;134;78;255m│\e[m   \n   \e[38;2;134;78;255m╰──────────────────────────────────────────────╯\e[m   \n                                                      "
+== key right
+styles=true yes=true chosen=false aborted=false cmd=nil
+alt_screen=false
+content="                                                      \n   \e[38;2;134;78;255m╭──────────────────────────────────────────────╮\e[m   \n   \e[38;2;134;78;255m│\e[m                                              \e[38;2;134;78;255m│\e[m   \n   \e[38;2;134;78;255m│\e[m      \e[38;2;189;189;189mAre you sure you want to eat that\e[m       \e[38;2;134;78;255m│\e[m   \n   \e[38;2;134;78;255m│\e[m            \e[38;2;189;189;189m\e[m\e[1;38;2;34;199;138mmoderatly ripe\e[m\e[38;2;189;189;189m banana?\e[m            \e[38;2;134;78;255m│\e[m   \n   \e[38;2;134;78;255m│\e[m                                              \e[38;2;134;78;255m│\e[m   \n   \e[38;2;134;78;255m│\e[m              \e[48;2;255;106;210m   \e[m\e[38;2;255;252;194;48;2;255;106;210mYes\e[m\e[48;2;255;106;210m   \e[m  \e[48;2;151;134;146m   \e[m\e[38;2;251;250;231;48;2;151;134;146mNo\e[m\e[48;2;151;134;146m   \e[m             \e[38;2;134;78;255m│\e[m   \n   \e[38;2;134;78;255m│\e[m                                              \e[38;2;134;78;255m│\e[m   \n   \e[38;2;134;78;255m╰──────────────────────────────────────────────╯\e[m   \n                                                      "
+== key y
+styles=true yes=true chosen=true aborted=false cmd=set
+alt_screen=false
+content=""
+== bg light
+styles=true yes=false chosen=false aborted=false cmd=nil
+alt_screen=false
+content="                                                      \n   \e[38;2;197;173;249m╭──────────────────────────────────────────────╮\e[m   \n   \e[38;2;197;173;249m│\e[m                                              \e[38;2;197;173;249m│\e[m   \n   \e[38;2;197;173;249m│\e[m      \e[38;2;105;105;105mAre you sure you want to eat that\e[m       \e[38;2;197;173;249m│\e[m   \n   \e[38;2;197;173;249m│\e[m            \e[38;2;105;105;105m\e[m\e[1;38;2;55;205;150mmoderatly ripe\e[m\e[38;2;105;105;105m banana?\e[m            \e[38;2;197;173;249m│\e[m   \n   \e[38;2;197;173;249m│\e[m                                              \e[38;2;197;173;249m│\e[m   \n   \e[38;2;197;173;249m│\e[m              \e[48;2;152;143;149m   \e[m\e[38;2;253;252;227;48;2;152;143;149mYes\e[m\e[48;2;152;143;149m   \e[m  \e[48;2;255;106;210m   \e[m\e[38;2;255;252;194;48;2;255;106;210mNo\e[m\e[48;2;255;106;210m   \e[m             \e[38;2;197;173;249m│\e[m   \n   \e[38;2;197;173;249m│\e[m                                              \e[38;2;197;173;249m│\e[m   \n   \e[38;2;197;173;249m╰──────────────────────────────────────────────╯\e[m   \n                                                      "
+== light key left
+styles=true yes=true chosen=false aborted=false cmd=nil
+alt_screen=false
+content="                                                      \n   \e[38;2;197;173;249m╭──────────────────────────────────────────────╮\e[m   \n   \e[38;2;197;173;249m│\e[m                                              \e[38;2;197;173;249m│\e[m   \n   \e[38;2;197;173;249m│\e[m      \e[38;2;105;105;105mAre you sure you want to eat that\e[m       \e[38;2;197;173;249m│\e[m   \n   \e[38;2;197;173;249m│\e[m            \e[38;2;105;105;105m\e[m\e[1;38;2;55;205;150mmoderatly ripe\e[m\e[38;2;105;105;105m banana?\e[m            \e[38;2;197;173;249m│\e[m   \n   \e[38;2;197;173;249m│\e[m                                              \e[38;2;197;173;249m│\e[m   \n   \e[38;2;197;173;249m│\e[m              \e[48;2;255;106;210m   \e[m\e[38;2;255;252;194;48;2;255;106;210mYes\e[m\e[48;2;255;106;210m   \e[m  \e[48;2;152;143;149m   \e[m\e[38;2;253;252;227;48;2;152;143;149mNo\e[m\e[48;2;152;143;149m   \e[m             \e[38;2;197;173;249m│\e[m   \n   \e[38;2;197;173;249m│\e[m                                              \e[38;2;197;173;249m│\e[m   \n   \e[38;2;197;173;249m╰──────────────────────────────────────────────╯\e[m   \n                                                      "
+== light key n
+styles=true yes=false chosen=true aborted=false cmd=set
+alt_screen=false
+content=""
+== key esc
+styles=true yes=false chosen=false aborted=true cmd=set
+alt_screen=false
+content=""

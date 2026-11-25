@@ -120,7 +120,7 @@ end
   cases << {id: "w#{i}", kind: "wrap", text: texts.sample(rng), ops: [] of String, width: rng.rand(1..40)}
 end
 
-File.open(path, "w") do |f|
-  cases.each { |c| f.puts c.to_json }
+File.open(path, "w") do |file|
+  cases.each { |case_data| file.puts case_data.to_json }
 end
 puts "wrote #{cases.size} cases to #{path}"

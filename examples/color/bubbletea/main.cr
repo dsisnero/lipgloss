@@ -1,25 +1,21 @@
-require "../../../src/lipgloss"
+require "./model"
 
-# Static variant of upstream adaptive-color prompt.
-is_dark = Lipgloss.has_dark_background?
+# Port of vendor/lipgloss/examples/color/bubbletea — the program wiring. The
+# model lives in `model.cr` so the TUI parity harness can require it.
 
-frame = Lipgloss::Style.new
-  .border(Lipgloss::Border.rounded)
-  .border_top_foreground(is_dark ? Lipgloss::Color.from_hex("#864EFF") : Lipgloss::Color.from_hex("#C5ADF9"))
-  .border_right_foreground(is_dark ? Lipgloss::Color.from_hex("#864EFF") : Lipgloss::Color.from_hex("#C5ADF9"))
-  .border_bottom_foreground(is_dark ? Lipgloss::Color.from_hex("#864EFF") : Lipgloss::Color.from_hex("#C5ADF9"))
-  .border_left_foreground(is_dark ? Lipgloss::Color.from_hex("#864EFF") : Lipgloss::Color.from_hex("#C5ADF9"))
-  .padding(1, 3)
+model = Model.new
+final, err = Tea::Program.new(model).run
+if error = err
+  STDERR.puts "Uh oh: #{error.message}"
+  exit 1
+end
 
-text = Lipgloss::Style.new
-  .foreground(is_dark ? Lipgloss::Color.from_hex("#bdbdbd") : Lipgloss::Color.from_hex("#696969"))
-
-keyword = Lipgloss::Style.new
-  .bold
-  .foreground(is_dark ? Lipgloss::Color.from_hex("#22C78A") : Lipgloss::Color.from_hex("#37CD96"))
-
-puts frame.render(
-  text.render("Are you sure you want to eat that ") +
-  keyword.render("moderatly ripe") +
-  text.render(" banana?")
-)
+if result = final.as?(Model)
+  if result.chosen?
+    if result.yes?
+      puts "Are you sure? It's not ripe yet."
+    else
+      puts "Well, alright. It was probably good, though."
+    end
+  end
+end

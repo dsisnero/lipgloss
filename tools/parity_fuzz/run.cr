@@ -42,7 +42,7 @@ module FuzzRunner
       when "blend"
         # A runtime array cannot be splatted into the typed varargs overload, so
         # dispatch on the (generator-capped) arity.
-        blend_colors = value.split(',').map { |c| Lipgloss.color(c) }
+        blend_colors = value.split(',').map { |color_spec| Lipgloss.color(color_spec) }
         s = case blend_colors.size
             when 1 then s.border_foreground_blend(blend_colors[0])
             when 2 then s.border_foreground_blend(blend_colors[0], blend_colors[1])

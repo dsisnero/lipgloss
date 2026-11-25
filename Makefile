@@ -1,4 +1,4 @@
-.PHONY: build install spec spec-all spec-provider spec-provider-record spec-interactive clean format docs build-examples examples examples-parity update_lrama update_racc update_submodules samples-crystal-gen samples-crystal-build samples-crystal-run samples-crystal samples-ruby-gen samples-ruby-build samples-ruby-run samples-ruby samples-all run_benchmark inventory
+.PHONY: build install spec spec-all spec-provider spec-provider-record spec-interactive clean format docs build-examples examples examples-parity tui-parity tui-capture update_lrama update_racc update_submodules samples-crystal-gen samples-crystal-build samples-crystal-run samples-crystal samples-ruby-gen samples-ruby-build samples-ruby-run samples-ruby samples-all run_benchmark inventory
 
 # Crystal cache for faster builds
 export CRYSTAL_CACHE_DIR := $(PWD)/.crystal-cache
@@ -60,6 +60,16 @@ examples:
 examples-parity:
 	tools/example_parity/run.sh
 
+# Bubble Tea examples: drive the model with a scripted message sequence and diff
+# the views against the pinned Go model (needs go on PATH, see tools/tui_parity)
+tui-parity:
+	tools/tui_parity/run.sh
+
+# Re-capture the TUI frame goldens: verify against Go first, then snapshot
+tui-capture:
+	tools/tui_parity/run.sh
+	GOLDEN_UPDATE=1 crystal spec spec/tui_example_parity_spec.cr
+
 # Clean temporary files, logs, and build artifacts
 clean:
 	rm -rf temp/*
@@ -80,6 +90,8 @@ help:
 	@echo "  inventory          - Check parity drift against vendor/lipgloss"
 	@echo "  examples           - Build every ported example"
 	@echo "  examples-parity    - Diff each example's output against Go's"
+	@echo "  tui-parity         - Diff each Bubble Tea example's views against Go's"
+	@echo "  tui-capture        - Verify the TUI examples against Go, then snapshot"
 	@echo "  format             - Format Crystal files"
 	@echo "  docs               - Generate documentation"
 	@echo "  clean              - Clean temp/, log/, cache, and built examples"

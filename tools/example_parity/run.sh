@@ -14,46 +14,17 @@
 # `list/simple` maps to vendor/lipgloss/examples/list/simple/main.go and to
 # examples/list/simple/main.cr.
 #
-# The upstream examples module is not tidy and `go build` rewrites its go.mod,
-# so the module is copied into temp/ with its `replace` pointing at the absolute
-# pinned checkout: the submodule stays clean and no run can race on it. The copy
-# is tidied once and reused (a fresh copy per run makes every `go build`
-# re-resolve the module graph, which dominates the run time). An example whose
-# Go side is not reproducible byte for byte (map iteration order) can ship a
-# normaliser in normalize/<slug>.py, applied to both outputs.
+# The pinned examples module is copied into temp/ by the shared preparation
+# helper (see prepare_go_module.sh): `go build` rewrites the upstream module and
+# the submodule must stay clean. An example whose Go side is not reproducible
+# byte for byte (map iteration order) can ship a normaliser in
+# normalize/<slug>.py, applied to both outputs.
 set -uo pipefail
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
 work="$root/temp/example_parity"
-mkdir -p "$work/bin" "$work/out"
-
-goexamples="$work/goexamples"
-stamp="$work/goexamples.stamp"
-want=$(cat "$root/vendor/lipgloss/examples/go.mod" "$root/vendor/lipgloss/examples/go.sum" "$0" | shasum | cut -d' ' -f1)
-
-if [ ! -d "$goexamples" ] || [ ! -f "$stamp" ] || [ "$(cat "$stamp")" != "$want" ]; then
-  lock="$work/.goexamples.lock"
-  tries=0
-  until mkdir "$lock" 2>/dev/null; do
-    sleep 0.2
-    tries=$((tries + 1))
-    if [ $tries -gt 900 ]; then
-      echo "could not lock $lock" >&2
-      exit 2
-    fi
-  done
-  if [ ! -d "$goexamples" ] || [ ! -f "$stamp" ] || [ "$(cat "$stamp")" != "$want" ]; then
-    tmp="$work/goexamples.build.$$"
-    rm -rf "$tmp"
-    cp -R "$root/vendor/lipgloss/examples" "$tmp"
-    perl -pi -e "s|=> \\.\\./|=> $root/vendor/lipgloss|" "$tmp/go.mod"
-    ( cd "$tmp" && GOFLAGS=-mod=mod go mod tidy ) >"$work/goexamples.tidy.log" 2>&1 || true
-    rm -rf "$goexamples"
-    mv "$tmp" "$goexamples"
-    printf '%s' "$want" >"$stamp"
-  fi
-  rmdir "$lock"
-fi
+. "$root/tools/example_parity/prepare_go_module.sh" "$root" "$work"
+goexamples="$GOEXAMPLES"
 
 # Expand "list" or "list/simple" selectors into concrete example paths.
 declare -a targets=()

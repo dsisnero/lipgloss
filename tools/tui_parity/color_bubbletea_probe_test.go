@@ -1,0 +1,117 @@
+package main
+
+// Go side of tools/tui_parity: drives the example's model through a scripted
+// message sequence and writes a report the Crystal probe reproduces.
+//
+// The harness copies this file into the temp copy of the pinned examples module
+// as color/bubbletea/zz_tui_probe_test.go and runs it with TUI_OUT set, so the
+// submodule stays clean (same trick as tools/parity_fuzz).
+
+import (
+	"fmt"
+	"image/color"
+	"os"
+	"strings"
+	"testing"
+
+	tea "charm.land/bubbletea/v2"
+)
+
+func cmdState(cmd tea.Cmd) string {
+	if cmd == nil {
+		return "nil"
+	}
+	return "set"
+}
+
+// escapeView renders a view as a single line: escapes are shown as \e, newlines
+// as \n and tabs as \t. The line is quoted, so it never ends in a space even
+// when the frame does — the repo hook rejects trailing whitespace in fixtures.
+// The Crystal side implements the same rules.
+func escapeView(s string) string {
+	var b strings.Builder
+	for _, r := range s {
+		switch r {
+		case '\\':
+			b.WriteString(`\\`)
+		case '\x1b':
+			b.WriteString(`\e`)
+		case '\n':
+			b.WriteString(`\n`)
+		case '\t':
+			b.WriteString(`\t`)
+		default:
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
+}
+
+func report(b *strings.Builder, step string, m model, cmd tea.Cmd) {
+	v := m.View()
+	fmt.Fprintf(b, "== %s\n", step)
+	fmt.Fprintf(b, "styles=%t yes=%t chosen=%t aborted=%t cmd=%s\n",
+		m.styles != nil, m.yes, m.chosen, m.aborted, cmdState(cmd))
+	fmt.Fprintf(b, "alt_screen=%t\n", v.AltScreen)
+	fmt.Fprintf(b, "content=\"%s\"\n", escapeView(v.Content))
+}
+
+// Update returns the interface type; the example's model is the only
+// implementation it ever produces.
+func update(m model, msg tea.Msg) (model, tea.Cmd) {
+	next, cmd := m.Update(msg)
+	return next.(model), cmd
+}
+
+func keyPressCode(code rune) tea.KeyPressMsg {
+	return tea.KeyPressMsg{Code: code}
+}
+
+func keyPressText(text string) tea.KeyPressMsg {
+	return tea.KeyPressMsg{Code: []rune(text)[0], Text: text}
+}
+
+func TestTUIProbe(t *testing.T) {
+	var b strings.Builder
+
+	m := model{}
+	report(&b, "initial", m, nil)
+
+	var cmd tea.Cmd
+	m, cmd = update(m, tea.WindowSizeMsg{Width: 80, Height: 24})
+	report(&b, "window 80x24", m, cmd)
+
+	m, cmd = update(m, tea.BackgroundColorMsg{Color: color.RGBA{A: 255}})
+	report(&b, "bg dark", m, cmd)
+
+	m, cmd = update(m, keyPressCode(tea.KeyLeft))
+	report(&b, "key left", m, cmd)
+
+	m, cmd = update(m, keyPressCode(tea.KeyLeft))
+	report(&b, "key left again", m, cmd)
+
+	m, cmd = update(m, keyPressCode(tea.KeyRight))
+	report(&b, "key right", m, cmd)
+
+	m, cmd = update(m, keyPressText("y"))
+	report(&b, "key y", m, cmd)
+
+	light := model{}
+	light, cmd = update(light, tea.BackgroundColorMsg{Color: color.RGBA{R: 255, G: 255, B: 255, A: 255}})
+	report(&b, "bg light", light, cmd)
+
+	light, cmd = update(light, keyPressCode(tea.KeyLeft))
+	report(&b, "light key left", light, cmd)
+
+	light, cmd = update(light, keyPressText("n"))
+	report(&b, "light key n", light, cmd)
+
+	quit := model{}
+	quit, cmd = update(quit, tea.BackgroundColorMsg{Color: color.RGBA{A: 255}})
+	quit, cmd = update(quit, keyPressCode(tea.KeyEscape))
+	report(&b, "key esc", quit, cmd)
+
+	if err := os.WriteFile(os.Getenv("TUI_OUT"), []byte(b.String()), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}

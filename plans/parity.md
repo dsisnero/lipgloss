@@ -22,9 +22,9 @@ in `AGENTS.md`.
   3. On an upstream pin bump: follow the vendor-refresh flow in `AGENTS.md`
      ("Parity tooling"), re-run every corpus below, then
      `tools/parity_fuzz/run.sh` on two or three fresh seeds.
-- **Status by area** (728 curated symbols against `vendor/lipgloss` @ `v2.0.5`):
+- **Status by area** (731 curated symbols against `vendor/lipgloss` @ `v2.1.1`):
   - Style core (`style.go`, `set.go`, `get.go`, `unset.go`, `borders.go`,
-    `color.go`): 602 ported, 11 intentional divergences (all language-level).
+    `color.go`): 605 ported, 11 intentional divergences (all language-level).
   - Canvas / layer / ranges / runes / whitespace / wrap / writer / join / place:
     ported (Go-captured specs).
   - List / tree: ported; specs read Go's goldens from `vendor/lipgloss` directly.
@@ -45,7 +45,7 @@ in `AGENTS.md`.
   lists/trees (Phase 19: 1,700 cases across six seeds) with both
   implementations, zero differences.
 - **Scoping notes / gotchas:**
-  - Upstream pin: `vendor/lipgloss` submodule @ `v2.0.5` (`5bd778d`); Go module
+  - Upstream pin: `vendor/lipgloss` submodule @ `v2.1.1` (`a79c946`); Go module
     path is `charm.land/lipgloss/v2`.
   - Ledger is keyed on the tree-sitter backend (Chiasmus v0.3.4). Do not
     regenerate `go_port_inventory.tsv`; refresh only the generated manifests and
@@ -68,12 +68,12 @@ in `AGENTS.md`.
   - The generated test manifest lists each Go test twice
     (`file::function::TestX` from tree-sitter, `file::test::TestX` from the regex
     pass). It is a generated snapshot: regenerate, do not hand-edit.
-- **Last commit:** `chore(parity): add table and list/tree sweeps to the fuzz
-  harness` (`git log -1 -- plans/` resolves the hash).
+- **Last commit:** `chore(deps): bump vendor/lipgloss to v2.1.1`
+  (`git log -1 -- plans/` resolves the hash).
 - **Gates (all clean, re-run on ultraviolet 1.1.11 / ansi bd66c99):**
   `crystal tool format --check src spec tools`;
-  `ameba src spec` (55 files); `crystal spec` (206 examples, 0 failures);
-  `make inventory` (728 items, symbol-validated refs);
+  `ameba src spec` (56 files); `crystal spec` (219 examples, 0 failures);
+  `make inventory` (731 items / 311 tests, symbol-validated refs);
   `crystal build --no-codegen src/lipgloss.cr`; upstream `go test ./...` green
   for root/table/list/tree at the pin; `tools/parity_fuzz/run.sh` clean on
   seeds 1, 3, 7.
@@ -447,6 +447,42 @@ treatment: random tables (`table_run.sh`) and random nested lists and trees
 - [ ] Standing rule: run `table_run.sh` and `list_run.sh` after touching
       `src/style_table.cr`, `src/lipgloss/renderer.cr`, `Text.truncate` or on a
       pin bump.
+
+## Phase 20 — Pin bump: v2.0.5 → v2.1.1 — done
+
+The vendor pin moved three tags (28 commits, 13 non-test files in the root
+package). The refresh flow from `AGENTS.md` was followed: move the submodule,
+regenerate the generated manifests (never the curated ledger), re-base the
+ledger, port the deltas, then re-run every corpus and sweep.
+
+- [x] Submodule moved to `v2.1.1` (`a79c946`); `docs/porting-parity.md` records
+      the new pin and a per-change porting table.
+- [x] Ledger: three new upstream symbols recorded (`Table.FitContent`,
+      `isSpaceSequence`, `resizer.minWidth`) and one removed row dropped
+      (`color.go::const::shift`, which v2.1.1 inlines). 731 items, 311 tests.
+- [x] Ported behaviour (details in `docs/porting-parity.md`): inline newlines
+      become spaces; the space styler walks ANSI sequences and passes escapes
+      through; margin backgrounds terminate per line; `UnsetUnderline` unsets the
+      rule; `Wrap` closes before reading the buffer; zero-width border runes
+      advance the loop; `RGBColor#rgba` duplicates the 8-bit channel; dark-colour
+      detection uses CIELAB lightness; `NO_COLOR` suppresses the background;
+      `List.alphabet` is bijective base-26; `Tree#offset` skips from both ends
+      and clamps; nil tree values become ""; table `FitContent`, the negative
+      `YOffset` guard and the column width floor with fallback passes.
+- [x] Re-captured the corpora the pin changed, from Go: the 16 wrap pen cases
+      (the `Close` ordering adds a trailing reset) and the margin-background
+      render case. The table content-wrapping failure resolved with the resizer
+      floor port, not a spec change.
+- [x] Ported the 11 tests Go added for these changes
+      (`spec/v2_1_1_upstream_spec.cr`), each mirroring its Go test including
+      `TestFitContent`'s four goldens, which are read from the vendor tree.
+- [x] Sweeps on the new pin: 12,000 render/wrap cases, 2,500 tables, 600
+      lists/trees, zero differences. The harness grew `mbg:` (margin
+      background) and `fitc` (FitContent) ops so the new features stay covered.
+- [x] Gates: format, ameba (56 files), 219 examples, whole inventory set, build.
+- [ ] Standing note: the next bump follows the same flow; the corpora that
+      encode Go output must be re-captured from the new pin rather than edited
+      to fit Crystal.
 
 ## Phase 3 — Shard patches (never edit `lib/` without this workflow)
 

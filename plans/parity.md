@@ -7,76 +7,103 @@ in `AGENTS.md`.
 
 ## Where we are
 
-- **Current focus:** none — parity is green and idle. Ledger has no `missing` or
-  `partial` rows; every differential corpus, golden and fuzz sweep matches Go.
-- **Next up (pick one):**
-  1. Re-audit the 11 `intentional_divergence` rows if Crystal gains a closer
-     analog for any of them (today: seven `getAs*` dispatchers, `Style.set`,
-     `setFrom`, `colorOrNil`, `props.set` — all `any`/prop-plumbing replaced by
-     static types, unions, the `InitializeWith` macro, or the `@[Flags]` enum).
-     Re-audited after Phase 15: still language-level, no Crystal analog exists.
-  2. Port the upstream `examples/` tree if a Crystal examples tree is ever
-     wanted (115 ledger rows are `skipped` for that reason). It is 32 files /
-     ~3k lines and most of them need a bubbletea port, so this is a scope
-     decision rather than a parity gap.
-  3. On an upstream pin bump: follow the vendor-refresh flow in `AGENTS.md`
-     ("Parity tooling"), re-run every corpus below, then
-     `tools/parity_fuzz/run.sh` on two or three fresh seeds.
+**State: parity is green and idle.** The port matches Go at the pinned revision
+in every area the ledger and the corpora cover. Nothing is half-done: the ledger
+has no `missing` or `partial` rows, and every differential sweep is clean.
+
+**Resume in three commands** (each must be clean before touching anything):
+
+```bash
+make install && crystal spec            # 220 examples
+make inventory                          # ledger + both manifests
+tools/parity_fuzz/run.sh 1 1500         # plus table_run.sh / list_run.sh
+```
+
+- **Next up (pick one; nothing is blocking):**
+  1. **Upstream pin bump.** We are at `v2.1.1`; when upstream tags again, follow
+     `AGENTS.md` → "Parity tooling": move the submodule, regenerate the
+     *generated* manifests, re-base the curated ledger by hand, port each
+     behavioural delta, re-capture any corpus that encodes Go output **from the
+     new pin** (never edit an expectation to fit Crystal), then run every sweep
+     plus the 729-colour profile grid. Phase 20 is the worked example.
+  2. **`examples/` tree.** 115 ledger rows are `skipped` for one reason: the
+     upstream examples are programs — 32 files, ~3k lines — and most of them
+     need a bubbletea port. Porting them is a product decision, not a parity
+     gap. If it is taken on, port the library-facing ones first (`blending`,
+     `canvas`, `color`, `layout`, `list`, `table`, `tree`) and keep the TUI
+     ones last.
+  3. **Re-audit the 11 `intentional_divergence` rows** only if Crystal gains a
+     closer mechanism. They are the Go `any`-plumbing shapes (`getAs*`, `set`,
+     `setFrom`, `colorOrNil`, `props.set`); static types, unions, the
+     `InitializeWith` macro and the `@[Flags]` enum are the replacement, and were
+     re-audited in Phases 15 and 20 with no change.
+  4. **Widen the sweeps** if a new feature lands: the generator vocabulary is the
+     thing that decides what the differential sweep can catch. Table/list/tree
+     and the compat colour types all became covered only after their knobs were
+     added (Phases 19 and 20).
 - **Status by area** (731 curated symbols against `vendor/lipgloss` @ `v2.1.1`):
+  - 605 `ported`, 115 `skipped` (all `examples/`), 11 `intentional_divergence`
+    (all language-level, listed under **Intentional divergences**).
   - Style core (`style.go`, `set.go`, `get.go`, `unset.go`, `borders.go`,
-    `color.go`): 605 ported, 11 intentional divergences (all language-level).
+    `color.go`, `wrap.go`, `query.go`): ported, including the v2.1.1 render
+    deltas (inline spaces, ANSI-aware space styling, per-line margin resets,
+    CIELAB dark detection) and the compat colour rendering.
+  - Table: ported, including the v2.1.1 `FitContent`, the negative-`YOffset`
+    guard, the resizer column floor and the full golden families.
+  - List / tree: ported, including bijective base-26 labels and the v2.1.1
+    `Offset` skip semantics; specs read Go's goldens directly.
   - Canvas / layer / ranges / runes / whitespace / wrap / writer / join / place:
     ported (Go-captured specs).
-  - List / tree: ported; specs read Go's goldens from `vendor/lipgloss` directly.
-  - Table: ported, including the v2.0.5 in-place resizer, overflow row, and the
-    full golden families (39 goldens asserted).
   - Query: ported — OSC 11 + DA1 loop with a 2 s deadline.
-  - Upstream `examples/`: 115 symbols recorded `skipped`.
-- **Verification suite (all green):** `spec/render_parity_spec.cr` (16 + 17
-  whitespace-fill/hyperlink cases), `spec/grapheme_width_parity_spec.cr` (4),
-  `spec/wrap_parity_spec.cr` (27 + 11, plus 4 locked mixed-SGR divergence
-  cases), `spec/profile_parity_spec.cr` (116),
-  `spec/layout_parity_spec.cr` (45 + 4), `spec/canvas_layer_parity_spec.cr` (12),
-  plus `spec/table_spec.cr` / `table_content_wrapping_spec.cr` /
-  `list_spec.cr` / `tree_spec.cr` against Go's fixtures. Every expectation in
-  the parity specs was captured from the Go implementation. On top of that,
-  `tools/parity_fuzz/` renders random styles (Phases 16 and 17: ~193,000 cases
-  across twelve seeds), tables (Phase 19: 10,200 cases across seven seeds) and
-  lists/trees (Phase 19: 1,700 cases across six seeds) with both
-  implementations, zero differences.
+- **Verification suite (all green, 220 examples):**
+  - `spec/render_parity_spec.cr` 16 + 17 whitespace-fill/hyperlink cases,
+    `spec/grapheme_width_parity_spec.cr` 4, `spec/wrap_parity_spec.cr` 27 + 16
+    pen cases, `spec/profile_parity_spec.cr` 116, `spec/layout_parity_spec.cr`
+    45 + 4, `spec/canvas_layer_parity_spec.cr` 12, `spec/blend_parity_spec.cr` 3,
+    `spec/v2_1_1_upstream_spec.cr` 13 (the tests upstream added with the pin),
+    `spec/compat_color_spec.cr` 3, plus `spec/table_spec.cr`,
+    `table_content_wrapping_spec.cr`, `list_spec.cr` and `tree_spec.cr` against
+    Go's fixtures. Every 113 local golden copy is byte-identical to Go's.
+  - `tools/parity_fuzz/`: three sweeps (styles/wrap, tables, lists/trees) that
+    render with both implementations and diff the bytes. ~230,000 cases have run
+    across all phases; the largest single runs are 25,000 per seed.
+  - A 729-colour RGB grid through the `colorprofile` writer matches Go at ANSI
+    and ANSI256 (1458/1458), and the render-time profile agrees with the writer
+    (1458/1458).
 - **Scoping notes / gotchas:**
   - Upstream pin: `vendor/lipgloss` submodule @ `v2.1.1` (`a79c946`); Go module
-    path is `charm.land/lipgloss/v2`.
-  - Ledger is keyed on the tree-sitter backend (Chiasmus v0.3.4). Do not
-    regenerate `go_port_inventory.tsv`; refresh only the generated manifests and
-    re-base on an upstream bump.
+    path is `charm.land/lipgloss/v2`. `docs/porting-parity.md` carries the pin and
+    a per-change porting table.
+  - Ledger is keyed on the tree-sitter backend (Chiasmus v0.3.4). Never
+    regenerate `go_port_inventory.tsv`; refresh only the generated manifests.
   - `examples/**` scope exclusion is not honored by discovery on this tree, so
     those rows stay in the ledger as `skipped` instead of being filtered.
-  - No file under `lib/` is tracked. Installed shards today: ultraviolet
-    `v1.1.11` (decoder golden + key-code fixes; carries the Phase 18 SGR pen fix
-    from 1.1.10), ansi `bd66c99` (upstream `main`), and colorprofile `v0.1.1`.
-    Neither bump changed anything lipgloss pins: the full gate set plus all three
-    sweeps and the 729-colour profile grid are clean on these versions. Any
-    future shard fix
-    must go through the shard-patch workflow (disposable clone in `temp/`,
-    failing spec first, PR, tag) — never a hand edit under `lib/`, which is
-    git-ignored. When ultraviolet is bumped, refresh its own dependency set too
-    (`shards update ultraviolet ansi`): `shards update <name>` only re-resolves
-    the names you give it, which is how a stale `ansi` lock can survive a bump.
+  - No file under `lib/` is tracked. Installed shards: ultraviolet `v1.1.11`
+    (carries the Phase 18 SGR pen fix), ansi `bd66c99` (upstream `main`),
+    colorprofile `v0.1.1`. A shard fix goes through the shard-patch workflow
+    (disposable clone in `temp/`, failing spec first, PR, tag) — never a hand
+    edit under `lib/`. When ultraviolet is bumped, refresh its own dependency set
+    too (`shards update ultraviolet ansi`): `shards update <name>` only
+    re-resolves the names you give it.
   - Go `*Key` prop constants are realized as the `Style::Props` flag enum, so
     those rows carry file refs rather than symbol refs.
   - The generated test manifest lists each Go test twice
     (`file::function::TestX` from tree-sitter, `file::test::TestX` from the regex
     pass). It is a generated snapshot: regenerate, do not hand-edit.
-- **Last commit:** `chore(deps): bump vendor/lipgloss to v2.1.1`
+  - One deliberate timing deviation, recorded at the compat row: Go queries the
+    terminal background in the compat package's `init`; Crystal memoises that
+    query on first use, because a single require graph would otherwise make every
+    consumer (and every `crystal spec`) pay for it. The value, the `NO_COLOR`
+    short-circuit and "failed query means dark" are Go's. Do not "fix" this
+    into a require-time query.
+- **Last commit:** `test(parity): fuzz compat adaptive and complete colours`
   (`git log -1 -- plans/` resolves the hash).
-- **Gates (all clean, re-run on ultraviolet 1.1.11 / ansi bd66c99):**
-  `crystal tool format --check src spec tools`;
-  `ameba src spec` (56 files); `crystal spec` (219 examples, 0 failures);
+- **Gates (all clean):** `crystal tool format --check src spec tools`;
+  `ameba src spec` (56 files); `crystal spec` (220 examples, 0 failures);
   `make inventory` (731 items / 311 tests, symbol-validated refs);
   `crystal build --no-codegen src/lipgloss.cr`; upstream `go test ./...` green
-  for root/table/list/tree at the pin; `tools/parity_fuzz/run.sh` clean on
-  seeds 1, 3, 7.
+  for root/table/list/tree at the pin; all three sweeps clean on the latest seeds
+  (600/601).
 
 ## Phase 1 — Border foreground blend rendering (v2.0.5 gap) — done
 
@@ -546,3 +573,7 @@ Only language-level differences remain; anything expressible either way is porte
   `which_sides_bool`; `LayerHit` accessors are struct getters.
 - None in parsing any more: mixed-separator SGR used to be a divergence and is
   now a parity case (Phase 18, ultraviolet 1.1.10).
+- Timing, not value: the compat background query runs on first use instead of in
+  the compat package's `init` (see the gotchas above). Crystal's single require
+  graph makes an init-time query a cost every consumer pays; the value, the
+  `NO_COLOR` skip and the failure rule are Go's.

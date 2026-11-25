@@ -19,13 +19,14 @@ upstream_submodule_path: "vendor/lipgloss"
 | Artifact | Purpose |
 |----------|---------|
 | [`plans/parity.md`](../plans/parity.md) | Current focus, next up, feature phases |
-| `plans/inventory/go_port_inventory.tsv` | Curated per-symbol ledger (728 symbols) |
+| `plans/inventory/go_port_inventory.tsv` | Curated per-symbol ledger (731 symbols) |
 | `plans/inventory/go_source_parity.tsv` | Generated source manifest (refresh on a pin bump) |
 | `plans/inventory/go_test_parity.tsv` | Generated test manifest (refresh on a pin bump) |
 
 The ledger is the authority for parity status; this document only summarizes
-module-level mapping. Ledger statuses: 602 `ported`, 0 `partial`, 0 `missing`,
-11 `intentional_divergence`, 115 `skipped` (upstream `examples/`).
+module-level mapping. Ledger statuses: 678 `ported`, 0 `partial`, 0 `missing`,
+11 `intentional_divergence`, 42 `skipped` (the six Bubble Tea programs under
+`examples/`).
 
 ## Parity Scope
 
@@ -46,7 +47,7 @@ module-level mapping. Ledger statuses: 602 `ported`, 0 `partial`, 0 `missing`,
 | `table/` | `src/style_table.cr` | Ported | Resizer (in-place row heights, overflow row), filter, data |
 | `list/` | `src/lipgloss/list.cr`, `src/lipgloss/enumerator.cr` | Ported | Lists and enumerators |
 | `tree/` | `src/lipgloss/tree.cr`, `src/lipgloss/renderer.cr`, `src/lipgloss/children.cr` | Ported | Trees, shared renderer, children filters |
-| `examples/` | — | Skipped | Upstream demo programs; not ported |
+| `examples/` | `examples/` | Ported (26 of 32) | Library-facing demo programs ported 1:1; `tools/example_parity/run.sh` diffs each against Go. The six Bubble Tea programs (three `blending/*/bubbletea`, `color/bubbletea`, `compat/bubbletea`, `ssh`) stay skipped: they are event-driven TUIs and need a Bubble Tea runtime |
 
 ## Behavior Checklist
 

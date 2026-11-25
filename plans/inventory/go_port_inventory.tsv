@@ -84,121 +84,121 @@ compat/color.go::method::AdaptiveColor.RGBA	method	ported	src/style.cr::method::
 compat/color.go::method::CompleteAdaptiveColor.RGBA	method	ported	src/style.cr::method::CompleteAdaptiveColor.rgba	resolves light/dark then rgba
 compat/color.go::method::CompleteColor.RGBA	method	ported	src/style.cr::method::CompleteColor.rgba	zero value when unset
 compat/color.go::function::init	function	ported	src/compat/color.cr	detection deferred to first use and memoized because Crystal has one require graph; the value, the NO_COLOR short-circuit and query-failure-means-dark are Go's
-examples/blending/border-blend-rotation/bubbletea/main.go::class::borderRotationTickMsg	class	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/blending/border-blend-rotation/bubbletea/main.go::class::model	class	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/blending/border-blend-rotation/bubbletea/main.go::const::borderRotationFPS	const	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/blending/border-blend-rotation/bubbletea/main.go::const::borderRotationSteps	const	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/blending/border-blend-rotation/bubbletea/main.go::function::borderRotationTick	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/blending/border-blend-rotation/bubbletea/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/blending/border-blend-rotation/bubbletea/main.go::method::model.Init	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/blending/border-blend-rotation/bubbletea/main.go::method::model.Update	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/blending/border-blend-rotation/bubbletea/main.go::method::model.View	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/blending/linear-1d/bubbletea/main.go::class::gradientData	class	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/blending/linear-1d/bubbletea/main.go::class::model	class	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/blending/linear-1d/bubbletea/main.go::class::styles	class	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/blending/linear-1d/bubbletea/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/blending/linear-1d/bubbletea/main.go::function::newStyles	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/blending/linear-1d/bubbletea/main.go::method::model.Init	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/blending/linear-1d/bubbletea/main.go::method::model.Update	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/blending/linear-1d/bubbletea/main.go::method::model.View	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/blending/linear-1d/standalone/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/blending/linear-2d/bubbletea/main.go::class::model	class	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/blending/linear-2d/bubbletea/main.go::function::clamp	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/blending/linear-2d/bubbletea/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/blending/linear-2d/bubbletea/main.go::method::model.Init	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/blending/linear-2d/bubbletea/main.go::method::model.Update	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/blending/linear-2d/bubbletea/main.go::method::model.View	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/blending/linear-2d/bubbletea/main.go::method::model.updateGradient	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/blending/linear-2d/standalone/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/brightness/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/canvas/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/canvas/main.go::function::newCard	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/canvas/main.go::function::newField	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/color/bubbletea/main.go::class::model	class	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/color/bubbletea/main.go::class::styles	class	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/color/bubbletea/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/color/bubbletea/main.go::function::newStyles	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/color/bubbletea/main.go::method::model.Init	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/color/bubbletea/main.go::method::model.Update	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/color/bubbletea/main.go::method::model.View	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/color/standalone/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/compat/bubbletea/main.go::class::model	class	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/compat/bubbletea/main.go::class::styles	class	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/compat/bubbletea/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/compat/bubbletea/main.go::function::newStyles	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/compat/bubbletea/main.go::method::model.Init	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/compat/bubbletea/main.go::method::model.Update	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/compat/bubbletea/main.go::method::model.View	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/compat/standalone/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/layout/main.go::const::columnWidth	const	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/layout/main.go::const::historyA	const	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/layout/main.go::const::historyB	const	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/layout/main.go::const::historyC	const	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/layout/main.go::const::offset	const	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/layout/main.go::const::width	const	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/layout/main.go::function::applyGradient	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/layout/main.go::function::colorGrid	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/layout/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/list/duckduckgoose/main.go::function::duckDuckGooseEnumerator	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/list/duckduckgoose/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/list/glow/main.go::class::Document	class	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/list/glow/main.go::const::selected	const	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/list/glow/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/list/glow/main.go::method::Document.String	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/list/grocery/main.go::function::enumStyleFunc	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/list/grocery/main.go::function::groceryEnumerator	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/list/grocery/main.go::function::itemStyleFunc	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/list/grocery/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/list/roman/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/list/simple/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/list/sublist/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/ssh/main.go::class::styles	class	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/ssh/main.go::function::handler	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/ssh/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/ssh/main.go::function::makeStyles	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/table/ansi/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/table/chess/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/table/languages/main.go::const::gray	const	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/table/languages/main.go::const::lightGray	const	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/table/languages/main.go::const::purple	const	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/table/languages/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/table/mindy/main.go::const::rowLength	const	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/table/mindy/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/table/mindy/main.go::function::makeEmptyRow	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/table/mindy/main.go::function::makeRow	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/table/pokemon/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/tree/background/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/tree/files/main.go::function::addBranches	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/tree/files/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/tree/makeup/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/tree/rounded/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/tree/selection/main.go::class::dir	class	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/tree/selection/main.go::class::file	class	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/tree/selection/main.go::class::styles	class	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/tree/selection/main.go::const::selected	const	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/tree/selection/main.go::function::Enumerator	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/tree/selection/main.go::function::Indenter	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/tree/selection/main.go::function::defaultStyles	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/tree/selection/main.go::function::indenterStyle	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/tree/selection/main.go::function::isItemSelected	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/tree/selection/main.go::function::itemStyle	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/tree/selection/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/tree/selection/main.go::method::dir.String	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/tree/selection/main.go::method::file.Children	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/tree/selection/main.go::method::file.Hidden	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/tree/selection/main.go::method::file.SetHidden	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/tree/selection/main.go::method::file.SetValue	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/tree/selection/main.go::method::file.String	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/tree/selection/main.go::method::file.Value	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/tree/simple/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/tree/styles/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/tree/toggle/main.go::class::dir	class	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/tree/toggle/main.go::class::file	class	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/tree/toggle/main.go::class::styles	class	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/tree/toggle/main.go::function::defaultStyles	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/tree/toggle/main.go::function::main	function	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/tree/toggle/main.go::method::dir.String	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
-examples/tree/toggle/main.go::method::file.String	method	skipped	-	upstream demo program under examples/; the Crystal port has no examples tree
+examples/blending/border-blend-rotation/bubbletea/main.go::class::borderRotationTickMsg	class	skipped	-	upstream Bubble Tea/SSH program (event-driven TUI); needs a Bubble Tea runtime, so it is not ported and not a parity target
+examples/blending/border-blend-rotation/bubbletea/main.go::class::model	class	skipped	-	upstream Bubble Tea/SSH program (event-driven TUI); needs a Bubble Tea runtime, so it is not ported and not a parity target
+examples/blending/border-blend-rotation/bubbletea/main.go::const::borderRotationFPS	const	skipped	-	upstream Bubble Tea/SSH program (event-driven TUI); needs a Bubble Tea runtime, so it is not ported and not a parity target
+examples/blending/border-blend-rotation/bubbletea/main.go::const::borderRotationSteps	const	skipped	-	upstream Bubble Tea/SSH program (event-driven TUI); needs a Bubble Tea runtime, so it is not ported and not a parity target
+examples/blending/border-blend-rotation/bubbletea/main.go::function::borderRotationTick	function	skipped	-	upstream Bubble Tea/SSH program (event-driven TUI); needs a Bubble Tea runtime, so it is not ported and not a parity target
+examples/blending/border-blend-rotation/bubbletea/main.go::function::main	function	skipped	-	upstream Bubble Tea/SSH program (event-driven TUI); needs a Bubble Tea runtime, so it is not ported and not a parity target
+examples/blending/border-blend-rotation/bubbletea/main.go::method::model.Init	method	skipped	-	upstream Bubble Tea/SSH program (event-driven TUI); needs a Bubble Tea runtime, so it is not ported and not a parity target
+examples/blending/border-blend-rotation/bubbletea/main.go::method::model.Update	method	skipped	-	upstream Bubble Tea/SSH program (event-driven TUI); needs a Bubble Tea runtime, so it is not ported and not a parity target
+examples/blending/border-blend-rotation/bubbletea/main.go::method::model.View	method	skipped	-	upstream Bubble Tea/SSH program (event-driven TUI); needs a Bubble Tea runtime, so it is not ported and not a parity target
+examples/blending/linear-1d/bubbletea/main.go::class::gradientData	class	skipped	-	upstream Bubble Tea/SSH program (event-driven TUI); needs a Bubble Tea runtime, so it is not ported and not a parity target
+examples/blending/linear-1d/bubbletea/main.go::class::model	class	skipped	-	upstream Bubble Tea/SSH program (event-driven TUI); needs a Bubble Tea runtime, so it is not ported and not a parity target
+examples/blending/linear-1d/bubbletea/main.go::class::styles	class	skipped	-	upstream Bubble Tea/SSH program (event-driven TUI); needs a Bubble Tea runtime, so it is not ported and not a parity target
+examples/blending/linear-1d/bubbletea/main.go::function::main	function	skipped	-	upstream Bubble Tea/SSH program (event-driven TUI); needs a Bubble Tea runtime, so it is not ported and not a parity target
+examples/blending/linear-1d/bubbletea/main.go::function::newStyles	function	skipped	-	upstream Bubble Tea/SSH program (event-driven TUI); needs a Bubble Tea runtime, so it is not ported and not a parity target
+examples/blending/linear-1d/bubbletea/main.go::method::model.Init	method	skipped	-	upstream Bubble Tea/SSH program (event-driven TUI); needs a Bubble Tea runtime, so it is not ported and not a parity target
+examples/blending/linear-1d/bubbletea/main.go::method::model.Update	method	skipped	-	upstream Bubble Tea/SSH program (event-driven TUI); needs a Bubble Tea runtime, so it is not ported and not a parity target
+examples/blending/linear-1d/bubbletea/main.go::method::model.View	method	skipped	-	upstream Bubble Tea/SSH program (event-driven TUI); needs a Bubble Tea runtime, so it is not ported and not a parity target
+examples/blending/linear-1d/standalone/main.go::function::main	function	ported	examples/blending/linear-1d/standalone/main.cr	ported as the top-level program; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/blending/linear-2d/bubbletea/main.go::class::model	class	skipped	-	upstream Bubble Tea/SSH program (event-driven TUI); needs a Bubble Tea runtime, so it is not ported and not a parity target
+examples/blending/linear-2d/bubbletea/main.go::function::clamp	function	skipped	-	upstream Bubble Tea/SSH program (event-driven TUI); needs a Bubble Tea runtime, so it is not ported and not a parity target
+examples/blending/linear-2d/bubbletea/main.go::function::main	function	skipped	-	upstream Bubble Tea/SSH program (event-driven TUI); needs a Bubble Tea runtime, so it is not ported and not a parity target
+examples/blending/linear-2d/bubbletea/main.go::method::model.Init	method	skipped	-	upstream Bubble Tea/SSH program (event-driven TUI); needs a Bubble Tea runtime, so it is not ported and not a parity target
+examples/blending/linear-2d/bubbletea/main.go::method::model.Update	method	skipped	-	upstream Bubble Tea/SSH program (event-driven TUI); needs a Bubble Tea runtime, so it is not ported and not a parity target
+examples/blending/linear-2d/bubbletea/main.go::method::model.View	method	skipped	-	upstream Bubble Tea/SSH program (event-driven TUI); needs a Bubble Tea runtime, so it is not ported and not a parity target
+examples/blending/linear-2d/bubbletea/main.go::method::model.updateGradient	method	skipped	-	upstream Bubble Tea/SSH program (event-driven TUI); needs a Bubble Tea runtime, so it is not ported and not a parity target
+examples/blending/linear-2d/standalone/main.go::function::main	function	ported	examples/blending/linear-2d/standalone/main.cr	ported as the top-level program; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/brightness/main.go::function::main	function	ported	examples/brightness/main.cr	ported as the top-level program; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/canvas/main.go::function::main	function	ported	examples/canvas/main.cr	ported as the top-level program; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/canvas/main.go::function::newCard	function	ported	examples/canvas/main.cr	ported as new_card; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/canvas/main.go::function::newField	function	ported	examples/canvas/main.cr	ported as new_field; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/color/bubbletea/main.go::class::model	class	skipped	-	upstream Bubble Tea/SSH program (event-driven TUI); needs a Bubble Tea runtime, so it is not ported and not a parity target
+examples/color/bubbletea/main.go::class::styles	class	skipped	-	upstream Bubble Tea/SSH program (event-driven TUI); needs a Bubble Tea runtime, so it is not ported and not a parity target
+examples/color/bubbletea/main.go::function::main	function	skipped	-	upstream Bubble Tea/SSH program (event-driven TUI); needs a Bubble Tea runtime, so it is not ported and not a parity target
+examples/color/bubbletea/main.go::function::newStyles	function	skipped	-	upstream Bubble Tea/SSH program (event-driven TUI); needs a Bubble Tea runtime, so it is not ported and not a parity target
+examples/color/bubbletea/main.go::method::model.Init	method	skipped	-	upstream Bubble Tea/SSH program (event-driven TUI); needs a Bubble Tea runtime, so it is not ported and not a parity target
+examples/color/bubbletea/main.go::method::model.Update	method	skipped	-	upstream Bubble Tea/SSH program (event-driven TUI); needs a Bubble Tea runtime, so it is not ported and not a parity target
+examples/color/bubbletea/main.go::method::model.View	method	skipped	-	upstream Bubble Tea/SSH program (event-driven TUI); needs a Bubble Tea runtime, so it is not ported and not a parity target
+examples/color/standalone/main.go::function::main	function	ported	examples/color/standalone/main.cr	ported as the top-level program; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/compat/bubbletea/main.go::class::model	class	skipped	-	upstream Bubble Tea/SSH program (event-driven TUI); needs a Bubble Tea runtime, so it is not ported and not a parity target
+examples/compat/bubbletea/main.go::class::styles	class	skipped	-	upstream Bubble Tea/SSH program (event-driven TUI); needs a Bubble Tea runtime, so it is not ported and not a parity target
+examples/compat/bubbletea/main.go::function::main	function	skipped	-	upstream Bubble Tea/SSH program (event-driven TUI); needs a Bubble Tea runtime, so it is not ported and not a parity target
+examples/compat/bubbletea/main.go::function::newStyles	function	skipped	-	upstream Bubble Tea/SSH program (event-driven TUI); needs a Bubble Tea runtime, so it is not ported and not a parity target
+examples/compat/bubbletea/main.go::method::model.Init	method	skipped	-	upstream Bubble Tea/SSH program (event-driven TUI); needs a Bubble Tea runtime, so it is not ported and not a parity target
+examples/compat/bubbletea/main.go::method::model.Update	method	skipped	-	upstream Bubble Tea/SSH program (event-driven TUI); needs a Bubble Tea runtime, so it is not ported and not a parity target
+examples/compat/bubbletea/main.go::method::model.View	method	skipped	-	upstream Bubble Tea/SSH program (event-driven TUI); needs a Bubble Tea runtime, so it is not ported and not a parity target
+examples/compat/standalone/main.go::function::main	function	ported	examples/compat/standalone/main.cr	ported as the top-level program; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/layout/main.go::const::columnWidth	const	ported	examples/layout/main.cr	ported as COLUMN_WIDTH; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/layout/main.go::const::historyA	const	ported	examples/layout/main.cr	ported as history_a; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/layout/main.go::const::historyB	const	ported	examples/layout/main.cr	ported as history_b; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/layout/main.go::const::historyC	const	ported	examples/layout/main.cr	ported as history_c; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/layout/main.go::const::offset	const	ported	examples/layout/main.cr	ported as the title-loop offset local; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/layout/main.go::const::width	const	ported	examples/layout/main.cr	ported as WIDTH; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/layout/main.go::function::applyGradient	function	ported	examples/layout/main.cr	ported as apply_gradient; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/layout/main.go::function::colorGrid	function	ported	examples/layout/main.cr	ported as color_grid; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/layout/main.go::function::main	function	ported	examples/layout/main.cr	ported as the top-level program; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/list/duckduckgoose/main.go::function::duckDuckGooseEnumerator	function	ported	examples/list/duckduckgoose/main.cr	ported as duck_duck_goose_enumerator; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/list/duckduckgoose/main.go::function::main	function	ported	examples/list/duckduckgoose/main.cr	ported as the top-level program; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/list/glow/main.go::class::Document	class	ported	examples/list/glow/main.cr	ported as record Document; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/list/glow/main.go::const::selected	const	ported	examples/list/glow/main.cr	ported as the selected local; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/list/glow/main.go::function::main	function	ported	examples/list/glow/main.cr	ported as the top-level program; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/list/glow/main.go::method::Document.String	method	ported	examples/list/glow/main.cr	ported as Document#to_s; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/list/grocery/main.go::function::enumStyleFunc	function	ported	examples/list/grocery/main.cr	ported as enum_style_func; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/list/grocery/main.go::function::groceryEnumerator	function	ported	examples/list/grocery/main.cr	ported as grocery_enumerator; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/list/grocery/main.go::function::itemStyleFunc	function	ported	examples/list/grocery/main.cr	ported as item_style_func; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/list/grocery/main.go::function::main	function	ported	examples/list/grocery/main.cr	ported as the top-level program; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/list/roman/main.go::function::main	function	ported	examples/list/roman/main.cr	ported as the top-level program; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/list/simple/main.go::function::main	function	ported	examples/list/simple/main.cr	ported as the top-level program; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/list/sublist/main.go::function::main	function	ported	examples/list/sublist/main.cr	ported as the top-level program; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/ssh/main.go::class::styles	class	skipped	-	upstream Bubble Tea/SSH program (event-driven TUI); needs a Bubble Tea runtime, so it is not ported and not a parity target
+examples/ssh/main.go::function::handler	function	skipped	-	upstream Bubble Tea/SSH program (event-driven TUI); needs a Bubble Tea runtime, so it is not ported and not a parity target
+examples/ssh/main.go::function::main	function	skipped	-	upstream Bubble Tea/SSH program (event-driven TUI); needs a Bubble Tea runtime, so it is not ported and not a parity target
+examples/ssh/main.go::function::makeStyles	function	skipped	-	upstream Bubble Tea/SSH program (event-driven TUI); needs a Bubble Tea runtime, so it is not ported and not a parity target
+examples/table/ansi/main.go::function::main	function	ported	examples/table/ansi/main.cr	ported as the top-level program; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/table/chess/main.go::function::main	function	ported	examples/table/chess/main.cr	ported as the top-level program; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/table/languages/main.go::const::gray	const	ported	examples/table/languages/main.cr	ported as GRAY; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/table/languages/main.go::const::lightGray	const	ported	examples/table/languages/main.cr	ported as LIGHT_GRAY; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/table/languages/main.go::const::purple	const	ported	examples/table/languages/main.cr	ported as PURPLE; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/table/languages/main.go::function::main	function	ported	examples/table/languages/main.cr	ported as the top-level program; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/table/mindy/main.go::const::rowLength	const	ported	examples/table/mindy/main.cr	ported as row_length; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/table/mindy/main.go::function::main	function	ported	examples/table/mindy/main.cr	ported as the top-level program; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/table/mindy/main.go::function::makeEmptyRow	function	ported	examples/table/mindy/main.cr	ported as make_empty_row; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/table/mindy/main.go::function::makeRow	function	ported	examples/table/mindy/main.cr	ported as make_row; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/table/pokemon/main.go::function::main	function	ported	examples/table/pokemon/main.cr	ported as the top-level program; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/tree/background/main.go::function::main	function	ported	examples/tree/background/main.cr	ported as the top-level program; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/tree/files/main.go::function::addBranches	function	ported	examples/tree/files/main.cr	ported as def add_branches; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/tree/files/main.go::function::main	function	ported	examples/tree/files/main.cr	ported as the top-level program; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/tree/makeup/main.go::function::main	function	ported	examples/tree/makeup/main.cr	ported as the top-level program; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/tree/rounded/main.go::function::main	function	ported	examples/tree/rounded/main.cr	ported as the top-level program; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/tree/selection/main.go::class::dir	class	ported	examples/tree/selection/main.cr	ported as class DirNode; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/tree/selection/main.go::class::file	class	ported	examples/tree/selection/main.cr	ported as class FileNode; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/tree/selection/main.go::class::styles	class	ported	examples/tree/selection/main.cr	ported as record Styles; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/tree/selection/main.go::const::selected	const	ported	examples/tree/selection/main.cr	ported as SELECTED; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/tree/selection/main.go::function::Enumerator	function	ported	examples/tree/selection/main.cr	ported as def enumerator; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/tree/selection/main.go::function::Indenter	function	ported	examples/tree/selection/main.cr	ported as def indenter; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/tree/selection/main.go::function::defaultStyles	function	ported	examples/tree/selection/main.cr	ported as def default_styles; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/tree/selection/main.go::function::indenterStyle	function	ported	examples/tree/selection/main.cr	ported as def indenter_style; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/tree/selection/main.go::function::isItemSelected	function	ported	examples/tree/selection/main.cr	ported as def item_selected?; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/tree/selection/main.go::function::itemStyle	function	ported	examples/tree/selection/main.cr	ported as def item_style; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/tree/selection/main.go::function::main	function	ported	examples/tree/selection/main.cr	ported as the top-level program; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/tree/selection/main.go::method::dir.String	method	ported	examples/tree/selection/main.cr	ported as DirNode#to_s; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/tree/selection/main.go::method::file.Children	method	ported	examples/tree/selection/main.cr	ported as FileNode#children; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/tree/selection/main.go::method::file.Hidden	method	ported	examples/tree/selection/main.cr	ported as FileNode#hidden?; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/tree/selection/main.go::method::file.SetHidden	method	ported	examples/tree/selection/main.cr	ported as FileNode#set_hidden; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/tree/selection/main.go::method::file.SetValue	method	ported	examples/tree/selection/main.cr	ported as FileNode#set_value; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/tree/selection/main.go::method::file.String	method	ported	examples/tree/selection/main.cr	ported as FileNode#to_s; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/tree/selection/main.go::method::file.Value	method	ported	examples/tree/selection/main.cr	ported as FileNode#value; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/tree/simple/main.go::function::main	function	ported	examples/tree/simple/main.cr	ported as the top-level program; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/tree/styles/main.go::function::main	function	ported	examples/tree/styles/main.cr	ported as the top-level program; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/tree/toggle/main.go::class::dir	class	ported	examples/tree/toggle/main.cr	ported as class DirNode; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/tree/toggle/main.go::class::file	class	ported	examples/tree/toggle/main.cr	ported as class FileNode; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/tree/toggle/main.go::class::styles	class	ported	examples/tree/toggle/main.cr	ported as record Styles; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/tree/toggle/main.go::function::defaultStyles	function	ported	examples/tree/toggle/main.cr	ported as def default_styles; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/tree/toggle/main.go::function::main	function	ported	examples/tree/toggle/main.cr	ported as the top-level program; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/tree/toggle/main.go::method::dir.String	method	ported	examples/tree/toggle/main.cr	ported as DirNode#to_s; output verified byte for byte against Go by tools/example_parity/run.sh
+examples/tree/toggle/main.go::method::file.String	method	ported	examples/tree/toggle/main.cr	ported as FileNode#to_s; output verified byte for byte against Go by tools/example_parity/run.sh
 get.go::function::getLines	function	ported	src/style.cr::method::Lipgloss.get_lines	returns lines and widest width
 get.go::method::Style.GetAlign	method	ported	src/style.cr::method::Style.get_align	name match
 get.go::method::Style.GetAlignHorizontal	method	ported	src/style.cr::method::Style.get_align_horizontal	name match

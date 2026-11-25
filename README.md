@@ -44,7 +44,7 @@ dependencies:
 
 Then run `shards install`.
 
-> Crystal port of [Go Lip Gloss v2.0.0](https://github.com/charmbracelet/lipgloss).
+> Crystal port of [Go Lip Gloss v2.1.1](https://github.com/charmbracelet/lipgloss).
 > See the [Upgrade Guide](docs/upgrade_guide_v2.md) if migrating from the Go v1 API.
 
 ## Colors
@@ -689,6 +689,30 @@ Lipgloss.fprint(STDERR, s)
 The full set: `print`, `println`, `printf`, `fprint`, `fprintln`, `fprintf`,
 `sprint`, `sprintln`, `sprintf`.
 
+## Examples
+
+The upstream demo programs are ported under [`examples/`](examples), keeping the
+Go layout: `brightness`, `canvas`, `layout`, `compat/standalone`,
+`color/standalone`, both `blending/*/standalone` gradients, the `list` demos
+(`simple`, `roman`, `duckduckgoose`, `grocery`, `sublist`, `glow`), the `table`
+demos (`ansi`, `chess`, `languages`, `mindy`, `pokemon`) and the `tree` demos
+(`simple`, `styles`, `rounded`, `background`, `makeup`, `toggle`, `selection`,
+`files`).
+
+Every one of them is checked against Go: the harness builds the pinned Go
+program and its Crystal port, runs both with stdout piped and diffs the bytes.
+
+```bash
+crystal run examples/layout/main.cr      # run one
+make examples                            # compile them all
+tools/example_parity/run.sh              # diff them all against Go
+tools/example_parity/run.sh table tree   # or a group
+```
+
+The six Bubble Tea programs (`blending/*/bubbletea`, `color/bubbletea`,
+`compat/bubbletea`, `ssh`) are not ported: they are event-driven TUIs and need a
+Bubble Tea runtime. See [tools/example_parity](tools/example_parity/README.md).
+
 ## What about [Bubble Tea](https://github.com/charmbracelet/bubbletea)?
 
 Lip Gloss doesn't replace Bubble Tea. Rather, it is an excellent Bubble Tea
@@ -721,7 +745,7 @@ See [Development Guide](docs/development.md) for full setup instructions.
 | [Coding Guidelines](docs/coding-guidelines.md) | Code style and conventions |
 | [Testing](docs/testing.md) | Test commands and patterns |
 | [PR Workflow](docs/pr-workflow.md) | Commits, PRs, and review process |
-| [Porting Parity](docs/porting-parity.md) | Upstream source tracking from Go v2.0.0 |
+| [Porting Parity](docs/porting-parity.md) | Upstream source tracking from Go v2.1.1 |
 | [Upgrade Guide](docs/upgrade_guide_v2.md) | Migrating from Lip Gloss v1 to v2 |
 
 ## Contributing

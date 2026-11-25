@@ -19,6 +19,7 @@ make spec         # Run tests (excluding interactive)
 make format       # Format Crystal files
 make docs         # Generate documentation
 make clean        # Clean temp/, log/, cache, and built examples
+make examples     # Build every ported program under examples/
 make help         # Show available targets
 ```
 
@@ -70,6 +71,19 @@ tools/parity_fuzz/list_run.sh 1 400     # lists and trees
 
 See `tools/parity_fuzz/README.md` and Phases 16, 17 and 19 of `plans/parity.md`.
 
+Example parity: every ported program under `examples/` is built next to the
+upstream Go program it ports and the two stdouts are compared byte for byte
+(needs `go` on PATH; the pinned module is copied to `temp/`, so the submodule
+stays clean):
+
+```bash
+make examples                            # compile every example
+tools/example_parity/run.sh              # every example against Go
+tools/example_parity/run.sh list table   # groups, or a single target
+```
+
+See `tools/example_parity/README.md` and Phase 21 of `plans/parity.md`.
+
 ## Definition of done
 
 A feature is done when all of these hold:
@@ -77,9 +91,11 @@ A feature is done when all of these hold:
 - Mapped ledger rows are closed (`ported`, or `skipped` /
   `intentional_divergence` with a rationale in `notes`).
 - `crystal tool format --check src spec` is clean.
-- `ameba src spec` is clean.
+- `ameba src spec examples` is clean.
 - `crystal spec` passes.
 - `make inventory` passes.
+- `make examples` compiles, and `tools/example_parity/run.sh <target>` is clean
+  for any example touched.
 - Render, table, list/tree, measurement or truncation changes: the matching
   `tools/parity_fuzz/` sweep is clean on a fresh seed.
 - `plans/parity.md` has the feature checked off and its **Where we are** block
@@ -110,16 +126,17 @@ test(color): add tests for hex color parsing
 ## Crystal Code Gates
 
 ```bash
-crystal tool format src spec
-ameba src spec
+crystal tool format src spec tools examples
+ameba src spec examples
 crystal spec
+make examples
 rumdl fmt docs/ *.md
 ```
 
 ## External Dependencies
 
 - **Crystal shards**: See `shard.yml` for dependencies (cellwrap, textseg, uniwidth, ansi, ultraviolet, colorprofile, golden, colorful, similar)
-- **Upstream Go source**: `vendor/lipgloss` submodule pinned to v2.0.0
+- **Upstream Go source**: `vendor/lipgloss` submodule pinned to v2.1.1
 - **Development tools**: ameba (linter), rumdl (markdown formatter)
 
 ## Debugging
@@ -134,6 +151,6 @@ When something breaks:
 ## Conventions
 
 - Use beads (bd) for issue tracking: `bd ready`, `bd show <id>`, `bd update <id> --status in_progress`, `bd close <id>`, `bd sync`
-- Porting from Go v2.0.0 - maintain exact parity
+- Porting from Go v2.1.1 - maintain exact parity
 - Follow Crystal naming conventions while preserving Go API surface
 - All public API methods must match Go lipgloss API

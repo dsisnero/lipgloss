@@ -8,15 +8,18 @@ in `AGENTS.md`.
 ## Where we are
 
 **State: parity is green and idle.** The port matches Go at the pinned revision
-in every area the ledger and the corpora cover. Nothing is half-done: the ledger
-has no `missing` or `partial` rows, and every differential sweep is clean.
+in every area the ledger and the corpora cover, and the upstream example
+programs are ported and diffed against Go byte for byte. Nothing is half-done:
+the ledger has no `missing` or `partial` rows, and every differential sweep
+(styles/wrap, tables, lists/trees, examples) is clean.
 
 **Resume in three commands** (each must be clean before touching anything):
 
 ```bash
-make install && crystal spec            # 220 examples
+make install && crystal spec            # 225 examples
 make inventory                          # ledger + both manifests
 tools/parity_fuzz/run.sh 1 1500         # plus table_run.sh / list_run.sh
+tools/example_parity/run.sh             # examples against Go
 ```
 
 - **Next up (pick one; nothing is blocking):**
@@ -26,12 +29,11 @@ tools/parity_fuzz/run.sh 1 1500         # plus table_run.sh / list_run.sh
      behavioural delta, re-capture any corpus that encodes Go output **from the
      new pin** (never edit an expectation to fit Crystal), then run every sweep
      plus the 729-colour profile grid. Phase 20 is the worked example.
-  2. **`examples/` tree.** 115 ledger rows are `skipped` for one reason: the
-     upstream examples are programs — 32 files, ~3k lines — and most of them
-     need a bubbletea port. Porting them is a product decision, not a parity
-     gap. If it is taken on, port the library-facing ones first (`blending`,
-     `canvas`, `color`, `layout`, `list`, `table`, `tree`) and keep the TUI
-     ones last.
+  2. **The six Bubble Tea examples.** Everything library-facing is ported (Phase
+     21); what is left under `examples/` is event-driven TUI code
+     (`blending/*/bubbletea`, `color/bubbletea`, `compat/bubbletea`, `ssh`, 42
+     ledger rows). Those need a Bubble Tea port plus a way to diff a TUI run, so
+     the cost is a product decision, not a parity gap.
   3. **Re-audit the 11 `intentional_divergence` rows** only if Crystal gains a
      closer mechanism. They are the Go `any`-plumbing shapes (`getAs*`, `set`,
      `setFrom`, `colorOrNil`, `props.set`); static types, unions, the
@@ -42,12 +44,15 @@ tools/parity_fuzz/run.sh 1 1500         # plus table_run.sh / list_run.sh
      and the compat colour types all became covered only after their knobs were
      added (Phases 19 and 20).
 - **Status by area** (731 curated symbols against `vendor/lipgloss` @ `v2.1.1`):
-  - 605 `ported`, 115 `skipped` (all `examples/`), 11 `intentional_divergence`
+  - 678 `ported`, 42 `skipped` (all `examples/`), 11 `intentional_divergence`
     (all language-level, listed under **Intentional divergences**).
   - Style core (`style.go`, `set.go`, `get.go`, `unset.go`, `borders.go`,
     `color.go`, `wrap.go`, `query.go`): ported, including the v2.1.1 render
     deltas (inline spaces, ANSI-aware space styling, per-line margin resets,
-    CIELAB dark detection) and the compat colour rendering.
+    CIELAB dark detection) and the compat colour rendering. The colour setters
+    take Go's whole `color.Color` surface: `Lipgloss::StyleColor` also accepts
+    `RGBAColor` (`Lighten`/`Darken` results, `LightDark` picks) and an explicit
+    nil, normalized the way Go's `colorOrNil` handles them.
   - Table: ported, including the v2.1.1 `FitContent`, the negative-`YOffset`
     guard, the resizer column floor and the full golden families.
   - List / tree: ported, including bijective base-26 labels and the v2.1.1
@@ -55,18 +60,23 @@ tools/parity_fuzz/run.sh 1 1500         # plus table_run.sh / list_run.sh
   - Canvas / layer / ranges / runes / whitespace / wrap / writer / join / place:
     ported (Go-captured specs).
   - Query: ported — OSC 11 + DA1 loop with a 2 s deadline.
-- **Verification suite (all green, 220 examples):**
+  - Examples: 26 of the 32 upstream programs ported 1:1 under `examples/` and
+    diffed against Go (Phase 21). The six Bubble Tea programs stay skipped.
+- **Verification suite (all green, 225 examples):**
   - `spec/render_parity_spec.cr` 16 + 17 whitespace-fill/hyperlink cases,
     `spec/grapheme_width_parity_spec.cr` 4, `spec/wrap_parity_spec.cr` 27 + 16
     pen cases, `spec/profile_parity_spec.cr` 116, `spec/layout_parity_spec.cr`
     45 + 4, `spec/canvas_layer_parity_spec.cr` 12, `spec/blend_parity_spec.cr` 3,
     `spec/v2_1_1_upstream_spec.cr` 13 (the tests upstream added with the pin),
-    `spec/compat_color_spec.cr` 3, plus `spec/table_spec.cr`,
+    `spec/compat_color_spec.cr` 3, `spec/color_spec.cr` 14 (including the
+    `color.Color` surface of the colour setters), plus `spec/table_spec.cr`,
     `table_content_wrapping_spec.cr`, `list_spec.cr` and `tree_spec.cr` against
     Go's fixtures. Every 113 local golden copy is byte-identical to Go's.
   - `tools/parity_fuzz/`: three sweeps (styles/wrap, tables, lists/trees) that
     render with both implementations and diff the bytes. ~230,000 cases have run
     across all phases; the largest single runs are 25,000 per seed.
+  - `tools/example_parity/`: builds each ported example next to its upstream Go
+    program and diffs stdout; 26 targets, five TUI programs explicitly skipped.
   - A 729-colour RGB grid through the `colorprofile` writer matches Go at ANSI
     and ANSI256 (1458/1458), and the render-time profile agrees with the writer
     (1458/1458).
@@ -96,14 +106,20 @@ tools/parity_fuzz/run.sh 1 1500         # plus table_run.sh / list_run.sh
     consumer (and every `crystal spec`) pay for it. The value, the `NO_COLOR`
     short-circuit and "failed query means dark" are Go's. Do not "fix" this
     into a require-time query.
+  - Example diffing runs both sides piped, so both strip colour and the diff
+    exercises layout, not SGR. Colour fidelity is covered by the corpora and the
+    fuzz sweeps instead; keep the colour arguments faithful anyway, because a
+    wrong colour kind (`Color("5")` vs `Color("240")`) is invisible in the diff
+    but wrong everywhere else.
 - **Last commit:** `test(parity): fuzz compat adaptive and complete colours`
   (`git log -1 -- plans/` resolves the hash).
-- **Gates (all clean):** `crystal tool format --check src spec tools`;
-  `ameba src spec` (56 files); `crystal spec` (220 examples, 0 failures);
-  `make inventory` (731 items / 311 tests, symbol-validated refs);
-  `crystal build --no-codegen src/lipgloss.cr`; upstream `go test ./...` green
-  for root/table/list/tree at the pin; all three sweeps clean on the latest seeds
-  (600/601).
+- **Gates (all clean):** `crystal tool format --check src spec tools examples`;
+  `ameba src spec examples`; `crystal spec` (225 examples, 0 failures);
+  `make examples` (31 programs); `make inventory` (731 items / 311 tests,
+  symbol-validated refs); `crystal build --no-codegen src/lipgloss.cr`; upstream
+  `go test ./...` green for root/table/list/tree at the pin;
+  `tools/example_parity/run.sh` clean on all 26 targets; all three fuzz sweeps
+  clean on the latest seeds (600/601).
 
 ## Phase 1 — Border foreground blend rendering (v2.0.5 gap) — done
 
@@ -519,6 +535,65 @@ ledger, port the deltas, then re-run every corpus and sweep.
 - [ ] Standing note: the next bump follows the same flow; the corpora that
       encode Go output must be re-captured from the new pin rather than edited
       to fit Crystal.
+
+## Phase 21 — Upstream examples — done
+
+Next-up item 2 from the previous resume block: the 115 `skipped` ledger rows were
+the upstream demo programs under `examples/`. All library-facing programs are now
+ported 1:1 and diffed against Go; the six Bubble Tea programs are the only rows
+left skipped.
+
+- [x] `tools/example_parity/`: a differential harness for programs rather than
+      styles. It builds each upstream Go example (from a copy of the pinned
+      examples module in `temp/`, so `go build`'s `go.mod` rewrite never touches
+      the submodule and parallel runs cannot interfere) and the Crystal port,
+      runs both from the same scratch directory with stdin on `/dev/null` and
+      stdout piped, and diffs the bytes. Targets are upstream paths
+      (`list/simple`, `blending/linear-1d/standalone`, …); `skip.txt` records the
+      programs with no differential target; `normalize/<slug>.py` normalises
+      Go-side nondeterminism (`brightness` iterates a map). `make examples`
+      compiles every port, `make examples-parity` runs the diff.
+- [x] 26 ports, each with a header naming the upstream file: `brightness`,
+      `canvas`, `layout`, `color/standalone`, `compat/standalone`,
+      `blending/linear-1d/standalone`, `blending/linear-2d/standalone`, `list`
+      (simple, roman, duckduckgoose, grocery, sublist, glow), `table` (ansi,
+      chess, languages, mindy, pokemon), `tree` (simple, styles, rounded,
+      background, makeup, toggle, selection, files).
+- [x] API gap the examples exposed: Go's colour setters take any `color.Color`,
+      so `Foreground(Lighten(...))`, `Background(LightDark(...))` and
+      `BorderForeground(LightDark(...))` are legal Go. The port's setters only
+      accepted the palette and compat kinds, which left `RGBAColor` — what
+      `Lighten`/`Darken` return and what `LightDark` can pick — and an explicit
+      nil unassignable. Added `Lipgloss::StyleColor` and a `normalize_color`
+      helper: `RGBAColor` becomes its 8-bit `Color` (Go writes the value's
+      `RGBA()` through the writer, which yields the same channels) and nil keeps
+      the property set without a colour (Go's `colorOrNil(nil)`). Applied to
+      `foreground`, `background`, `margin_background`, `underline_color`, the
+      four `border_*_foreground` / `border_*_background` setters,
+      `border_foreground` / `border_background` and `border_foreground_blend`.
+      New spec block in `spec/color_spec.cr` locks all of it from Go's output.
+- [x] Fixed three stale examples that nothing compiled: the `blending/*/bubbletea`
+      variants called `.r/.g/.b` on a `Lipgloss::Color` (the blend functions
+      return colours now) and `list/glow` printed with `puts` instead of
+      `Lipgloss.print`, so it kept escape codes Go strips.
+- [x] Ledger: the 73 rows under the 26 ported programs flipped to `ported` with
+      file refs and a note naming the realization (`WIDTH`, `color_grid`,
+      `DirNode#to_s`, …); the 42 rows under the six TUI programs stay `skipped`
+      with the Bubble Tea rationale. 731 items: 678 `ported`, 42 `skipped`, 11
+      `intentional_divergence`.
+- [x] `skip.txt` explains the six TUI programs: the Go side opens `/dev/tty` and
+      exits non-zero under the harness, and the Crystal files there are static
+      one-frame variants with nothing to diff.
+- [x] Harness gotchas: piped stdout strips colour on both sides, so the diff
+      covers layout/composition and *not* SGR sequence fidelity (the corpora and
+      fuzz sweeps cover that; keep colour kinds faithful anyway). Go's
+      `os.ReadDir` order is sorted, so `tree/files` sorts `Dir.children`; both
+      sides run in the same fixture directory because that example prints its
+      working directory.
+- [x] Gates: `crystal tool format --check src spec tools examples`, `ameba src
+      spec examples` (green), `crystal spec` (225 examples), `make examples`
+      (31 programs), `make inventory`, and a full `tools/example_parity/run.sh`
+      pass on all 26 targets.
 
 ## Phase 3 — Shard patches (never edit `lib/` without this workflow)
 

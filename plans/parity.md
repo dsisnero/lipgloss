@@ -45,7 +45,7 @@ tools/example_parity/run.sh             # examples against Go
      and the compat colour types all became covered only after their knobs were
      added (Phases 19 and 20).
 - **Status by area** (731 curated symbols against `vendor/lipgloss` @ `v2.1.1`):
-  - 692 `ported`, 35 `skipped` (all `examples/` Bubble Tea/SSH programs), 11
+  - 685 `ported`, 35 `skipped` (all `examples/` Bubble Tea/SSH programs), 11
     `intentional_divergence` (all language-level, listed under **Intentional
     divergences**).
   - Style core (`style.go`, `set.go`, `get.go`, `unset.go`, `borders.go`,
@@ -662,7 +662,7 @@ Bubble Tea demos (and the `ssh` model) follow the same recipe.
       holds the cached, tidied `goexamples` copy used by both harnesses.
 - [x] Ledger: the seven `examples/color/bubbletea` rows flipped to `ported`
       (`class Model`, `class Styles`, `Model#init/update/view`, `main.cr`).
-      731 items: 692 `ported`, 35 `skipped`, 11 `intentional_divergence`.
+      731 items: 685 `ported`, 35 `skipped`, 11 `intentional_divergence`.
 - [ ] Next: the remaining four Bubble Tea demos (`blending/border-blend-rotation`,
       `blending/linear-1d`, `blending/linear-2d`, `compat/bubbletea`) and the
       `ssh` model, each with a probe, frames module and golden. `linear-*` need

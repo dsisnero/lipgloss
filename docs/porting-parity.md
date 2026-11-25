@@ -24,9 +24,9 @@ upstream_submodule_path: "vendor/lipgloss"
 | `plans/inventory/go_test_parity.tsv` | Generated test manifest (refresh on a pin bump) |
 
 The ledger is the authority for parity status; this document only summarizes
-module-level mapping. Ledger statuses: 678 `ported`, 0 `partial`, 0 `missing`,
-11 `intentional_divergence`, 42 `skipped` (the six Bubble Tea programs under
-`examples/`).
+module-level mapping. Ledger statuses: 685 `ported`, 0 `partial`, 0 `missing`,
+11 `intentional_divergence`, 35 `skipped` (the five unported Bubble Tea/SSH
+programs under `examples/`).
 
 ## Parity Scope
 
@@ -47,7 +47,7 @@ module-level mapping. Ledger statuses: 678 `ported`, 0 `partial`, 0 `missing`,
 | `table/` | `src/style_table.cr` | Ported | Resizer (in-place row heights, overflow row), filter, data |
 | `list/` | `src/lipgloss/list.cr`, `src/lipgloss/enumerator.cr` | Ported | Lists and enumerators |
 | `tree/` | `src/lipgloss/tree.cr`, `src/lipgloss/renderer.cr`, `src/lipgloss/children.cr` | Ported | Trees, shared renderer, children filters |
-| `examples/` | `examples/` | Ported (26 of 32) | Library-facing demo programs ported 1:1; `tools/example_parity/run.sh` diffs each against Go. The six Bubble Tea programs (three `blending/*/bubbletea`, `color/bubbletea`, `compat/bubbletea`, `ssh`) stay skipped: they are event-driven TUIs and need a Bubble Tea runtime |
+| `examples/` | `examples/` | Ported (27 of 32) | 26 demo programs ported 1:1 and diffed against Go by `tools/example_parity/run.sh`; `color/bubbletea` ported as a TUI and diffed at the model level by `tools/tui_parity/run.sh` (views + `golden` snapshots). The remaining Bubble Tea/SSH programs (`blending/*/bubbletea`, `compat/bubbletea`, `ssh`) stay skipped |
 
 ## Behavior Checklist
 

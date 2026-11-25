@@ -53,8 +53,11 @@ in `AGENTS.md`.
   - `examples/**` scope exclusion is not honored by discovery on this tree, so
     those rows stay in the ledger as `skipped` instead of being filtered.
   - No file under `lib/` is tracked. Installed shards today: ultraviolet
-    `v1.1.10` (`fc2fac7`, carries the Phase 18 SGR pen fix), ansi
-    `4b19c7b` (upstream `main`), and colorprofile `v0.1.1`. Any future shard fix
+    `v1.1.11` (decoder golden + key-code fixes; carries the Phase 18 SGR pen fix
+    from 1.1.10), ansi `bd66c99` (upstream `main`), and colorprofile `v0.1.1`.
+    Neither bump changed anything lipgloss pins: the full gate set plus all three
+    sweeps and the 729-colour profile grid are clean on these versions. Any
+    future shard fix
     must go through the shard-patch workflow (disposable clone in `temp/`,
     failing spec first, PR, tag) — never a hand edit under `lib/`, which is
     git-ignored. When ultraviolet is bumped, refresh its own dependency set too
@@ -67,7 +70,8 @@ in `AGENTS.md`.
     pass). It is a generated snapshot: regenerate, do not hand-edit.
 - **Last commit:** `chore(parity): add table and list/tree sweeps to the fuzz
   harness` (`git log -1 -- plans/` resolves the hash).
-- **Gates (all clean):** `crystal tool format --check src spec`;
+- **Gates (all clean, re-run on ultraviolet 1.1.11 / ansi bd66c99):**
+  `crystal tool format --check src spec tools`;
   `ameba src spec` (55 files); `crystal spec` (206 examples, 0 failures);
   `make inventory` (728 items, symbol-validated refs);
   `crystal build --no-codegen src/lipgloss.cr`; upstream `go test ./...` green

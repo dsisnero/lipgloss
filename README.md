@@ -709,18 +709,18 @@ tools/example_parity/run.sh              # diff them all against Go
 tools/example_parity/run.sh table tree   # or a group
 ```
 
-`color/bubbletea` is ported as a real Bubble Tea program (`model.cr` + `main.cr`).
-The TUIs cannot be diffed as programs, so they are checked at the model level: the
-Go model and the Crystal model are driven through the same scripted messages and
-their views are compared, then snapshotted with `golden`.
+The five Bubble Tea demos (`color/bubbletea`, `compat/bubbletea` and the three
+`blending/*/bubbletea`) are ported as real programs (`model.cr` + `main.cr`). They
+cannot be diffed as programs, so they are checked at the model level: the Go model
+and the Crystal model are driven through the same scripted messages and their views
+are compared, then snapshotted with `golden`.
 
 ```bash
-crystal run examples/color/bubbletea/main.cr   # run the TUI
-make tui-parity                                # views against the Go model
+crystal run examples/color/bubbletea/main.cr   # run one of the TUIs
+make tui-parity                                # views against the Go models
 ```
 
-The remaining Bubble Tea/SSH demos (`blending/*/bubbletea`, `compat/bubbletea`,
-`ssh`) follow the same recipe as they are ported. See
+Only `examples/ssh` (a Wish SSH server) is not ported. See
 [tools/example_parity](tools/example_parity/README.md) and
 [tools/tui_parity](tools/tui_parity/README.md).
 

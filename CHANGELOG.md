@@ -18,7 +18,9 @@ Changes are grouped by release date and category. Only user-facing changes are i
   layout, color/compat standalone, the blending standalone gradients, list,
   table and tree demos), each diffed against the Go program by
   `tools/example_parity/run.sh`.
-- `examples/color/bubbletea` is ported as a real Bubble Tea program. The TUIs
-  cannot be diffed as programs, so `tools/tui_parity/` drives the Go model and
-  the Crystal model through the same scripted messages and compares the views;
-  `make tui-parity` runs it and `golden` snapshots keep it in `crystal spec`.
+- The five Bubble Tea demos are ported as real programs (`color`, `compat`,
+  `blending/linear-1d`, `blending/linear-2d`, `blending/border-blend-rotation`).
+  The TUIs cannot be diffed as programs, so `tools/tui_parity/` drives each Go
+  model and Crystal model through the same scripted messages and compares the
+  views; `make tui-parity` runs it and `golden` snapshots keep them in
+  `crystal spec`.

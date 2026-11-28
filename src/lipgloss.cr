@@ -336,11 +336,18 @@ module Lipgloss
     nil
   end
 
+  # Go parity: `Blend2D(width, height, angle, stops ...color.Color)` takes the
+  # stops as a slice, so the port accepts both a splat and an array (blend1d has
+  # the same pair).
   def self.blend2d(width : Int32, height : Int32, angle : Float64, *stops : Color | RGBAColor | Nil) : Array(Color)?
+    blend2d(width, height, angle, stops.to_a)
+  end
+
+  def self.blend2d(width : Int32, height : Int32, angle : Float64, stops : Array(Color | RGBAColor | Nil)) : Array(Color)?
     safe_width = [width, 1].max
     safe_height = [height, 1].max
 
-    compact_stops = normalize_stops(stops.to_a)
+    compact_stops = normalize_stops(stops)
     return nil if compact_stops.empty?
 
     if compact_stops.size == 1

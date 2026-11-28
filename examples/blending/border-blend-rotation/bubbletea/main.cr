@@ -1,17 +1,12 @@
-require "../../../../src/lipgloss"
+require "./model"
 
-# Static variant of the upstream Bubble Tea border-blend rotation example.
-offsets = [0, 15, 30]
+# Port of vendor/lipgloss/examples/blending/border-blend-rotation/bubbletea — the
+# program wiring. The model lives in `model.cr` so the TUI parity harness can
+# require it.
 
-offsets.each do |offset|
-  puts Lipgloss::Style.new
-    .border(Lipgloss::Border.rounded)
-    .border_top_foreground(Lipgloss::Color.from_hex("#00FA68"))
-    .border_right_foreground(Lipgloss::Color.from_hex("#00FA68"))
-    .border_bottom_foreground(Lipgloss::Color.from_hex("#00FA68"))
-    .border_left_foreground(Lipgloss::Color.from_hex("#00FA68"))
-    .width(60)
-    .height(5)
-    .render("Border blend offset: #{offset}")
-  puts
+model = BorderBlendRotationExample::Model.new
+_, err = Tea::Program.new(model).run
+if error = err
+  STDERR.puts "Uh oh: #{error.message}"
+  exit 1
 end

@@ -1,9 +1,9 @@
 # Examples with no differential target here.
 #
 # The upstream programs drive Bubble Tea: they read terminal events, need a TTY
-# and exit non-zero when stdin is a pipe, so a program run cannot be diffed. Those
-# that are ported are checked at the model level instead — see
-# tools/tui_parity/ (viewport scripts, Go model vs Crystal model).
+# and exit non-zero when stdin is a pipe, so a program run cannot be diffed. They
+# are checked at the model level instead — see tools/tui_parity/ (scripted
+# messages, Go model vs Crystal model) and spec/tui_example_parity_spec.cr.
 blending/border-blend-rotation/bubbletea
 blending/linear-1d/bubbletea
 blending/linear-2d/bubbletea

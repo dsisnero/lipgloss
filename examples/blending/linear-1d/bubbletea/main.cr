@@ -1,23 +1,11 @@
-require "../../../../src/lipgloss"
+require "./model"
 
-# Static variant of the upstream Bubble Tea Blend1D gradient demo.
-record Gradient, name : String, stops : Array(Lipgloss::Color)
+# Port of vendor/lipgloss/examples/blending/linear-1d/bubbletea — the program
+# wiring. The model lives in `model.cr` so the TUI parity harness can require it.
 
-gradients = [
-  Gradient.new("Sunset", [Lipgloss::Color.from_hex("#FF6B6B"), Lipgloss::Color.from_hex("#FFB74D"), Lipgloss::Color.from_hex("#FFDFBA")]),
-  Gradient.new("Ocean", [Lipgloss::Color.from_hex("#0077B6"), Lipgloss::Color.from_hex("#48CAE4"), Lipgloss::Color.from_hex("#ADE8F4")]),
-  Gradient.new("Forest", [Lipgloss::Color.from_hex("#228B22"), Lipgloss::Color.from_hex("#90EE90"), Lipgloss::Color.from_hex("#FFFFE0")]),
-]
-
-puts Lipgloss::Style.new.bold.render("Color Gradient Examples with Blend1D")
-puts
-
-gradients.each do |gradient|
-  print Lipgloss::Style.new.bold.width(12).render(gradient.name)
-  blended = Lipgloss.blend1d(60, gradient.stops[0], gradient.stops[1], gradient.stops[2])
-  next unless blended
-  blended.each do |color|
-    print Lipgloss::Style.new.background(color).render(" ")
-  end
-  puts
+model = Linear1DBubbleteaExample::Model.new(Linear1DBubbleteaExample::Styles.new(true))
+_, err = Tea::Program.new(model).run
+if error = err
+  STDERR.puts "Uh oh: #{error.message}"
+  exit 1
 end

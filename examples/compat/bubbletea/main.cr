@@ -1,31 +1,21 @@
-require "../../../src/lipgloss"
+require "./model"
 
-# Static variant of upstream compat/adaptive example using Lipgloss::Compat.
-frame_color = Lipgloss::Compat::AdaptiveColor.new(
-  Lipgloss::Color.from_hex("#C5ADF9"),
-  Lipgloss::Color.from_hex("#864EFF")
-)
-text_color = Lipgloss::Compat::AdaptiveColor.new(
-  Lipgloss::Color.from_hex("#696969"),
-  Lipgloss::Color.from_hex("#bdbdbd")
-)
-keyword_color = Lipgloss::Compat::AdaptiveColor.new(
-  Lipgloss::Color.from_hex("#37CD96"),
-  Lipgloss::Color.from_hex("#22C78A")
-)
+# Port of vendor/lipgloss/examples/compat/bubbletea — the program wiring. The
+# model lives in `model.cr` so the TUI parity harness can require it.
 
-frame = Lipgloss::Style.new
-  .border(Lipgloss::Border.rounded)
-  .border_top_foreground(frame_color.resolve)
-  .border_right_foreground(frame_color.resolve)
-  .border_bottom_foreground(frame_color.resolve)
-  .border_left_foreground(frame_color.resolve)
-  .padding(1, 3)
-text = Lipgloss::Style.new.foreground(text_color.resolve)
-keyword = Lipgloss::Style.new.bold.foreground(keyword_color.resolve)
+model = CompatBubbleteaExample::Model.new
+final, err = Tea::Program.new(model).run
+if error = err
+  STDERR.puts "Uh oh: #{error.message}"
+  exit 1
+end
 
-puts frame.render(
-  text.render("Are you sure you want to eat that ") +
-  keyword.render("moderatly ripe") +
-  text.render(" banana?")
-)
+if result = final.as?(CompatBubbleteaExample::Model)
+  if result.chosen?
+    if result.yes?
+      puts "Are you sure? It's not ripe yet."
+    else
+      puts "Well, alright. It was probably good, though."
+    end
+  end
+end

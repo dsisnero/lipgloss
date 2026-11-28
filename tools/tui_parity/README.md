@@ -10,13 +10,23 @@ tools/tui_parity/run.sh color/bubbletea     # one
 make tui-parity                             # same as the first
 ```
 
+Targets today: `color/bubbletea`, `compat/bubbletea`,
+`blending/linear-1d/bubbletea`, `blending/linear-2d/bubbletea`,
+`blending/border-blend-rotation/bubbletea` (`blending/linear-1d` and `linear-2d`
+need a `WindowSizeMsg` to produce a view; the rotation demo's ticks are sent
+directly, so no timer runs; `compat/bubbletea` pins the compat background flag and
+renders dark then light). `ssh` is not ported: it is a Wish SSH server and has no
+lipgloss surface beyond the page renderer, which the place/whitespace corpora
+already cover.
+
 Exit code is non-zero when any target differs. Outputs land in
 `temp/tui_parity/out/` (`<slug>.go.txt`, `<slug>.crystal.txt`, `<slug>.diff`).
 
 ## What is compared
 
 The model's `view` output plus its state flags (which styles/text are set, the
-`cmd` the update returned, `alt_screen`), one report block per scripted message.
+`cmd` the update returned, `alt_screen`, the cursor position and the mouse mode),
+one report block per scripted message.
 Each view is rendered as one quoted line (`\e` for ESC, `\n` for newlines), so a
 frame that ends in padding spaces never leaves trailing whitespace in the
 report or its golden — the repo hook rejects that in fixtures.
@@ -34,7 +44,9 @@ difference.
 Per target (`<path>` under `examples/`, slug is the path with `/` → `_`):
 
 1. `examples/<path>/model.cr` — the Go file's style definitions and model
-   (`update`/`view`), 1:1 with the Go declarations.
+   (`update`/`view`), 1:1 with the Go declarations, wrapped in a module named
+   after the example (each Go file is its own `package main`; the module keeps the
+   models from colliding when the spec requires several at once).
 2. `examples/<path>/main.cr` — the program wiring only.
 3. `tools/tui_parity/<slug>_probe_test.go` — `package main`, so it can see the
    example's unexported model; builds the report into `$TUI_OUT`.

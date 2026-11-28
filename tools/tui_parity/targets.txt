@@ -1,2 +1,6 @@
 # Targets with a Go probe and Crystal frames module (paths under examples/).
 color/bubbletea
+compat/bubbletea
+blending/linear-1d/bubbletea
+blending/linear-2d/bubbletea
+blending/border-blend-rotation/bubbletea

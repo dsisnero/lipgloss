@@ -7,20 +7,24 @@ in `AGENTS.md`.
 
 ## Where we are
 
-**State: parity is green and idle; released as `v2.1.1`.** The port matches Go
-at the pinned revision in every area the ledger and the corpora cover, and the
-upstream example programs are ported and diffed against Go byte for byte. Nothing
-is half-done: the ledger has no `missing` or `partial` rows, and every
-differential sweep (styles/wrap, tables, lists/trees, examples, TUI views) is
-clean.
+**State: parity is green, idle and released.** Shard `v2.1.1` (shard.yml,
+`Lipgloss::VERSION` and the `v2.1.1` tag, matching the upstream tag) is pushed.
+The port matches Go at the pinned revision in every area the ledger and the
+corpora cover, and the upstream example programs are ported and diffed against Go
+byte for byte. Nothing is half-done: the ledger has no `missing` or `partial`
+rows, and every differential sweep (styles/wrap, tables, lists/trees, examples,
+TUI views) is clean. `main` carries one commit past the tag (the post-pin table
+spec below), which is expected.
 
-**Resume in three commands** (each must be clean before touching anything):
+**Resume from a cold clone** (each must be clean before touching anything):
 
 ```bash
-make install && crystal spec            # 230 examples
-make inventory                          # ledger + both manifests
-tools/parity_fuzz/run.sh 1 1500         # plus table_run.sh / list_run.sh
-tools/example_parity/run.sh             # examples against Go
+make install                 # also creates the lib/lipgloss -> repo symlink
+crystal spec                 # 232 examples, 0 failures
+make inventory               # 731 ledger items / 311 tests
+tools/parity_fuzz/run.sh 1 1500   # plus table_run.sh / list_run.sh
+tools/example_parity/run.sh  # 26 ok + 5 skipped (~4 min, needs go)
+make tui-parity              # 5 ok (needs go)
 ```
 
 - **Next up (pick one; nothing is blocking):**
@@ -44,7 +48,7 @@ tools/example_parity/run.sh             # examples against Go
      library-facing program and Phase 22 the five Bubble Tea demos; only the Wish
      SSH server (`examples/ssh`, 4 ledger rows) stays skipped, and porting it
      means porting Wish first. The optional next step there is a whole-Program
-     smoke through `with_input`/`with_output` (a bubbletea.cr concern, Filed
+     smoke through `with_input`/`with_output` (a bubbletea.cr concern, to be filed
      against that shard rather than here).
   3. **Re-audit the 11 `intentional_divergence` rows** only if Crystal gains a
      closer mechanism. They are the Go `any`-plumbing shapes (`getAs*`, `set`,
@@ -76,7 +80,7 @@ tools/example_parity/run.sh             # examples against Go
   - Examples: 31 of the 32 upstream programs ported — 26 diffed as programs
     against Go (Phase 21), the five Bubble Tea demos checked at the model level
     (Phase 22). Only `ssh` (a Wish server) is skipped.
-- **Verification suite (all green, 230 examples):**
+- **Verification suite (all green, 232 examples):**
   - `spec/render_parity_spec.cr` 16 + 17 whitespace-fill/hyperlink cases,
     `spec/grapheme_width_parity_spec.cr` 4, `spec/wrap_parity_spec.cr` 27 + 16
     pen cases, `spec/profile_parity_spec.cr` 116, `spec/layout_parity_spec.cr`
@@ -85,7 +89,8 @@ tools/example_parity/run.sh             # examples against Go
     `spec/compat_color_spec.cr` 3, `spec/color_spec.cr` 14 (including the
     `color.Color` surface of the colour setters),
     `spec/tui_example_parity_spec.cr` 5 (Bubble Tea views from goldens), plus
-    `spec/table_spec.cr`,
+    `spec/table_spec.cr` (including the two cases upstream added after the pin,
+    #786: headers-only tables render and keep existing rows),
     `table_content_wrapping_spec.cr`, `list_spec.cr` and `tree_spec.cr` against
     Go's fixtures. Every 113 local golden copy is byte-identical to Go's.
   - `tools/parity_fuzz/`: three sweeps (styles/wrap, tables, lists/trees) that
@@ -144,11 +149,11 @@ tools/example_parity/run.sh             # examples against Go
     fuzz sweeps instead; keep the colour arguments faithful anyway, because a
     wrong colour kind (`Color("5")` vs `Color("240")`) is invisible in the diff
     but wrong everywhere else.
-- **Last commit:** `docs(parity): finish phase 22 and record the ssh decision`
+- **Last commit:** `test(table): lock the post-pin headers-only behaviour`
   (`git log -1 -- plans/` resolves the hash).
 - **Gates (all clean, re-run from a cold start — `lib/` and the Crystal cache
   deleted, then `make install`):** `crystal tool format --check src spec tools
-  examples`; `ameba src spec examples tools` (109 files); `crystal spec` (230
+  examples`; `ameba src spec examples tools` (109 files); `crystal spec` (232
   examples, 0 failures); `make examples` (31 programs); `make tui-parity` (5
   targets); `make inventory` (731 items / 311 tests, symbol-validated refs);
   `crystal build --no-codegen src/lipgloss.cr`; upstream `go test ./...` green for

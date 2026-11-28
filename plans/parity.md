@@ -133,15 +133,17 @@ tools/example_parity/run.sh             # examples against Go
     fuzz sweeps instead; keep the colour arguments faithful anyway, because a
     wrong colour kind (`Color("5")` vs `Color("240")`) is invisible in the diff
     but wrong everywhere else.
-- **Last commit:** `test(parity): fuzz compat adaptive and complete colours`
+- **Last commit:** `docs(parity): finish phase 22 and record the ssh decision`
   (`git log -1 -- plans/` resolves the hash).
-- **Gates (all clean):** `crystal tool format --check src spec tools examples`;
-  `ameba src spec examples tools` (109 files); `crystal spec` (230 examples,
-  0 failures); `make examples` (31 programs); `make inventory` (731 items /
-  311 tests, symbol-validated refs); `crystal build --no-codegen
-  src/lipgloss.cr`; upstream `go test ./...` green for root/table/list/tree at
-  the pin; `tools/example_parity/run.sh` clean on all 26 targets (5 skipped,
-  ~4 min); fuzz sweeps clean on seed 602 (render 2,000, tables 400, lists 160).
+- **Gates (all clean, re-run from a cold start — `lib/` and the Crystal cache
+  deleted, then `make install`):** `crystal tool format --check src spec tools
+  examples`; `ameba src spec examples tools` (109 files); `crystal spec` (230
+  examples, 0 failures); `make examples` (31 programs); `make tui-parity` (5
+  targets); `make inventory` (731 items / 311 tests, symbol-validated refs);
+  `crystal build --no-codegen src/lipgloss.cr`; upstream `go test ./...` green for
+  root/table/list/tree at the pin; `tools/example_parity/run.sh` clean on all 26
+  targets (5 skipped, ~4 min); fuzz sweeps clean on seed 604 (render 2,000, tables
+  300, lists 120).
 
 ## Phase 1 — Border foreground blend rendering (v2.0.5 gap) — done
 

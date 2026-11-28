@@ -30,6 +30,16 @@ tools/example_parity/run.sh             # examples against Go
      behavioural delta, re-capture any corpus that encodes Go output **from the
      new pin** (never edit an expectation to fit Crystal), then run every sweep
      plus the 729-colour profile grid. Phase 20 is the worked example.
+     **Checked 2026-11-28: no newer tag** (`v2.1.1` is still the newest), but
+     `origin/main` is two commits ahead — `7d3aa33` (#786: a table with nil data
+     renders its headers) and `22b09d7` (#746: background-query cancellation plus
+     a Windows console reopen that avoids hangs for non-terminals). Both were
+     compared against main: the table behaviour already matches (Crystal's data
+     is never nil and a headers-only table renders Go's post-fix expectations,
+     locked in `spec/table_spec.cr`), and the query change is a Windows hang fix
+     plus a cancel-reader rewrite whose Unix rule (both sides a tty) and
+     timeout-then-dark fallback the port already has. The pin therefore stays at
+     the tag; fold both in when upstream tags again.
   2. **Nothing left in `examples/` unless `ssh` is wanted.** Phase 21 ported every
      library-facing program and Phase 22 the five Bubble Tea demos; only the Wish
      SSH server (`examples/ssh`, 4 ledger rows) stays skipped, and porting it

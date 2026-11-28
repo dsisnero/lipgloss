@@ -124,6 +124,21 @@ describe "Lipgloss parity: table renderer" do
     table.string.should eq(load_golden("TestTableEmpty.golden"))
   end
 
+  # Mirrors the tests upstream added after the v2.1.1 pin
+  # (lipgloss#786: a headers-only table must render, and rendering must not
+  # replace the caller's data). The port already matched both; Crystal's data is
+  # never nil, so only the empty-source case applies.
+  it "renders headers with an empty data source" do
+    Table.new.headers("a").string.should eq("┌─┐\n│a│\n├─┤\n└─┘")
+  end
+
+  it "keeps existing rows when rendering headers" do
+    data = StringData.new([["b"]])
+    table = Table.new.data(data).headers("a")
+    table.string.should eq("┌─┐\n│a│\n├─┤\n│b│\n└─┘")
+    table.data.should be(data)
+  end
+
   it "renders without style func" do
     table = Table.new
       .border(Lipgloss::Border.normal)

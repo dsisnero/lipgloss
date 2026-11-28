@@ -13,6 +13,9 @@ upstream_submodule_path: "vendor/lipgloss"
 - **Pinned revision**: `v2.1.1` (`vendor/lipgloss` @ `a79c946`)
 - **Import mode**: `submodule`
 - **Upstream path**: `vendor/lipgloss`
+- **Shard version**: `2.1.1`, tracking the pin tag. The only deliberate
+  exclusion is `examples/ssh` (a Wish SSH server with no Crystal Wish port); see
+  the parity scope table below.
 
 ## Where the state lives
 

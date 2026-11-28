@@ -7,11 +7,12 @@ in `AGENTS.md`.
 
 ## Where we are
 
-**State: parity is green and idle.** The port matches Go at the pinned revision
-in every area the ledger and the corpora cover, and the upstream example
-programs are ported and diffed against Go byte for byte. Nothing is half-done:
-the ledger has no `missing` or `partial` rows, and every differential sweep
-(styles/wrap, tables, lists/trees, examples) is clean.
+**State: parity is green and idle; released as `v2.1.1`.** The port matches Go
+at the pinned revision in every area the ledger and the corpora cover, and the
+upstream example programs are ported and diffed against Go byte for byte. Nothing
+is half-done: the ledger has no `missing` or `partial` rows, and every
+differential sweep (styles/wrap, tables, lists/trees, examples, TUI views) is
+clean.
 
 **Resume in three commands** (each must be clean before touching anything):
 
@@ -687,6 +688,25 @@ stays skipped.
       through `with_input`/`with_output` for `color/bubbletea`. A mismatch there
       is a bubbletea.cr bug to upstream with the shard-patch workflow, not a
       lipgloss one.
+
+## Phase 23 — Release v2.1.1 — done
+
+The port has been feature-complete since Phase 22: all of `src/` is ported and
+every upstream example except `ssh` is checked against Go. This phase ties the
+shard version to the pin and tags it.
+
+- [x] `shard.yml` `version: 2.0.4` → `2.1.1` and `Lipgloss::VERSION` `"2.0.0"` →
+      `"2.1.1"`, so the shard version tracks the pinned upstream revision instead
+      of lagging four releases behind.
+- [x] `CHANGELOG.md`: one section for the release covering the v2.0.5 → v2.1.1
+      upstream deltas (they had no release of their own), the widened colour
+      setters, the `blend2d` array overload and the ported examples.
+- [x] `docs/porting-parity.md` records that the shard version tracks the pin and
+      that `examples/ssh` is the single deliberate exclusion.
+- [x] Tag `v2.1.1` on the release commit, matching upstream's tag (the repository
+      already tags `v2.0.1` … `v2.0.4`); the tag message names the `ssh`
+      exclusion.
+- [ ] Publishing is the only step left: `git push origin main v2.1.1`.
 
 ## Phase 3 — Shard patches (never edit `lib/` without this workflow)
 

@@ -20,7 +20,7 @@ require "./lipgloss/tree"
 require "./lipgloss/list"
 
 module Lipgloss
-  VERSION = "2.0.0"
+  VERSION = "2.1.1"
 
   # Non-breaking space rune.
   NBSP = '\u00A0'
